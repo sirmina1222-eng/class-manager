@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.0.7</title>
+<title>학급관리 v3.0.8</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -1470,7 +1470,8 @@ body.is-locked{overflow:hidden}
 .m3-two{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; width:100%; max-width:900px; margin-top:12px}
 @media (max-width:760px){ .m3-two{grid-template-columns:1fr} }
 .m3-big{
-  display:flex; flex-direction:column; align-items:flex-start; gap:6px; text-align:left;
+  /* v3.0.8 : 카드 안 아이콘·제목·설명·열기 글자를 모두 가운데로 */
+  display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center;
   padding:26px 24px; border-radius:22px; background:#fff; border:1.5px solid #dfe6f5;
   box-shadow:0 8px 22px rgba(30,48,96,.08); min-height:172px; transition:transform .12s, box-shadow .15s;
 }
@@ -1478,8 +1479,14 @@ body.is-locked{overflow:hidden}
 .m3-big .m3-ic{font-size:36px}
 .m3-big .m3-tt{font-size:22px; font-weight:900; letter-spacing:-.6px}
 .m3-big .m3-ds{font-size:13.5px; color:#5c6b80; font-weight:600; line-height:1.6}
-.m3-big .m3-go{margin-top:auto; padding-top:14px; font-weight:900; font-size:13.5px; color:#0f7a56}
+.m3-big .m3-go{margin-top:auto; padding-top:14px; font-weight:900; font-size:13.5px; color:#0f7a56;
+  align-self:center; text-align:center}
+.m3-big .m3-ic,.m3-big .m3-tt,.m3-big .m3-ds{align-self:center; text-align:center; max-width:100%}
 .m3-big.m3-off{border-color:#e6eaf3; background:#fbfcfe}
+/* v3.0.8 : 담임모드 잠금 키패드 — 확인 버튼은 감추고 6자리로 바로 열림 (수업 과정 비밀번호와 같은 모양) */
+.pin-pad .pin-key[data-pin="ok"]{display:none !important}
+.pin-pad .pin-key[data-pin="0"]{grid-column:span 2}
+.pin-pad .pin-key{min-height:56px; border-radius:14px}
 .m3-big.m3-off .m3-go{color:#8a94a8}
 .m3-big.m3-off .m3-tt{color:#3d4657}
 
@@ -1731,6 +1738,30 @@ body.is-locked{overflow:hidden}
   .chalk-board:not(.collapsed) .chalk-body{min-height:0; overflow:auto}
 }
 
+/* v3.0.8 : 생활지도 서식 화면 — '나가기'는 오른쪽 위에 한 줄로 (화살표 없이, 넉넉한 폭) */
+.m3-formbar .m3-formback{
+  display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto;
+  min-width:96px; height:38px; padding:0 16px; border-radius:11px;
+  background:#eef2fb; border:1px solid #cdd8ef; color:#2f49ad;
+  font-size:12.5px; font-weight:800; line-height:1; letter-spacing:-.2px; white-space:nowrap;
+}
+.m3-formbar .m3-formback:hover{background:#e2e9fa}
+.m3-formbar .m3-formback:active{transform:translateY(1px)}
+.m3-formbar{flex-wrap:wrap; align-items:center}
+.m3-formbar .m3-tools{flex:1 0 100%; margin-top:6px}
+
+/* ============================================================
+   v3.0.8 : 태블릿 세로모드 — 접힌 칠판을 더 낮춰 좌석 배치도의 교탁까지 한 화면에
+   (펼치기 상태는 그대로 크게 펼쳐진다)
+   ============================================================ */
+@media (orientation:portrait) and (min-width:721px){
+  .chalk-board.collapsed .chalk-main{height:118px; min-height:118px; max-height:118px}
+  .chalk-board.collapsed .chalk-top{padding:7px 13px 6px}
+  .chalk-board.collapsed .chalk-foot{padding-top:4px}
+  .chalk-board.collapsed{padding-bottom:8px}
+  .chalk-card{margin-bottom:8px}
+}
+
 /* ---------- v3.0 규정 : PDF 첨부 · 범위 ---------- */
 .m3-rulestrip{flex:0 0 auto; background:#fff; border-bottom:1px solid #dde3ee; padding:9px 12px}
 .m3-nodoc{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; padding:18px 12px}
@@ -1875,52 +1906,51 @@ body.is-locked{overflow:hidden}
 .m3c-empty p{margin:0 0 12px; font-size:13px; color:#5c6b80; line-height:1.7}
 .m3c-empty p b{color:#2f49ad}
 
-/* ---------- 출결 행 (v3.0.7 : 출결 상태 · 미지참 · 도움 3구역) ---------- */
+/* ---------- 출결 행 (v3.0.8 : 라벨 배지 없이 버튼만, 한 줄) ---------- */
 .m3c-attrow{
   display:grid;
-  grid-template-columns:84px 76px minmax(0,1.6fr) minmax(0,1fr) 88px;
+  grid-template-columns:82px 54px minmax(0,1.55fr) minmax(0,1fr) 62px;
   grid-template-areas:"name cls st gear help";
-  gap:8px; align-items:center;
-  background:#fff; border:1px solid #e6ecf7; border-radius:12px; padding:7px 9px;
+  gap:4px; align-items:center;
+  background:#fff; border:1px solid #e6ecf7; border-radius:10px; padding:2px 6px;
 }
-.m3c-attrow + .m3c-attrow{margin-top:6px}
+.m3c-attrow + .m3c-attrow{margin-top:3px}
 .m3c-attrow.is-absent{border-color:#f2c9c9; background:#fffafa}
 .m3c-attrow.is-help{border-color:#f1d8a6; background:#fffdf7}
-.m3c-name{grid-area:name; display:flex; align-items:center; gap:6px; min-width:0}
-.m3c-name .no{
-  flex:0 0 auto; min-width:22px; height:22px; border-radius:7px; background:#eef2fb; color:#3b5bdb;
-  font-size:11.5px; font-weight:900; display:grid; place-items:center;
+.m3c-name{grid-area:name; display:flex; align-items:center; gap:4px; min-width:0}
+.m3c-sex{
+  flex:0 0 auto; font-size:9.5px; font-weight:900; line-height:1.2; border-radius:5px;
+  padding:1px 3px; border:1px solid transparent; letter-spacing:-.2px;
 }
-.m3c-name .nm{font-size:13.5px; font-weight:800; color:#1c2434; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.m3c-sex.m{background:#e8efff; color:#2f49ad; border-color:#c9d6ff}
+.m3c-sex.f{background:#ffeef4; color:#b03a6a; border-color:#f6cfe0}
+.m3c-name .no{
+  flex:0 0 auto; min-width:20px; height:20px; border-radius:6px; background:#eef2fb; color:#3b5bdb;
+  font-size:10.5px; font-weight:900; display:grid; place-items:center;
+}
+.m3c-name .nm{font-size:12.5px; font-weight:800; color:#1c2434; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .m3c-cls{
   grid-area:cls;
-  min-height:34px; padding:0 6px; border-radius:9px; border:1px dashed #cdd8ef; background:#fbfcfe;
-  font-size:11.5px; font-weight:800; color:#8a94a8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  min-height:28px; padding:0 4px; border-radius:8px; border:1px dashed #cdd8ef; background:#fbfcfe;
+  font-size:10.5px; font-weight:800; color:#8a94a8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
 .m3c-cls.has{border-style:solid; border-color:#c9d6ff; background:#eef3ff; color:#2f49ad}
 .m3c-cls:hover{background:#eaf0fb}
 
-/* 3개 구역 : 왼쪽 굵은 구분선 + 연한 배경 박스 + group 배지 */
+/* 3개 구역 : 왼쪽 굵은 구분선 + 연한 배경만 남기고 라벨 배지는 없앤다 */
 .m3c-grp{
-  display:flex; align-items:center; gap:6px; min-width:0;
-  padding:3px 6px 3px 7px; border-radius:10px;
+  display:flex; align-items:center; gap:0; min-width:0;
+  padding:2px 4px 2px 5px; border-radius:8px;
   border:1px solid transparent; border-left-width:3px;
 }
-.m3c-grp .gb{
-  flex:0 0 auto; font-size:9.5px; font-weight:900; letter-spacing:-.2px;
-  border-radius:999px; padding:2px 6px; white-space:nowrap; line-height:1.25;
-}
 .m3c-grp.st{grid-area:st; background:#f5f8ff; border-color:#e1e8fb; border-left-color:#3b5bdb}
-.m3c-grp.st .gb{background:#e8edff; color:#2f49ad}
 .m3c-grp.gear{grid-area:gear; background:#f2fbf9; border-color:#dcf1ec; border-left-color:#0f766e}
-.m3c-grp.gear .gb{background:#e1f5f0; color:#0b625c}
 .m3c-grp.help{grid-area:help; background:#fffaf1; border-color:#f7e8c9; border-left-color:#d99a2b}
-.m3c-grp.help .gb{background:#fdf0d8; color:#a8560b}
 
 .m3c-attseg{display:flex; gap:3px; min-width:0; flex:1 1 auto}
 .m3c-attseg button{
-  flex:1 1 0; min-width:0; min-height:34px; border-radius:9px; border:1px solid #e3e9f4; background:#fbfcfe;
-  font-size:12px; font-weight:800; color:#5c6b80; padding:0 2px; white-space:nowrap;
+  flex:1 1 0; min-width:0; min-height:28px; border-radius:8px; border:1px solid #e3e9f4; background:#fbfcfe;
+  font-size:11.5px; font-weight:800; color:#5c6b80; padding:0 2px; white-space:nowrap;
   transition:background .1s, color .1s, border-color .1s;
 }
 .m3c-attseg button:hover{background:#eef3ff; border-color:#c9d6ff}
@@ -1929,34 +1959,31 @@ body.is-locked{overflow:hidden}
 .m3c-attseg button.on[data-st="지각"],
 .m3c-attseg button.on[data-st="조퇴"],
 .m3c-attseg button.on[data-st="결과"]{background:#c47b00; border-color:#c47b00; box-shadow:0 2px 6px rgba(196,123,0,.24)}
-.m3c-gears{display:flex; gap:4px; flex:1 1 auto; min-width:0}
+.m3c-gears{display:flex; gap:3px; flex:1 1 auto; min-width:0}
 .m3c-gear{
-  flex:1 1 0; min-width:0; min-height:34px; padding:0 3px; border-radius:9px; border:1px solid #e3e9f4; background:#fbfcfe;
-  font-size:11px; font-weight:800; color:#7b8698; white-space:nowrap;
+  flex:1 1 0; min-width:0; min-height:28px; padding:0 2px; border-radius:8px; border:1px solid #e3e9f4; background:#fbfcfe;
+  font-size:10.5px; font-weight:800; color:#7b8698; white-space:nowrap;
 }
 .m3c-gear:hover{background:#eef3ff}
 .m3c-gear.on{background:#e6f7f3; border-color:#8fd5c8; color:#0b625c; box-shadow:inset 0 0 0 1px #bfe8df}
 .m3c-helpbtn{
-  flex:1 1 auto; min-height:34px; min-width:0; padding:0 6px; border-radius:9px; border:1px solid #e3e9f4;
-  background:#fbfcfe; font-size:11.5px; font-weight:800; color:#7b8698; white-space:nowrap;
+  flex:1 1 auto; min-height:28px; min-width:0; padding:0 4px; border-radius:8px; border:1px solid #e3e9f4;
+  background:#fbfcfe; font-size:11px; font-weight:800; color:#7b8698; white-space:nowrap;
 }
 .m3c-helpbtn:hover{background:#fff8ec}
 .m3c-helpbtn.on{background:#fff8ec; border-color:#f1d8a6; color:#a8560b; box-shadow:inset 0 0 0 1px #f3dfbc}
 .m3c-attreason{
-  grid-column:1 / -1; display:flex; align-items:flex-start; gap:6px; margin:2px 2px 0;
-  font-size:12px; font-weight:700; color:#a8560b; line-height:1.5;
+  grid-column:1 / -1; display:flex; align-items:flex-start; gap:5px; margin:1px 1px 0;
+  font-size:11.5px; font-weight:700; color:#a8560b; line-height:1.45;
 }
 .m3c-attreason[hidden]{display:none !important}
 .m3c-attreason .tx{flex:1 1 auto; min-width:0; word-break:break-word; white-space:pre-wrap}
-.m3c-attreason .ed{flex:0 0 auto; min-height:26px; padding:0 8px; border-radius:8px; border:1px solid #f1d8a6; background:#fff; font-size:11px; font-weight:900; color:#a8560b}
-@media (max-width:960px){
-  /* 좁은 화면 : 이름·분류 / 출결 상태 / (미지참 · 도움) 세 줄로 */
-  .m3c-attrow{grid-template-columns:minmax(0,1.7fr) minmax(112px,1fr); grid-template-areas:"name cls" "st st" "gear help"; row-gap:6px}
+.m3c-attreason .ed{flex:0 0 auto; min-height:24px; padding:0 7px; border-radius:7px; border:1px solid #f1d8a6; background:#fff; font-size:10.5px; font-weight:900; color:#a8560b}
+/* 휴대폰처럼 아주 좁을 때만 접는다 (태블릿 800px 이상은 위 한 줄 그대로) */
+@media (max-width:640px){
+  .m3c-attrow{grid-template-columns:minmax(0,1fr) 66px; grid-template-areas:"name cls" "st st" "gear help"; row-gap:4px}
   .m3c-grp.help{justify-content:flex-start}
-  .m3c-grp.help .gb{font-size:9px; padding:2px 5px}
-  .m3c-helpbtn{font-size:11px; padding:0 4px}
 }
-
 
 /* ---------- 평가 표 ---------- */
 .m3c-evalwrap{flex:1 1 auto; min-height:0; overflow:auto; padding:10px 12px 28px; -webkit-overflow-scrolling:touch}
@@ -1995,8 +2022,9 @@ body.is-locked{overflow:hidden}
 @keyframes m3cshake{0%{transform:translateX(0)}40%{transform:translateX(-2px)}80%{transform:translateX(2px)}100%{transform:translateX(0)}}
 .m3c-escore:disabled{background:#f4f6fa; color:#c7cfdd}
 .m3c-ewt{
-  min-height:38px; border-radius:9px; border:1px solid #e3e9f4; background:#fbfcfe;
+  min-height:30px; border-radius:9px; border:1px solid #e3e9f4; background:#fbfcfe;
   font-size:11.5px; font-weight:900; color:#8a94a8; padding:0 3px; line-height:1.15;
+  display:inline-flex; align-items:center; justify-content:center; text-align:center; gap:1px;
 }
 .m3c-ewt:hover{background:#fff8ec}
 .m3c-ewt.on1{background:#fff8ec; border-color:#f1d8a6; color:#a8560b}
@@ -2157,13 +2185,12 @@ body.is-locked{overflow:hidden}
 /* ============================================================
    v3.0.6 : 출결 교시 · 저장 · 평가(영역·회차·평가칸) · 성별
    ============================================================ */
-.m3c-saved{
-  display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:900;
-  color:#0f7a56; background:#eaf8f1; border:1px solid #bfe8db; border-radius:999px; padding:4px 10px;
-  white-space:nowrap;
+/* v3.0.8 : 저장 상태는 글자 대신 점 하나 (저장 전 빨강 · 저장 후 초록) */
+.m3c-dot{
+  flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center;
+  width:13px; height:13px; font-size:15px; line-height:1; color:#d64545;
 }
-.m3c-saved[hidden]{display:none !important}
-.m3c-saved.warn{color:#a8560b; background:#fff8ec; border-color:#f1d8a6}
+.m3c-dot.on{color:#1f9d55}
 
 /* ---------- 평가 상단 바 ---------- */
 .m3c-evalbar .m3c-field select{min-width:150px; max-width:min(44vw,320px)}
@@ -2181,19 +2208,20 @@ body.is-locked{overflow:hidden}
 .m3c-eh.item{align-self:stretch}
 .m3c-eh.item .mx{font-size:9px}
 .m3c-enum{
-  display:flex; align-items:center; justify-content:center; min-height:40px;
+  display:flex; align-items:center; justify-content:center; min-height:30px;
   background:#fff; border:1px solid #e6ecf7; border-radius:9px;
   font-size:12.5px; font-weight:900; color:#3b5bdb;
 }
 .m3c-ename2{
-  display:flex; flex-direction:column; justify-content:center; gap:1px; padding:4px 8px; min-width:0;
-  background:#fff; border:1px solid #e6ecf7; border-radius:9px;
+  display:flex; flex-direction:row; align-items:center; justify-content:center; gap:4px; padding:2px 6px;
+  min-width:0; min-height:30px;
+  background:#fff; border:1px solid #e6ecf7; border-radius:9px; text-align:center;
 }
 .m3c-ename2 .nm{font-size:13.5px; font-weight:800; color:#1c2434; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .m3c-ename2 .tt{font-size:9.5px; font-weight:800; color:#7b8698; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .m3c-erow:hover .m3c-ename2,.m3c-erow:hover .m3c-enum{border-color:#cdd8ef}
 .m3c-ecell{
-  min-height:40px; border-radius:9px; border:1px solid #e3e9f4; background:#fff;
+  min-height:30px; border-radius:9px; border:1px solid #e3e9f4; background:#fff;
   font-size:14px; font-weight:900; color:#1c2434; padding:0 2px; line-height:1.1;
   display:flex; align-items:center; justify-content:center; word-break:break-all;
 }
@@ -2202,7 +2230,7 @@ body.is-locked{overflow:hidden}
 .m3c-ecell.ok{background:#eaf8f1; border-color:#9fdcbf; color:#0f7a56}
 .m3c-ecell.bad{background:#fff5f5; border-color:#f2c9c9; color:#b42318}
 .m3c-ecell.num{background:#eef3ff; border-color:#c9d6ff; color:#22408f}
-.m3c-ewt{min-height:40px}
+.m3c-ewt{min-height:30px}
 /* 가중치 5단계 — 성공(초록)·실패(빨강)와 헷갈리지 않게 파란 계열 농도로만 구분한다 */
 .m3c-ewt.lv1{background:#f4f6fa; border-color:#dee4ef; color:#5c6b80}
 .m3c-ewt.lv2{background:#eef2fb; border-color:#d3ddf0; color:#4a5a7a}
@@ -2266,11 +2294,18 @@ body.is-locked{overflow:hidden}
   font-size:21px; font-weight:900; color:#1c2434;
 }
 .m3c-padcard .keys button:active{transform:translateY(1px); background:#e8eefc}
-.m3c-padcard .keys button[data-pk="del"]{grid-column:span 2; font-size:17px; color:#2f49ad}
-.m3c-padcard .keys button.ok{background:#eaf8f1; border-color:#9fdcbf; color:#0f7a56; font-size:18px}
-.m3c-padcard .keys button.bad{background:#fff5f5; border-color:#f2c9c9; color:#b42318; font-size:18px}
-.m3c-padcard .keys button.ok:active{background:#d7f2e6}
-.m3c-padcard .keys button.bad:active{background:#ffe3e3}
+/* v3.0.8 : 키패드 넷째 줄은 . 0 ⌫ 세 칸, 그 아래 성공·실패는 반반 */
+.m3c-padcard .keys button[data-pk="del"]{font-size:17px; color:#2f49ad}
+.m3c-padcard .oks{display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:8px 14px 0}
+.m3c-padcard .oks button{
+  min-height:54px; border-radius:13px; border:1px solid #e3e9f4; background:#f4f7fd;
+  font-size:18px; font-weight:900; color:#1c2434;
+}
+.m3c-padcard .oks button:active{transform:translateY(1px)}
+.m3c-padcard .oks button.ok{background:#eaf8f1; border-color:#9fdcbf; color:#0f7a56}
+.m3c-padcard .oks button.bad{background:#fff5f5; border-color:#f2c9c9; color:#b42318}
+.m3c-padcard .oks button.ok:active{background:#d7f2e6}
+.m3c-padcard .oks button.bad:active{background:#ffe3e3}
 .m3c-padcard .pf{display:flex; gap:8px; padding:12px 14px 14px}
 .m3c-padcard .pf button{
   flex:1 1 0; min-height:48px; border-radius:12px; border:1px solid #dde3ee; background:#fff;
@@ -2359,6 +2394,83 @@ body.is-locked{overflow:hidden}
   .m3c-wtbtn small{display:none}
 }
 
+
+/* ============================================================
+   v3.0.8 : 출결 상단 바 — 800px 이상에서 한 줄 (전체 N명 · ● · 💾 저장)
+   ============================================================ */
+#m3cPanelAtt .m3c-bar{gap:6px; padding:6px 10px}
+#m3cPanelAtt .m3c-field{font-size:11px; gap:4px; color:#7b8698}
+#m3cPanelAtt .m3c-field select{min-width:56px; height:34px; font-size:12.5px; padding:0 5px; border-radius:9px}
+#m3cPanelAtt .m3c-field input[type=date]{min-width:124px; height:34px; font-size:12.5px; padding:0 6px; border-radius:9px}
+#m3cPanelAtt .m3c-btn{min-height:34px; padding:0 10px; font-size:12.5px; border-radius:9px}
+#m3cPanelAtt .m3c-sum{font-size:10.5px; gap:4px; flex:0 1 auto; min-width:0}
+#m3cPanelAtt .m3c-sum span{padding:2px 7px}
+/* ● 와 💾 저장은 한 덩어리 — 줄이 바뀌어도 떨어지지 않는다 */
+.m3c-savegrp{display:inline-flex; align-items:center; gap:6px; flex:0 0 auto}
+@media (max-width:960px){
+  /* 태블릿 폭에서는 칸 이름표(학년·반·날짜·교시)를 접어 한 줄에 넣는다 (aria-label 은 그대로) */
+  /* 줄을 접지 않고, 모자란 자리는 상태 요약이 줄어들며 메운다 */
+  #m3cPanelAtt .m3c-bar{gap:5px; flex-wrap:nowrap}
+  #m3cPanelAtt .m3c-field{font-size:0; gap:0; flex:0 0 auto}
+  #m3cPanelAtt .m3c-btn{padding:0 8px; flex:0 0 auto}
+  /* 상태 요약은 한 줄로 두고, 자리가 모자라면 그 안에서만 옆으로 넘긴다 */
+  #m3cPanelAtt .m3c-sum{
+    font-size:10px; gap:3px; flex:1 1 auto; flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden;
+    scrollbar-width:none; -ms-overflow-style:none; padding-bottom:1px;
+  }
+  #m3cPanelAtt .m3c-sum::-webkit-scrollbar{display:none}
+  #m3cPanelAtt .m3c-sum span{padding:1px 6px; flex:0 0 auto}
+}
+@media (max-width:520px){
+  #m3cPanelAtt .m3c-sum{order:9; margin-left:0; width:100%}
+}
+
+/* ============================================================
+   v3.0.8 : 평가 영역 팝업 — 회차 공통 횟수·칸 이름
+   ============================================================ */
+.m3c-adrd .hd .hint{font-size:11px; color:#8a94a8; font-weight:800}
+
+/* v3.0.8 : 팝업 버튼 규칙 — 하단 취소 없이 ✕ · 저장은 맨 오른쪽 · 버튼 하나는 가운데 */
+.m3c-dlg.top{z-index:9800}
+.m3c-dlg-card .dfoot button:only-child{flex:0 0 62%; margin-left:auto; margin-right:auto}
+.m3c-padcard .pf button:only-child{flex:0 0 62%; margin-left:auto; margin-right:auto}
+.m3c-padcard .pf button.danger{border-color:#f2c9c9; color:#b42318; background:#fff}
+
+/* v3.0.8 : 도움 팝업 — 받아쓰기 버튼 줄 (작성란 바로 위) */
+.m3c-dictrow{display:flex; justify-content:flex-end; align-items:center; margin:2px 0 6px}
+.m3c-dictrow .m3c-dict{flex:0 0 auto}
+
+/* v3.0.8 : 영역 팝업의 입력란·네모 칸 글자를 가로·세로 가운데로 */
+.m3c-dlg-card .m3c-adrow{align-items:center; justify-content:center}
+.m3c-dlg-card .m3c-adrow > label{align-items:center; justify-content:center; text-align:center}
+.m3c-dlg-card .m3c-adrow input[type=number]{text-align:center}
+.m3c-dlg-card .m3c-adrd{padding:10px 9px; text-align:center}
+.m3c-dlg-card .m3c-adrd .hd{justify-content:center; text-align:center}
+.m3c-dlg-card .m3c-adrd .items{justify-content:center}
+.m3c-dlg-card .m3c-adrd .items label{align-items:center; justify-content:center; padding:2px 0}
+.m3c-dlg-card .m3c-adrd .items input{text-align:center; padding:0 6px}
+
+/* ============================================================
+   v3.0.8 : 평가 상단 바 — 세 버튼은 한 줄 · 영역/회차 글자는 가운데
+   ============================================================ */
+.m3c-evalacts{display:inline-flex; align-items:center; gap:6px; flex:0 0 auto}
+.m3c-evalbar .m3c-field select{text-align:center; text-align-last:center}
+@media (max-width:960px){
+  .m3c-evalbar{gap:5px; flex-wrap:nowrap}
+  .m3c-evalbar .m3c-spacer{display:none}
+  /* 영역·회차 이름표는 접고(aria-label 은 그대로) 선택 박스 글자를 가운데로 */
+  .m3c-evalbar .m3c-field{font-size:0; gap:0; flex:0 0 auto}
+  .m3c-evalbar .m3c-field select{
+    min-width:118px; max-width:min(34vw,220px); height:34px; font-size:12.5px; padding:0 6px;
+    text-align:center; text-align-last:center;
+  }
+  .m3c-evalbar .m3c-btn{padding:0 8px; font-size:12.5px; min-height:34px}
+  .m3c-evalbar .m3c-chip{font-size:11.5px; padding:3px 8px}
+  /* 오른쪽 요약 칩은 줄을 넘기지 않고 남는 자리에서 줄임표로 */
+  .m3c-evalbar #m3cEvalChip{flex:0 1 auto; min-width:0; max-width:min(34vw,220px);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:inline-block}
+}
+
 </style>
 </head>
 <body>
@@ -2372,7 +2484,7 @@ body.is-locked{overflow:hidden}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.0.7</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.0.8</span></h1>
       <p>쓸 모드를 고르세요. 어느 모드에서든 위쪽 <b>🏠</b> 버튼을 누르면 이 화면으로 돌아옵니다.</p>
     </div>
     <div class="m3-cards">
@@ -2533,9 +2645,9 @@ body.is-locked{overflow:hidden}
 <!-- 생활지도 : 서식 작성 화면 -->
 <div class="m3-screen m3-formscr" id="m3FormScreen" hidden>
   <div class="m3-topbar m3-formbar">
-    <button type="button" class="m3-home" id="m3FormBack">← 나가기</button>
     <div class="m3-title" id="m3FormTitle">서식</div>
     <div class="m3-spacer"></div>
+    <button type="button" class="m3-formback" id="m3FormBack">나가기</button>
     <div class="m3-tools">
       <button type="button" class="m3-tbtn" id="m3FormSetting">🏫 학교·연도</button>
       <button type="button" class="m3-tbtn" id="m3ZoomReset" title="두 손가락으로 확대한 화면을 100%로 되돌립니다">🔍 <span id="m3ZoomTxt">100%</span></button>
@@ -2576,6 +2688,9 @@ body.is-locked{overflow:hidden}
 <div class="m3-toast" id="m3Toast" role="status" aria-live="polite"></div>
 
 <!-- ============================================================
+     v3.0.8 : 출결 학생 줄은 라벨 배지 없이 버튼만 한 줄 (출석~결과 | 체육복~준비물 | 🖐 도움),
+              상단 바는 '전체 N명 · ● 저장 상태 · 💾 저장' 한 줄 (저장 전 빨간 점 / 저장 후 녹색 점).
+              평가 영역 팝업의 일괄 적용 버튼 이름은 '적용', 입력란·네모 칸과 평가 표 칸 글자는 가운데.
      v3.0.7 : 출결은 공결 없이 출석·결석·지각·조퇴·결과 5개, 행을 [출결 상태][미지참][도움] 3구역으로 나눔.
               도움·가중치 팝업에 사유 + 🗣️ 받아쓰기 + 작성란, 하단은 저장·삭제·취소.
      v3.0.6 : 출결에 교시(1~7) 선택 · 💾 저장(같은 날 덮어쓰기),
@@ -2611,8 +2726,8 @@ body.is-locked{overflow:hidden}
         <label class="m3c-field">교시<select id="m3cPeriod" aria-label="교시"></select></label>
         <button type="button" class="m3c-btn" id="m3cToday">오늘</button>
         <span class="m3c-sum" id="m3cSum"></span>
-        <button type="button" class="m3c-btn primary" id="m3cAttSave" title="이 날짜·학급 출결을 저장합니다. 같은 날 다시 저장하면 앞의 저장을 덮어씁니다.">💾 저장</button>
-        <span class="m3c-saved" id="m3cSaved" hidden></span>
+        <span class="m3c-savegrp"><span class="m3c-dot" id="m3cSaved" role="img" aria-label="아직 저장 안 됨" title="아직 저장 안 됨 — 💾 저장을 누르면 이 날짜·학급 출결이 구글 시트까지 저장됩니다.">●</span>
+        <button type="button" class="m3c-btn primary" id="m3cAttSave" title="이 날짜·학급 출결을 저장합니다. 같은 날 다시 저장하면 앞의 저장을 덮어씁니다.">💾 저장</button></span>
       </div>
       <div class="m3c-listwrap">
         <div class="m3c-empty" id="m3cAttEmpty" hidden>
@@ -2631,9 +2746,11 @@ body.is-locked{overflow:hidden}
         <span class="m3c-chip" id="m3cEvalClassChip">-</span>
         <label class="m3c-field">영역<select id="m3cAreaSel" aria-label="평가 영역"></select></label>
         <label class="m3c-field">회차<select id="m3cRoundSel" aria-label="회차"></select></label>
-        <button type="button" class="m3c-btn primary" id="m3cAreaAdd">＋ 영역 추가</button>
-        <button type="button" class="m3c-btn" id="m3cAreaEdit" title="지금 고른 영역의 이름·회차·평가칸 명칭을 고칩니다">✏️ 영역 수정</button>
-        <button type="button" class="m3c-btn danger" id="m3cAreaDel" title="지금 고른 영역과 그 기록을 지웁니다">🗑 영역 삭제</button>
+        <span class="m3c-evalacts">
+          <button type="button" class="m3c-btn primary" id="m3cAreaAdd">＋ 영역 추가</button>
+          <button type="button" class="m3c-btn" id="m3cAreaEdit" title="지금 고른 영역의 이름·회차·평가칸 명칭을 고칩니다">✏️ 영역 수정</button>
+          <button type="button" class="m3c-btn danger" id="m3cAreaDel" title="지금 고른 영역과 그 기록을 지웁니다">🗑 영역 삭제</button>
+        </span>
         <span class="m3c-spacer"></span>
         <span class="m3c-chip gray" id="m3cEvalChip">-</span>
       </div>
@@ -2801,13 +2918,17 @@ body.is-locked{overflow:hidden}
       <button type="button" data-pk="1">1</button><button type="button" data-pk="2">2</button><button type="button" data-pk="3">3</button>
       <button type="button" data-pk="4">4</button><button type="button" data-pk="5">5</button><button type="button" data-pk="6">6</button>
       <button type="button" data-pk="7">7</button><button type="button" data-pk="8">8</button><button type="button" data-pk="9">9</button>
-      <button type="button" data-pk=".">.</button><button type="button" data-pk="del" class="act" aria-label="지우기">⌫</button>
-      <button type="button" data-pk="ok" class="ok">성공</button><button type="button" data-pk="0">0</button><button type="button" data-pk="no" class="bad">실패</button>
+      <button type="button" data-pk=".">.</button>
+      <button type="button" data-pk="0">0</button>
+      <button type="button" data-pk="del" class="act" aria-label="지우기">⌫</button>
+    </div>
+    <div class="oks" id="m3cPadOks">
+      <button type="button" data-pk="ok" class="ok">성공</button>
+      <button type="button" data-pk="no" class="bad">실패</button>
     </div>
     <div class="pf">
-      <button type="button" id="m3cPadCancel">취소</button>
-      <button type="button" id="m3cPadClear">칸 비우기</button>
-      <button type="button" id="m3cPadOk" class="yes">확인</button>
+      <button type="button" id="m3cPadClear" class="danger">삭제</button>
+      <button type="button" id="m3cPadOk" class="yes">저장</button>
     </div>
   </div>
 </div>
@@ -2819,6 +2940,16 @@ body.is-locked{overflow:hidden}
       <button type="button" class="x" id="m3cDlgX" aria-label="닫기">✕</button></div>
     <div class="db" id="m3cDlgBody"></div>
     <div class="dfoot" id="m3cDlgFoot"></div>
+  </div>
+</div>
+
+<!-- v3.0.8 : 다른 팝업 위에 한 번 더 묻는 확인 팝업 -->
+<div class="m3c-dlg top" id="m3cDlg2" hidden>
+  <div class="m3c-dlg-card" id="m3cDlg2Card" role="dialog" aria-modal="true" aria-labelledby="m3cDlg2Title">
+    <div class="dh"><span class="ic" id="m3cDlg2Ic">🗑</span><h3 id="m3cDlg2Title">삭제 확인</h3>
+      <button type="button" class="x" id="m3cDlg2X" aria-label="닫기">✕</button></div>
+    <div class="db" id="m3cDlg2Body"></div>
+    <div class="dfoot" id="m3cDlg2Foot"></div>
   </div>
 </div>
 
@@ -16840,7 +16971,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
   }
 
   window.M3 = {
-    version: '3.0.7',
+    version: '3.0.8',
     openModeSelect: openModeSelect,
     openSubject: goSubject,
     openCourse: openCourse,
@@ -16867,8 +16998,14 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
 </script>
 <script>
 /* ============================================================
+   v3.0.8 : 교과모드 → 수업 과정
+            · 출결 학생 줄 : '출결 상태'·'미지참'·'도움' 라벨 배지를 빼고 버튼만 한 줄로
+            · 출결 상단 바 : 전체 N명 · (● 저장 상태) · 💾 저장 을 한 줄에
+            · 평가 영역 팝업 : '모든 회차에 이 횟수' 버튼 이름을 '적용' 으로
+            · 평가 표 칸(이름·가중치) 글자를 가운데로
    v3.0.7 : 교과모드 → 수업 과정
-   - 출결 : 공결을 없애고 출석·결석·지각·조퇴·결과 5개만. 행을 [출결 상태] [미지참] [도움] 3구역으로 나눔
+   - 출결 : 공결을 없애고 출석·결석·지각·조퇴·결과 5개만. 행을 [출결] [미지참] [도움] 3구역으로 나눔
+            (v3.0.8 : 구역 이름표 없이 왼쪽 구분선·연한 배경만, 버튼은 한 줄)
    - 도움 팝업 : 제목 '도움' · 설명 · 사유 + 🗣️ 받아쓰기(예시 버튼) + 작성란 · 저장·삭제·취소
    - 가중치 팝업 : 제목 '가중치' · 설명 · 5단계(다시 누르면 해제) + 사유 + 🗣️ 받아쓰기 + 작성란 · 저장·삭제·취소
             · 평가 표의 가중치 버튼에 단계와 📝(관찰 사유 있음) 표시 · 시트에 '가중치사유' 열
@@ -17022,6 +17159,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
         if (!C[k] || typeof C[k] !== 'object' || Array.isArray(C[k])) C[k] = {};
       });
       migrateLegacyEval();
+      migrateRoundWeights();
       if (!C.sync || typeof C.sync !== 'object') C.sync = defaults().sync;
       if (!Array.isArray(C.sync.queue)) C.sync.queue = [];
       if (!C.sync.base || typeof C.sync.base !== 'object') C.sync.base = {};
@@ -17087,19 +17225,66 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     if (!C.att[k]) C.att[k] = { st: '출석', g: {}, helpOn: false, help: '' };
     return normAtt(C.att[k]);
   }
-  /* v3.0.6 : 평가 기록 = { v: { '영역ID|회차|칸': '성공'|'실패'|'8.5' }, w: 0~5 } */
+  /* v3.0.6 : 평가 기록 = { v: { '영역ID|회차|칸': '성공'|'실패'|'8.5' },
+                      wt: { '영역ID|회차': { w: 0~5, wr: '관찰 사유' } }, rec: '기록시각' }
+     v3.0.8 : 가중치·관찰 사유는 (학급 + 영역 + 회차 + 학생)마다 따로 남긴다 */
   function evGet(key, no) {
     var r = C.ev[key + '|' + no];
     if (!r) return null;
     if (!r.v || typeof r.v !== 'object') r.v = {};
-    if (typeof r.w !== 'number' || r.w < 0 || r.w > 5) r.w = (+r.w === 2 ? 5 : (+r.w === 1 ? 4 : 0));
-    if (typeof r.wr !== 'string') r.wr = '';   /* v3.0.7 : 평가 중 추가로 관찰된 점 */
     return r;
   }
   function evRec(key, no) {
     var k = key + '|' + no;
-    if (!C.ev[k]) C.ev[k] = { v: {}, w: 0, wr: '' };
+    if (!C.ev[k]) C.ev[k] = { v: {}, wt: {} };
+    if (!C.ev[k].wt || typeof C.ev[k].wt !== 'object') C.ev[k].wt = {};
     return evGet(key, no);
+  }
+  /* 한 학생의 한 영역·회차 가중치 칸을 꺼낸다 (없으면 만든다) */
+  function wtOf(rec, areaId, rnd) {
+    if (!rec) return { w: 0, wr: '' };
+    if (!rec.wt || typeof rec.wt !== 'object') rec.wt = {};
+    var k = String(areaId) + '|' + (+rnd || 0);
+    var o = rec.wt[k];
+    if (!o || typeof o !== 'object') o = rec.wt[k] = { w: 0, wr: '' };
+    if (typeof o.w !== 'number' || o.w < 0 || o.w > 5) o.w = 0;
+    if (typeof o.wr !== 'string') o.wr = '';
+    return o;
+  }
+  /* 지금 화면(영역·회차)의 가중치 칸 */
+  function wtNow(rec) {
+    var key = activeKey(), ar = curArea(key), sel = evalSel(key);
+    return wtOf(rec, ar ? ar.id : '', sel.r);
+  }
+  /* v3.0.8 : 예전(학생 단위) 가중치·사유를 지금 고른 영역·회차(없으면 1회차)로 안전하게 옮긴다 */
+  function migrateRoundWeights() {
+    if (!C.ev || typeof C.ev !== 'object') return 0;
+    var moved = 0;
+    Object.keys(C.ev).forEach(function (k) {
+      var r = C.ev[k];
+      if (!r || typeof r !== 'object') return;
+      var oldW = (typeof r.w === 'number' && r.w > 0) ? r.w : 0;
+      var oldR = (typeof r.wr === 'string') ? r.wr.trim() : '';
+      if (!oldW && !oldR) { delete r.w; delete r.wr; return; }
+      var cut = k.lastIndexOf('|');
+      var key = cut >= 0 ? k.slice(0, cut) : k;
+      var L = (C.areas && C.areas[key]) || [];
+      if (!L.length) return;             /* 영역이 생기면 그때 옮긴다 */
+      var sel = (C.evsel && C.evsel[key]) || { a: 0, r: 0 };
+      var ai = Math.min(Math.max(0, +sel.a || 0), L.length - 1);
+      var ar = L[ai];
+      var nrd = Math.max(1, (ar.rounds || []).length);
+      var ri = Math.min(Math.max(0, +sel.r || 0), nrd - 1);
+      if (!r.wt || typeof r.wt !== 'object') r.wt = {};
+      var wk = String(ar.id) + '|' + ri;
+      var o = r.wt[wk] || { w: 0, wr: '' };
+      if (!o.w) o.w = oldW;
+      if (!String(o.wr || '').trim()) o.wr = oldR;
+      r.wt[wk] = o;
+      delete r.w; delete r.wr;
+      moved++;
+    });
+    return moved;
   }
   /* v3.0.5 이하의 7영역 점수(plans·ev.s)를 영역·회차·칸 구조로 옮긴다.
      점수가 하나도 없는 영역은 만들지 않고, 이미 새 구조가 있으면 건드리지 않는다. */
@@ -17329,13 +17514,15 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       var helpOn = !!r.helpOn;
       var rowCls = 'm3c-attrow' + (r.st === '결석' ? ' is-absent' : '') + (helpOn ? ' is-help' : '');
       html.push('<div class="' + rowCls + '" data-no="' + st.no + '">');
+      var sx = sexOf(key, st.no);
       html.push('<div class="m3c-name"><span class="no">' + esc(st.no) + '</span><span class="nm" title="' +
-        esc(st.no + '번 ' + st.name) + '">' + esc(st.name || '(이름 없음)') + '</span></div>');
+        esc(st.no + '번 ' + st.name) + '">' + esc(st.name || '(이름 없음)') + '</span>'
+        + (sx ? '<span class="m3c-sex ' + (sx === '남' ? 'm' : 'f') + '" aria-label="' + esc(sx) + '">' + esc(sx) + '</span>' : '')
+        + '</div>');
       html.push('<button type="button" class="m3c-cls' + (cls ? ' has' : '') + '" data-act="cls" data-no="' + st.no +
         '" title="분류: ' + esc(cls || '없음') + '">' + esc(cls || '분류') + '</button>');
       /* v3.0.7 : [출결 상태] · [미지참] · [도움] 3구역 — 구분선 + 연한 배경 + group 배지 */
-      html.push('<div class="m3c-grp st" role="group" aria-label="' + esc(st.name) + ' 출결 상태">');
-      html.push('<span class="gb" aria-hidden="true">출결 상태</span>');
+      html.push('<div class="m3c-grp st" role="group" aria-label="' + esc(st.name) + ' 출결">');
       html.push('<div class="m3c-attseg">');
       ATT.forEach(function (a) {
         html.push('<button type="button" data-st="' + esc(a) + '" class="' + (r.st === a ? 'on' : '') +
@@ -17343,7 +17530,6 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       });
       html.push('</div></div>');
       html.push('<div class="m3c-grp gear" role="group" aria-label="' + esc(st.name) + ' 미지참">');
-      html.push('<span class="gb" aria-hidden="true">미지참</span>');
       html.push('<div class="m3c-gears">');
       GEAR.forEach(function (g) {
         var on = !!(r.g && r.g[g]);
@@ -17352,9 +17538,8 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       });
       html.push('</div></div>');
       html.push('<div class="m3c-grp help" role="group" aria-label="' + esc(st.name) + ' 도움">');
-      html.push('<span class="gb" aria-hidden="true">도움</span>');
       html.push('<button type="button" class="m3c-helpbtn' + (helpOn ? ' on' : '') + '" data-act="help" data-no="' + st.no +
-        '" aria-pressed="' + (helpOn ? 'true' : 'false') + '" title="학생이 교사를 도운 내용을 적습니다">🖐 도움</button>');
+        '" aria-pressed="' + (helpOn ? 'true' : 'false') + '" title="도움 — 학생이 교사를 도운 내용을 적습니다">🖐 도움</button>');
       html.push('</div>');
       html.push('<div class="m3c-attreason"' + (helpOn ? '' : ' hidden') + '><span class="tx">' +
         esc(helpOn ? (String(r.help || '').trim() ? '도움: ' + r.help : '도움 (사유 없음)') : '') +
@@ -17386,22 +17571,24 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     $('m3cSum').innerHTML = parts.join('');
   }
 
-  /* 저장 표시 — 이 날짜·학급을 몇 교시로 언제 저장했는지 */
+  /* 저장 표시 — v3.0.8 : 저장 버튼 왼쪽 점 하나 (저장 전 빨강 · 저장 후 초록) */
   function renderAttSaved(key, date) {
     var el = $('m3cSaved');
     if (!el) return;
     var d = key ? attDayOf(date, key) : null;
+    el.hidden = false;
+    el.textContent = '●';
     if (!d) {
-      el.hidden = false;
-      el.className = 'm3c-saved warn';
-      el.textContent = '아직 저장 안 됨';
-      el.title = '💾 저장을 누르면 이 날짜·학급 출결이 구글 시트까지 저장됩니다.';
+      el.className = 'm3c-dot';
+      el.title = '아직 저장 안 됨 — 💾 저장을 누르면 이 날짜·학급 출결이 구글 시트까지 저장됩니다.';
+      el.setAttribute('aria-label', '아직 저장 안 됨');
       return;
     }
-    el.hidden = false;
-    el.className = 'm3c-saved';
-    el.textContent = '저장됨 · ' + (+d.pr || 1) + '교시 · ' + String(d.at || '').slice(11);
-    el.title = '이 날짜(' + date + ') ' + (C.active.grade + '학년 ' + C.active.cls + '반') + ' 출결은 ' + (d.at || '') + '에 저장되었습니다. 내용을 고치고 다시 저장하면 덮어씁니다.';
+    el.className = 'm3c-dot on';
+    el.title = '저장됨 · ' + (+d.pr || 1) + '교시 · ' + String(d.at || '').slice(11) +
+      ' — 이 날짜(' + date + ') ' + (C.active.grade + '학년 ' + C.active.cls + '반') + ' 출결은 ' + (d.at || '') +
+      '에 저장되었습니다. 내용을 고치고 다시 저장하면 덮어씁니다.';
+    el.setAttribute('aria-label', '저장됨 · ' + (+d.pr || 1) + '교시');
   }
 
   /* v3.0.6 : 💾 저장 — 이 날짜·학급의 출결을 한 건으로 남긴다(같은 날 다시 저장하면 덮어씀) */
@@ -17443,6 +17630,28 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
 
   /* ---------------- 팝업 ---------------- */
   var DLG = { onOk: null, onClose: null };
+  /* v3.0.8 : 다른 팝업 위에 한 번 더 묻는 확인 팝업 (도움·가중치·키패드의 삭제) */
+  function dialogTop(opt) {
+    var ic = $('m3cDlg2Ic'), ti = $('m3cDlg2Title'), bd = $('m3cDlg2Body'), foot = $('m3cDlg2Foot');
+    if (!foot) return;
+    if (ic) ic.textContent = opt.icon || '🗑';
+    if (ti) ti.textContent = opt.title || '삭제 확인';
+    if (bd) bd.innerHTML = opt.body || '';
+    foot.innerHTML = '';
+    (opt.buttons || [{ label: '삭제', cls: 'danger' }]).forEach(function (b) {
+      var el = document.createElement('button');
+      el.type = 'button';
+      el.textContent = b.label;
+      el.className = b.cls || '';
+      el.addEventListener('click', function () {
+        if (typeof b.onClick === 'function' && b.onClick() === false) return;
+        closeDialogTop();
+      });
+      foot.appendChild(el);
+    });
+    $('m3cDlg2').hidden = false;
+  }
+  function closeDialogTop() { var b = $('m3cDlg2'); if (b) b.hidden = true; }
   function dialog(opt) {
     var card = $('m3cDlgCard');
     $('m3cDlgIc').textContent = opt.icon || 'ℹ️';
@@ -17492,7 +17701,6 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     dialog({
       icon: '🏷️', title: '학생 분류', body: html,
       buttons: [
-        { label: '취소' },
         {
           label: '저장', cls: 'yes', onClick: function () {
             var v = String(($('m3cClsInput') || {}).value || '').trim();
@@ -17674,7 +17882,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
   } catch (e) { }
 
   /* ---------- 출결 : 도움 (학생이 교사를 도운 내용) ---------- */
-  var HELP_TAGS = ['기구 설치 도움', '동작 시범 도움', '안전 보조', '과제 수행 도움', '필기 대필'];
+  var HELP_TAGS = ['기구 운반', '동작 시범', '안전 보조'];
   function openHelpDialog(no) {
     var key = activeKey(), date = C.active.date || today();
     var r = attGet(date, key, no);
@@ -17683,12 +17891,15 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     html += '<div class="m3c-who"><b>' + esc(no + '. ' + studentName(key, no)) + '</b>'
       + '<span class="m3c-who-note">학생이 교사를 도왔을 때 해당 내용을 작성하는 란</span></div>';
     html += '<div class="m3c-reasonhead"><span class="m3c-label">사유</span>'
-      + '<div class="m3c-tags" id="m3cHelpTags">'
-      + '<button type="button" class="m3c-dict" id="m3cHelpDict" aria-pressed="false" title="말한 내용을 아래 사유 칸에 받아쓰기">🗣️ 받아쓰기</button>';
+      + '<div class="m3c-tags" id="m3cHelpTags">';
     HELP_TAGS.forEach(function (v) {
       html += '<button type="button" class="m3c-tag" data-helptag="' + esc(v) + '">' + esc(v) + '</button>';
     });
     html += '</div></div>';
+    /* v3.0.8 : 받아쓰기는 사유 줄이 아니라 작성란 바로 위 줄에 따로 */
+    html += '<div class="m3c-dictrow">'
+      + '<button type="button" class="m3c-dict" id="m3cHelpDict" aria-pressed="false" title="말한 내용을 아래 사유 칸에 받아쓰기">🗣️ 받아쓰기</button>'
+      + '</div>';
     html += '<textarea class="m3c-textarea" id="m3cHelpText" rows="5" placeholder="예: 배구 네트와 기구를 옮기고 설치하는 것을 도와줌">' + esc(cur) + '</textarea>';
     html += '<div class="m3c-srnote" id="m3cHelpSrNote" role="status" aria-live="polite" hidden></div>';
     html += '<div class="hint" style="margin-top:7px">저장하면 이 학생은 <b>도움</b> 표시가 켜지고, 적은 내용이 학생 줄에 그대로 보입니다. '
@@ -17696,6 +17907,25 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     dialog({
       icon: '🖐', title: '도움', body: html,
       buttons: [
+        {
+          label: '삭제', cls: 'danger', onClick: function () {
+            dialogTop({
+              icon: '🗑', title: '도움 삭제',
+              body: '<p><b>' + esc(no + '. ' + studentName(key, no)) + '</b> 학생의 도움 표시와 사유를 지웁니다.</p>'
+                + '<p class"hint">되돌릴 수 없으니 필요하면 먼저 내용을 확인하세요.</p>',
+              buttons: [{
+                label: '삭제', cls: 'danger', onClick: function () {
+                  var rr = attGet(date, key, no);
+                  if (rr) { rr.helpOn = false; rr.help = ''; rr.rec = nowStamp(); save(); }
+                  renderAtt();
+                  toast('도움 표시와 사유를 지웠습니다.');
+                  closeDialog();
+                }
+              }]
+            });
+            return false;
+          }
+        },
         {
           label: '저장', cls: 'yes', onClick: function () {
             var v = String(($('m3cHelpText') || {}).value || '').trim();
@@ -17708,18 +17938,11 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
             toast(v ? '도움 내용을 저장했습니다.' : '도움으로 표시했습니다. (사유는 비어 있음)');
           }
         },
-        {
-          label: '삭제', cls: 'danger', onClick: function () {
-            var rr = attGet(date, key, no);
-            if (rr) { rr.helpOn = false; rr.help = ''; rr.rec = nowStamp(); save(); }
-            renderAtt();
-            toast('도움 표시와 사유를 지웠습니다.');
-          }
-        },
-        { label: '취소' }
       ],
       after: function () {
         dictHold('m3cHelpText', 'm3cHelpDict', 'm3cHelpSrNote');
+        var dbtn = $('m3cHelpDict');
+        if (dbtn) dbtn.addEventListener('click', function () { dictToggle(); });
         var tags = $('m3cHelpTags');
         if (tags) tags.addEventListener('click', function (e) {
           if (e.target.closest('#m3cHelpDict')) { dictToggle(); return; }
@@ -17856,8 +18079,11 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       var r = evGet(key, st.no) || { v: {}, w: 0 };
       html.push('<div class="m3c-erow" data-no="' + st.no + '">');
       html.push('<div class="m3c-enum">' + esc(st.no) + '</div>');
-      html.push('<div class="m3c-ename2" title="' + esc(st.no + '번 ' + st.name) + '"><span class="nm">' +
-        esc(st.name || '(이름 없음)') + '</span><span class="tt" data-summ="' + st.no + '">' + rowSummary(r, ar, sel.r, items) + '</span></div>');
+      var sxE = sexOf(key, st.no);
+      html.push('<div class="m3c-ename2" title="' + esc(st.no + '번 ' + st.name + (sxE ? ' (' + sxE + ')' : '')) + '"><span class="nm">' +
+        esc(st.name || '(이름 없음)') + '</span>'
+        + (sxE ? '<span class="m3c-sex ' + (sxE === '남' ? 'm' : 'f') + '" aria-label="' + esc(sxE) + '">' + esc(sxE) + '</span>' : '')
+        + '</div>');
       items.forEach(function (nm, ix) {
         var v = r.v[evCellKey(ar.id, sel.r, ix)];
         var cls = (v == null || v === '') ? '' : (v === '성공' ? ' ok' : (v === '실패' ? ' bad' : ' num'));
@@ -17866,12 +18092,13 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
           + ' aria-label="' + esc(st.name + ' ' + (nm || ((ix + 1) + '차')) + ' 평가') + '">'
           + ((v == null || v === '') ? '<span class="dot">·</span>' : esc(v)) + '</button>');
       });
-      var wtMemo = String(r.wr || '').trim();
-      html.push('<button type="button" class="m3c-ewt lv' + (r.w || 0) + (wtMemo ? ' hasnote' : '') + '" data-act="wt" data-no="' + st.no + '"'
-        + ' aria-pressed="' + (r.w ? 'true' : 'false') + '"'
-        + ' title="' + esc('가중치' + (r.w ? ' ' + WT_LABEL[r.w] : '') + (wtMemo ? (' · 관찰: ' + wtMemo) : '')
+      var wtNowV = wtOf(r, ar.id, sel.r);
+      var wtMemo = String(wtNowV.wr || '').trim();
+      html.push('<button type="button" class="m3c-ewt lv' + (wtNowV.w || 0) + (wtMemo ? ' hasnote' : '') + '" data-act="wt" data-no="' + st.no + '"'
+        + ' aria-pressed="' + (wtNowV.w ? 'true' : 'false') + '"'
+        + ' title="' + esc('가중치' + (wtNowV.w ? ' ' + WT_LABEL[wtNowV.w] : '') + (wtMemo ? (' · 관찰: ' + wtMemo) : '')
           + ' (누르면 최상·상·중·하·최하와 관찰 사유를 적습니다)') + '">'
-        + '<span class="lv">' + WT_LABEL[r.w || 0] + '</span>'
+        + '<span class="lv">' + WT_LABEL[wtNowV.w || 0] + '</span>'
         + (wtMemo ? '<span class="nt" aria-hidden="true">📝</span>' : '') + '</button>');
       html.push('</div>');
     });
@@ -17879,30 +18106,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     fitEvalHeaders();
   }
 
-  /* 학생 한 줄 요약 : 성공·실패·숫자 개수 (이 회차의 칸 기준) */
-  function rowSummary(r, ar, rnd, items) {
-    if (!r || !ar) return '';
-    var ok = 0, no = 0, num = 0, sum = 0;
-    items.forEach(function (_, ix) {
-      var v = r.v[evCellKey(ar.id, rnd, ix)];
-      if (v == null || v === '') return;
-      if (v === '성공') ok++;
-      else if (v === '실패') no++;
-      else { num++; sum += +v || 0; }
-    });
-    var parts = [];
-    if (ok) parts.push('성공 ' + ok);
-    if (no) parts.push('실패 ' + no);
-    if (num) parts.push('기록 ' + (Math.round(sum * 100) / 100) + (num > 1 ? (' (' + num + ')') : ''));
-    if (!parts.length) return '';
-    return parts.join(' · ');
-  }
-  function updateRowSummary(key, no) {
-    var ar = curArea(key), sel = evalSel(key), items = curRoundItems(key);
-    var t = document.querySelector('#m3cEvalGrid [data-summ="' + no + '"]');
-    if (!t || !ar) return;
-    t.textContent = rowSummary(evGet(key, no) || { v: {}, w: 0 }, ar, sel.r, items);
-  }
+  /* v3.0.8 : 이름 칸의 성공·실패 요약 줄은 없앴다 (이름 + 성별만) */
 
   /* 긴 칸 이름 자동 축소 : 3줄 안에 다 들어가는 가장 큰 글자 크기 */
   function fitEvalHeaders() {
@@ -17939,7 +18143,6 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       b.innerHTML = (val === '' || val == null) ? '<span class="dot">·</span>' : esc(val);
       b.title = studentName(key, no) + ' · ' + val;
     }
-    updateRowSummary(key, no);
   }
 
   /* ---------- 평가 칸 숫자 · 성공 · 실패 키패드 ---------- */
@@ -18006,7 +18209,8 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
   var WTDLG = null;
   function wtReason(key, no) {
     var r = evGet(key, no);
-    return r && typeof r.wr === 'string' ? String(r.wr).trim() : '';
+    var w = wtNow(r);
+    return String(w.wr || '').trim();
   }
   function wtPickText(lv) {
     return lv
@@ -18014,11 +18218,12 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       : '아직 단계를 고르지 않았습니다. 단계를 누르면 저장할 때 함께 남습니다.';
   }
   function paintWeightBtn(key, no) {
-    var rec = evGet(key, no) || { v: {}, w: 0, wr: '' };
+    var rec = evGet(key, no) || { v: {}, wt: {} };
     var b = document.querySelector('#m3cEvalGrid .m3c-erow[data-no="' + no + '"] .m3c-ewt');
     if (!b) return;
-    var wr = String(rec.wr || '').trim();
-    var lv = rec.w || 0;
+    var cur = wtNow(rec);
+    var wr = String(cur.wr || '').trim();
+    var lv = cur.w || 0;
     b.className = 'm3c-ewt lv' + lv + (wr ? ' hasnote' : '');
     b.innerHTML = '<span class="lv">' + WT_LABEL[lv] + '</span>' + (wr ? '<span class="nt" aria-hidden="true">📝</span>' : '');
     b.setAttribute('aria-pressed', lv ? 'true' : 'false');
@@ -18029,20 +18234,22 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     if (!key) return;
     var rec = evRec(key, no);
     var keep = del ? 0 : ((+lv >= 1 && +lv <= 5) ? +lv : 0);
-    rec.w = keep;
-    rec.wr = del ? '' : String(reason || '').replace(/\s+/g, ' ').trim();
+    var cur = wtNow(rec);
+    cur.w = keep;
+    cur.wr = del ? '' : String(reason || '').replace(/\s+/g, ' ').trim();
     rec.rec = nowStamp();
     save();
     paintWeightBtn(key, no);
-    if (del) toast('이 학생의 가중치와 관찰 사유를 모두 지웠습니다.', 2200);
-    else if (rec.w) toast('가중치를 ‘' + WT_LABEL[rec.w] + '’로 저장했습니다.' + (rec.wr ? ' (관찰 사유 함께)' : ''), 2200);
-    else toast(rec.wr ? '관찰 사유를 저장했습니다. (가중치 단계는 비어 있음)' : '가중치와 사유가 모두 비어 있습니다.', 2200);
+    if (del) toast('이 회차의 가중치와 관찰 사유를 모두 지웠습니다.', 2200);
+    else if (cur.w) toast('이 회차 가중치를 ‘' + WT_LABEL[cur.w] + '’로 저장했습니다.' + (cur.wr ? ' (관찰 사유 함께)' : ''), 2200);
+    else toast(cur.wr ? '관찰 사유를 저장했습니다. (가중치 단계는 비어 있음)' : '가중치와 사유가 모두 비어 있습니다.', 2200);
   }
   function openWeightDialog(no) {
     var key = activeKey();
     if (!key) return;
-    var rec = evGet(key, no) || { v: {}, w: 0, wr: '' };
-    var curW = rec.w || 0;
+    var rec = evGet(key, no) || { v: {}, wt: {} };
+    var wtCur = wtNow(rec);
+    var curW = wtCur.w || 0;
     WTDLG = { key: key, no: no, lv: curW };
     var html = '';
     html += '<div class="m3c-who"><b>' + esc(no + '. ' + studentName(key, no)) + '</b>'
@@ -18058,7 +18265,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       + '<div class="m3c-tags" id="m3cWtTags">'
       + '<button type="button" class="m3c-dict" id="m3cWtDict" aria-pressed="false" title="말한 내용을 아래 사유 칸에 받아쓰기">🗣️ 받아쓰기</button>'
       + '</div></div>';
-    html += '<textarea class="m3c-textarea" id="m3cWtText" rows="5" placeholder="예: 모둠 활동에서 친구의 자세를 잡아 주고 순서를 알려 줌">' + esc(rec.wr || '') + '</textarea>';
+    html += '<textarea class="m3c-textarea" id="m3cWtText" rows="5" placeholder="예: 모둠 활동에서 친구의 자세를 잡아 주고 순서를 알려 줌">' + esc(wtCur.wr || '') + '</textarea>';
     html += '<div class="m3c-srnote" id="m3cWtSrNote" role="status" aria-live="polite" hidden></div>';
     html += '<div class="hint" style="margin-top:7px">같은 단계를 다시 누르면 <b>선택이 해제</b>됩니다. '
       + '<b>삭제</b>는 이 학생의 가중치와 관찰 사유를 모두 지웁니다.<br>· <b>🗣️ 받아쓰기</b>는 크롬(Chrome)에서 <b>https</b> 주소로 열 때 동작합니다.</div>';
@@ -18066,18 +18273,29 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       icon: '⚖️', title: '가중치', body: html,
       buttons: [
         {
+          label: '삭제', cls: 'danger', onClick: function () {
+            if (!WTDLG) return false;
+            var w = WTDLG;
+            dialogTop({
+              icon: '🗑', title: '가중치 삭제',
+              body: '<p><b>' + esc(w.no + '. ' + studentName(w.key, w.no)) + '</b> 학생의 이 회차 가중치와 관찰 사유를 지웁니다.</p>'
+                + '<p class"hint">되돌릴 수 없으니 필요하면 먼저 내용을 확인하세요.</p>',
+              buttons: [{
+                label: '삭제', cls: 'danger', onClick: function () {
+                  saveWeight(w.key, w.no, 0, '', true);
+                  closeDialog();
+                }
+              }]
+            });
+            return false;
+          }
+        },
+        {
           label: '저장', cls: 'yes', onClick: function () {
             if (!WTDLG) return;
             saveWeight(WTDLG.key, WTDLG.no, WTDLG.lv, String(($('m3cWtText') || {}).value || ''), false);
           }
-        },
-        {
-          label: '삭제', cls: 'danger', onClick: function () {
-            if (!WTDLG) return;
-            saveWeight(WTDLG.key, WTDLG.no, 0, '', true);
-          }
-        },
-        { label: '취소' }
+        }
       ],
       after: function () {
         dictHold('m3cWtText', 'm3cWtDict', 'm3cWtSrNote');
@@ -18136,7 +18354,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       + '<div class="m3c-adrow">'
       + '<label>총 회차 수<input type="number" id="m3cADRoundN" min="1" max="30" step="1" value="' + rounds.length + '"></label>'
       + '<label>회차마다 평가 횟수<input type="number" id="m3cADCount" min="1" max="30" step="1" value="' + rounds[0].items.length + '"></label>'
-      + '<button type="button" class="m3c-btn sm" id="m3cADApplyAll">모든 회차에 이 횟수</button>'
+      + '<button type="button" class="m3c-btn sm" id="m3cADApplyAll" title="위 회차마다 평가 횟수를 모든 회차에 똑같이 적용합니다">적용</button>'
       + '</div>'
       + '<div class="m3c-help">회차마다 평가 횟수를 다르게 하려면 아래 <b>회차별 칸</b>에서 직접 고치세요. 칸 이름(기본 1차·2차…)은 표 맨 위 머리글에 그대로 나옵니다.</div>'
       + '<div class="m3c-adrounds" id="m3cADRounds"></div>'
@@ -18144,7 +18362,6 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     dialog({
       icon: '📋', title: editing ? '영역 수정' : '영역 추가', wide: true, body: html,
       buttons: [
-        { label: '취소' },
         { label: '저장', cls: 'yes', onClick: saveAreaDialog }
       ],
       after: bindAreaDialog
@@ -18268,7 +18485,6 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       body: '<p><b>' + esc(ar.n) + '</b> 영역과 그 영역에 넣은 기록(' + ar.rounds.length + '회차)을 지웁니다.</p>'
         + '<p class="hint">다른 영역의 기록은 그대로 남습니다. 되돌릴 수 없으니 필요하면 먼저 교사관리 → 전체 기록 백업을 받아 두세요.</p>',
       buttons: [
-        { label: '취소' },
         {
           label: '삭제', cls: 'danger', onClick: function () {
             Object.keys(C.ev).forEach(function (k) {
@@ -18657,7 +18873,6 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     dialog({
       icon: '＋', title: '학급 추가', body: html,
       buttons: [
-        { label: '취소' },
         {
           label: '추가', cls: 'yes', onClick: function () {
             var g = String(($('m3cNewGrade') || {}).value || '').replace(/[^0-9]/g, '');
@@ -18695,7 +18910,6 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     dialog({
       icon: '👥', title: '명렬 편집', wide: true, body: html,
       buttons: [
-        { label: '취소' },
         {
           label: '저장', cls: 'yes', onClick: function () {
             var rows = document.querySelectorAll('#m3cReTable tbody tr');
@@ -18927,8 +19141,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
         body: '<p>번호·이름이 이 기기 명단과 다른 학급이 있습니다.</p><ul style="margin:6px 0 8px 18px;line-height:1.8">' + lines + '</ul>'
           + '<p class="hint">불러오면 그 학급의 출결·평가·분류 기록이 새 명단 기준으로 초기화됩니다. (명단이 같고 성명·분류만 다른 학급은 기록을 그대로 두고 그 칸만 바뀝니다)</p>',
         buttons: [
-          { label: '취소' },
-          { label: '불러오기', cls: 'yes', onClick: run }
+            { label: '불러오기', cls: 'yes', onClick: run }
         ]
       });
     }).catch(function (e) {
@@ -18980,7 +19193,6 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       icon: '🗑️', title: '학급 삭제',
       body: '<p><b>' + esc(c.grade + '학년 ' + c.cls + '반') + '</b> 명렬(' + studentsOf(key).length + '명)과 그 학급의 출결·평가·분류 기록을 지웁니다.</p>',
       buttons: [
-        { label: '취소' },
         {
           label: '삭제', cls: 'danger', onClick: function () {
             dropRecords(key, studentsOf(key).map(function (s) { return +s.no; }));
@@ -19009,7 +19221,6 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       icon: '🗑️', title: '학생 지우기',
       body: '<p><b>' + esc(no + '. ' + (nm || '(성명 없음)')) + '</b> 학생을 명렬에서 지웁니다. 이 학생의 출결·평가·분류 기록도 함께 지워집니다.</p>',
       buttons: [
-        { label: '취소' },
         {
           label: '지우기', cls: 'danger', onClick: function () {
             c.students = (c.students || []).filter(function (s) { return +s.no !== +no; });
@@ -19031,7 +19242,6 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       body: '<p>모든 학급(' + list.length + '개)의 명렬 ' + total + '명과 그 학생들의 <b>출결·평가·분류 기록</b>을 지웁니다.</p>'
         + '<p class="hint">학급별 평가 영역(회차·칸)과 출결 저장 표시도 함께 지워집니다. 구글 시트 연결·비밀번호는 그대로 남습니다. 되돌릴 수 없으니 먼저 백업해 두세요.</p>',
       buttons: [
-        { label: '취소' },
         {
           label: '비우기', cls: 'danger', onClick: function () {
             C.classes = {}; C.att = {}; C.ev = {}; C.cls = {}; C.clsRec = {};
@@ -19094,11 +19304,12 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       var L = areasOf(key);
       if (!L.length) return;
       var c = classOf(key);
-      var wrTx = String(r.wr || '').replace(/\s+/g, ' ').trim();
-      var any = Object.keys(r.v).length > 0 || !!r.w || !!wrTx;
+      var any = Object.keys(r.v).length > 0 || (r.wt && Object.keys(r.wt).some(function (wk) {
+        var o = r.wt[wk] || {};
+        return !!o.w || !!String(o.wr || '').trim();
+      }));
       if (!any) return;
-      /* v3.0.7 : 칸 값이 없는 학생은 가중치·관찰 사유만 첫 영역·회차 한 줄로 보낸다(같은 사유가 여러 줄로 늘지 않게) */
-      var wSent = false;
+      /* v3.0.8 : 가중치·관찰 사유도 회차마다 그 회차 줄에만 보낸다 */
       L.forEach(function (ar) {
         (ar.rounds || []).forEach(function (rd, ri) {
           var items = (rd.items || []);
@@ -19108,9 +19319,10 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
             if (v != null && v !== '') filled = true;
             arr.push({ n: nm || ((ix + 1) + '차'), v: (v == null ? '' : String(v)) });
           });
-          if (!filled && !r.w && !wrTx) return;
-          if (!filled && !r.w && wrTx && wSent) return;
-          wSent = true;
+          var wtRow = wtOf(r, ar.id, ri);
+          var wvRow = wtRow.w || 0;
+          var wrTx = String(wtRow.wr || '').replace(/\s+/g, ' ').trim();
+          if (!filled && !wvRow && !wrTx) return;
           out[k + '|' + ar.id + '|' + ri] = {
             '키': k + '|' + ar.id + '|' + ri,
             '학급': key,
@@ -19118,8 +19330,8 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
             '성명': studentName(key, no), '성별': sexOf(key, no),
             '영역명': ar.n || '', '회차': (ri + 1) + '회차',
             '항목': JSON.stringify(arr),
-            '가중치': WT_LABEL[r.w || 0] === '가중치' ? '' : WT_LABEL[r.w || 0],
-            '가중치사유': String(r.wr || '').replace(/\s+/g, ' ').trim(),
+            '가중치': WT_LABEL[wvRow || 0] === '가중치' ? '' : WT_LABEL[wvRow || 0],
+            '가중치사유': wrTx,
             '기록시각': r.rec || ''
           };
         });
@@ -19408,7 +19620,6 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     dialog({
       icon: '⚠️', title: '전체 초기화', body: '<p>수업 과정의 <b>명렬표 · 출결 · 평가 · 분류 · 평가계획</b>을 모두 지웁니다.<br>담임모드 기록은 지우지 않고, 구글 시트 연결과 비밀번호는 그대로 둡니다.</p><p class="hint">되돌릴 수 없습니다. 먼저 백업을 받아 두세요.</p>',
       buttons: [
-        { label: '취소' },
         {
           label: '모두 지우기', cls: 'danger', onClick: function () {
             var url = C.sync.url, token = C.sync.token, pin = C.pin, auto = C.sync.auto, autoRoster = C.sync.autoRoster;
@@ -19511,15 +19722,33 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       var wt = e.target.closest('[data-act="wt"]');
       if (wt) { openWeightDialog(+wt.getAttribute('data-no')); return; }
     });
-    $('m3cPadKeys').addEventListener('click', function (e) {
+    $('m3cPad').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-pk]');
       if (b) padPress(b.getAttribute('data-pk'));
     });
     $('m3cPadOk').addEventListener('click', padCommit);
-    $('m3cPadCancel').addEventListener('click', padClose);
     $('m3cPadX').addEventListener('click', padClose);
-    $('m3cPadClear').addEventListener('click', function () { PAD.buf = ''; padPaint(); });
+    $('m3cPadClear').addEventListener('click', function () {
+      if (!PAD.key) return;
+      var sub = ($('m3cPadSub') || {}).textContent || '';
+      dialogTop({
+        icon: '🗑', title: '칸 삭제',
+        body: '<p><b>' + esc(sub) + '</b> 칸에 저장된 값을 지웁니다.</p>'
+          + '<p class"hint">되돌릴 수 없으니 필요하면 먼저 값을 확인하세요.</p>',
+        buttons: [{
+          label: '삭제', cls: 'danger', onClick: function () {
+            var k = PAD.key, no = PAD.no, ix = PAD.ix, ai = PAD.areaId, rn = PAD.rnd;
+            if (!k) return;
+            setEvCell(k, no, ai, rn, ix, '');
+            padClose();
+            toast('칸의 값을 지웠습니다.', 1800);
+          }
+        }]
+      });
+    });
     $('m3cPad').addEventListener('click', function (e) { if (e.target === $('m3cPad')) padClose(); });
+    if ($('m3cDlg2X')) $('m3cDlg2X').addEventListener('click', closeDialogTop);
+    if ($('m3cDlg2')) $('m3cDlg2').addEventListener('click', function (e) { if (e.target === $('m3cDlg2')) closeDialogTop(); });
 
     /* 교사관리 : 비밀번호 */
     ['m3cPinNew', 'm3cPinNew2'].forEach(function (id) {
@@ -19755,6 +19984,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     padOpen: padOpen, padPress: padPress, padCommit: padCommit, padClose: padClose,
     setWeight: setWeight,
     openHelp: openHelpDialog,
+    confirmTop: dialogTop,
     openWeight: openWeightDialog,
     dictOn: function () { return !!DICT.want; },
     importRosterRows: importRosterRows,
