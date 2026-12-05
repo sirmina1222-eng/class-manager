@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.0.9</title>
+<title>학급관리 v3.0.10</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -2360,10 +2360,12 @@ body.is-locked{overflow:hidden}
   font-size:11.5px; font-weight:700; color:#5c6b80; background:#f4f7fd; border:1px solid #e3e9f4;
   border-radius:999px; padding:3px 9px; line-height:1.45;
 }
-/* 사유 라벨과 🗣️ 받아쓰기 버튼은 한 줄에 둔다 — 예시 버튼만 그 오른쪽에서 줄바꿈된다 */
+/* 사유 라벨·예시 버튼·🗣️ 받아쓰기가 한 줄 — 받아쓰기는 맨 오른쪽 끝 (v3.0.10) */
 .m3c-reasonhead{display:flex; align-items:flex-start; gap:8px; flex-wrap:nowrap; margin:0 0 6px}
 .m3c-reasonhead .m3c-label{margin:0; flex:0 0 auto; min-height:32px; display:flex; align-items:center}
 .m3c-reasonhead .m3c-tags{margin:0; flex:1 1 auto; min-width:0}
+/* v3.0.10 : 받아쓰기 버튼은 사유 줄 맨 오른쪽 끝 — 도움·가중치 팝업 공통 */
+.m3c-reasonhead .m3c-dict{flex:0 0 auto; margin-left:auto; align-self:flex-start}
 .m3c-dict{
   display:inline-flex; align-items:center; gap:4px; min-height:32px; padding:0 11px; border-radius:999px;
   border:1.5px solid #b9c9f5; background:#eef3ff; color:#2f49ad; font-size:12px; font-weight:900; white-space:nowrap;
@@ -2441,9 +2443,17 @@ body.is-locked{overflow:hidden}
 .m3c-padcard .pf button:only-child{flex:0 0 62%; margin-left:auto; margin-right:auto}
 .m3c-padcard .pf button.danger{border-color:#f2c9c9; color:#b42318; background:#fff}
 
-/* v3.0.8 : 도움 팝업 — 받아쓰기 버튼 줄 (작성란 바로 위) */
-.m3c-dictrow{display:flex; justify-content:flex-end; align-items:center; margin:2px 0 6px}
-.m3c-dictrow .m3c-dict{flex:0 0 auto}
+/* v3.0.10 : 좁은 화면에서도 사유 줄(라벨·예시 버튼·받아쓰기)이 한 줄에 들어가게 간격·글자 줄임 */
+.m3c-reasonhead{gap:7px}
+.m3c-reasonhead .m3c-tags{gap:4px}
+.m3c-reasonhead .m3c-tag{padding:0 8px}
+.m3c-reasonhead .m3c-dict{padding:0 9px}
+@media (max-width:420px){
+  .m3c-reasonhead{gap:5px}
+  .m3c-reasonhead .m3c-tags{gap:3px}
+  .m3c-reasonhead .m3c-tag{padding:0 6px; font-size:11px}
+  .m3c-reasonhead .m3c-dict{padding:0 7px; font-size:11px}
+}
 
 /* v3.0.8 : 영역 팝업의 입력란·네모 칸 글자를 가로·세로 가운데로 */
 .m3c-dlg-card .m3c-adrow{align-items:center; justify-content:center}
@@ -2489,7 +2499,7 @@ body.is-locked{overflow:hidden}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.0.9</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.0.10</span></h1>
       <p>쓸 모드를 고르세요. 어느 모드에서든 위쪽 <b>🏠</b> 버튼을 누르면 이 화면으로 돌아옵니다.</p>
     </div>
     <div class="m3-cards">
@@ -2693,6 +2703,7 @@ body.is-locked{overflow:hidden}
 <div class="m3-toast" id="m3Toast" role="status" aria-live="polite"></div>
 
 <!-- ============================================================
+     v3.0.10 : 도움·가중치 팝업의 🗣️ 받아쓰기 버튼을 사유 줄 맨 오른쪽 끝으로 (도움은 한 칸 위로 올림).
      v3.0.9 : 평가 입력 키패드의 성공·실패 줄을 . 0 ⌫ 줄과 같은 3열로 맞추고
               맨 앞에 '-' (부호) 버튼을 넣어 '- | 성공 | 실패' 3개 버튼으로.
               출결 상단 바 순서는 날짜 → 교시 → 학년 → 반 (오늘은 교시 옆).
@@ -16980,7 +16991,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
   }
 
   window.M3 = {
-    version: '3.0.9',
+    version: '3.0.10',
     openModeSelect: openModeSelect,
     openSubject: goSubject,
     openCourse: openCourse,
@@ -17007,6 +17018,9 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
 </script>
 <script>
 /* ============================================================
+   v3.0.10 : 교과모드 → 수업 과정
+            · 도움 팝업 : 🗣️ 받아쓰기를 아래 줄에서 사유 줄 맨 오른쪽 끝으로 올림
+            · 가중치 팝업 : 🗣️ 받아쓰기를 사유 줄 맨 오른쪽 끝으로 — 도움 팝업과 같은 자리
    v3.0.9 : 교과모드 → 수업 과정
             · 평가 입력 키패드 : 성공·실패 줄을 . 0 ⌫ 줄과 같은 3열로 맞추고
               맨 앞에 '-' (부호) 버튼 — 비어 있을 때 '-' , 숫자 앞 부호를 붙이거나 뗌
@@ -17907,9 +17921,8 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     HELP_TAGS.forEach(function (v) {
       html += '<button type="button" class="m3c-tag" data-helptag="' + esc(v) + '">' + esc(v) + '</button>';
     });
-    html += '</div></div>';
-    /* v3.0.8 : 받아쓰기는 사유 줄이 아니라 작성란 바로 위 줄에 따로 */
-    html += '<div class="m3c-dictrow">'
+    /* v3.0.10 : 받아쓰기는 사유 줄 맨 오른쪽 끝 (v3.0.8 의 아래 줄에서 한 칸 위로) */
+    html += '</div>'
       + '<button type="button" class="m3c-dict" id="m3cHelpDict" aria-pressed="false" title="말한 내용을 아래 사유 칸에 받아쓰기">🗣️ 받아쓰기</button>'
       + '</div>';
     html += '<textarea class="m3c-textarea" id="m3cHelpText" rows="5" placeholder="예: 배구 네트와 기구를 옮기고 설치하는 것을 도와줌">' + esc(cur) + '</textarea>';
@@ -17957,7 +17970,6 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
         if (dbtn) dbtn.addEventListener('click', function () { dictToggle(); });
         var tags = $('m3cHelpTags');
         if (tags) tags.addEventListener('click', function (e) {
-          if (e.target.closest('#m3cHelpDict')) { dictToggle(); return; }
           var b = e.target.closest('[data-helptag]');
           if (!b) return;
           var t = $('m3cHelpText');
@@ -18289,10 +18301,11 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     });
     html += '</div>';
     html += '<div class="hint" id="m3cWtPick">' + wtPickText(curW) + '</div>';
+    /* v3.0.10 : 🗣️ 받아쓰기는 사유 줄 맨 오른쪽 끝 — 도움 팝업과 같은 자리 */
     html += '<div class="m3c-reasonhead"><span class="m3c-label">사유</span>'
-      + '<div class="m3c-tags" id="m3cWtTags">'
+      + '<div class="m3c-tags" id="m3cWtTags"></div>'
       + '<button type="button" class="m3c-dict" id="m3cWtDict" aria-pressed="false" title="말한 내용을 아래 사유 칸에 받아쓰기">🗣️ 받아쓰기</button>'
-      + '</div></div>';
+      + '</div>';
     html += '<textarea class="m3c-textarea" id="m3cWtText" rows="5" placeholder="예: 모둠 활동에서 친구의 자세를 잡아 주고 순서를 알려 줌">' + esc(wtCur.wr || '') + '</textarea>';
     html += '<div class="m3c-srnote" id="m3cWtSrNote" role="status" aria-live="polite" hidden></div>';
     html += '<div class="hint" style="margin-top:7px">같은 단계를 다시 누르면 <b>선택이 해제</b>됩니다. '
@@ -18342,10 +18355,8 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
           var p = $('m3cWtPick');
           if (p) p.innerHTML = wtPickText(WTDLG.lv);
         });
-        var tags = $('m3cWtTags');
-        if (tags) tags.addEventListener('click', function (e) {
-          if (e.target.closest('#m3cWtDict')) dictToggle();
-        });
+        var wbtn = $('m3cWtDict');
+        if (wbtn) wbtn.addEventListener('click', function () { dictToggle(); });
         var t = $('m3cWtText');
         if (t) { try { t.focus(); } catch (err) { } }
       },
