@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.1.1</title>
+<title>학급관리 v3.1.2</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -2637,6 +2637,41 @@ body.is-locked{overflow:hidden}
   .chalk-board.collapsed .chalk-chip.chal-ifile .ic{font-size:16px}
 }
 
+/* ============================================================
+   v3.1.2 : 담임모드 조회 탭 '전달사항' 칠판 개편
+   · 칠판은 처음에 '완전히 접힌' 상태로 시작 — 본문·첨부는 감추고
+     머리줄(전달사항 · 펼치기) + 날짜 줄 + (미제출 명단) + 버튼 줄만 남긴다.
+     '펼치기 ▾'를 누르면 지금까지의 큰 칠판(본문·첨부 포함)이 그대로 나온다.
+   · 새 전달사항 팝업 — '내용' 줄 맨 오른쪽에 🗣️ 받아쓰기
+     (수업 과정 도움·가중치 팝업과 같은 자리·같은 모양)
+   ============================================================ */
+
+/* ---------- 접힌 칠판 = 내용만 완전히 접는다 ---------- */
+.chalk-board.collapsed{padding-bottom:10px}
+.chalk-board.collapsed .chalk-main{
+  display:block;height:auto;min-height:0;max-height:none;padding:2px 6px 0;
+}
+.chalk-board.collapsed .chalk-content{display:block;padding:0 8px}
+.chalk-board.collapsed .chalk-body{display:none !important}
+.chalk-board.collapsed .chalk-more{display:none !important}
+.chalk-board.collapsed .chalk-side{display:none !important}
+.chalk-board.collapsed .chalk-meta{min-height:24px}
+.chalk-board.collapsed .chalk-unsub{margin-top:6px}
+.chalk-board.collapsed .chalk-foot{padding-top:6px}
+
+/* ---------- '내용' 줄 맨 오른쪽 🗣️ 받아쓰기 ---------- */
+.cb-lrow{display:flex;align-items:center;gap:8px;margin:0 0 2px}
+.cb-lrow>label{margin:0;flex:1 1 auto;min-height:32px;display:flex;align-items:center;
+  font-size:11px;font-weight:700;color:var(--ink-3);letter-spacing:.1px}
+.cb-lrow .m3c-dict{margin-left:auto;flex:0 0 auto;align-self:center}
+#boardEditModal .m3c-srnote{margin:0}
+
+@media (max-width:720px){
+  .chalk-board.collapsed .chalk-content{padding:0 7px}
+  .cb-lrow>label{min-height:30px}
+  .cb-lrow .m3c-dict{padding:0 9px;font-size:11.5px}
+}
+
 </style>
 </head>
 <body>
@@ -2650,7 +2685,7 @@ body.is-locked{overflow:hidden}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.1.1</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.1.2</span></h1>
       <p>쓸 모드를 고르세요. 어느 모드에서든 위쪽 <b>🏠</b> 버튼을 누르면 이 화면으로 돌아옵니다.</p>
     </div>
     <div class="m3-cards">
@@ -4055,7 +4090,14 @@ body.is-locked{overflow:hidden}
     <div class="sheet-body">
       <div class="cb-form">
         <div class="cb-daybar"><span class="lab">날짜</span><b id="cbTodayText"></b></div>
-        <div class="field"><label>내용</label><textarea class="inp" id="cbBody" rows="10" placeholder="오늘 전달할 내용을 적어 주세요."></textarea></div>
+        <div class="field">
+          <div class="cb-lrow">
+            <label>내용</label>
+            <button type="button" class="m3c-dict" id="cbDict" aria-pressed="false" title="말한 내용을 아래 내용 칸에 받아쓰기">🗣️ 받아쓰기</button>
+          </div>
+          <textarea class="inp" id="cbBody" rows="10" placeholder="오늘 전달할 내용을 적어 주세요. (🗣️ 받아쓰기를 누르면 말한 내용이 자동으로 적힙니다)"></textarea>
+          <div class="m3c-srnote" id="cbSrNote" role="status" aria-live="polite" hidden></div>
+        </div>
         <div class="cb-drop">
           <div class="row-flex">
             <button class="btn sm" id="cbFileBtn" aria-haspopup="dialog">📎 첨부</button>
@@ -4283,7 +4325,7 @@ body.is-locked{overflow:hidden}
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-06 v3.1.1';
+var APP_VERSION = '2026-12-06 v3.1.2';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
@@ -11077,6 +11119,160 @@ function chalkFileIcon(f){
   if(f.kind === 'hwp') return '📝';
   return '📎';
 }
+/* ============================================================
+   v3.1.2 : 새 전달사항 팝업의 🗣️ 받아쓰기
+   · 상담 받아쓰기(v3.0.5)·수업 과정 도움·가중치 받아쓰기(v3.0.7)와 같은 방식이다.
+     SpeechRecognition(ko-KR · 연속 인식), 확정된 문장은 내용 칸에 이어 적기,
+     침묵으로 끝나면 자동 재시작(실제 문장이 들어오면 한도 초기화 · 120회),
+     받아쓰는 동안 화면이 꺼지지 않게(srWakeOn).
+   · 버튼은 🗣️ 받아쓰기 ↔ ⏹️ 중지. 팝업을 닫거나 저장·삭제하면 저절로 멈춘다.
+   · 내용 칸에 자동 포커스를 주지 않는다 — 태블릿 키보드는 손으로 눌러야 뜬다.
+   ============================================================ */
+var CB_DICT_API = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+var cbDict = {rec:null, want:false, restarts:0, timer:null, interim:''};
+var CB_NOTE_NOAPI = '이 브라우저는 음성 받아쓰기를 지원하지 않습니다. 크롬(Chrome)에서 https 주소로 열어 주세요. (내용은 직접 적을 수 있습니다)';
+var CB_NOTE_OFFLINE = '오프라인에서는 음성 받아쓰기를 쓸 수 없습니다. 인터넷에 연결한 뒤 다시 눌러 주세요. (내용은 직접 적을 수 있습니다)';
+
+function cbDictNote(msg){
+  var n = el('cbSrNote');
+  if(!n) return;
+  if(!msg){ n.hidden = true; n.textContent = ''; return; }
+  n.hidden = false;
+  n.textContent = msg;
+}
+function cbDictPaint(){
+  var b = el('cbDict');
+  if(!b) return;
+  b.textContent = cbDict.want ? '⏹️ 중지' : '🗣️ 받아쓰기';
+  b.classList.toggle('rec-on', !!cbDict.want);
+  b.setAttribute('aria-pressed', cbDict.want ? 'true' : 'false');
+  b.title = cbDict.want ? '받아쓰기를 멈춥니다' : '말한 내용을 아래 내용 칸에 받아쓰기';
+}
+/* 팝업을 열 때 — 받아쓰기는 멈춘 채로, 미지원·오프라인 안내만 준비한다 */
+function cbDictHold(){
+  cbDictStop(true);
+  cbDict.interim = '';
+  cbDict.restarts = 0;
+  cbDictPaint();
+  if(!CB_DICT_API) cbDictNote(CB_NOTE_NOAPI);
+  else if(!navigator.onLine) cbDictNote(CB_NOTE_OFFLINE);
+  else cbDictNote('');
+}
+function cbDictAppend(text){
+  var t = String(text || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+  if(!t) return;
+  var box = el('cbBody');
+  if(!box) return;
+  var cur = box.value || '';
+  var sep = (cur && !/\s$/.test(cur)) ? ' ' : '';
+  box.value = cur + sep + t;
+  try{ box.scrollTop = box.scrollHeight; }catch(e){}
+}
+function cbDictStop(silent){
+  cbDict.want = false;
+  clearTimeout(cbDict.timer);
+  var r = cbDict.rec;
+  cbDict.rec = null;
+  try{ if(r) r.stop(); }catch(e){ try{ r.abort(); }catch(e2){} }
+  cbDict.interim = '';
+  try{ srWakeOff(); }catch(e){}
+  cbDictPaint();
+  if(!silent) cbDictNote('');
+}
+function cbDictStart(){
+  if(!CB_DICT_API){
+    cbDictNote(CB_NOTE_NOAPI);
+    toast('이 브라우저는 음성 받아쓰기를 지원하지 않습니다. 크롬(Chrome)에서 https 주소로 열어 주세요.', 3800);
+    return;
+  }
+  if(!navigator.onLine){
+    cbDictNote(CB_NOTE_OFFLINE);
+    toast('오프라인에서는 받아쓰기를 쓸 수 없습니다.', 3000);
+    return;
+  }
+  var r;
+  try{ r = new CB_DICT_API(); }catch(e){ cbDictNote(CB_NOTE_NOAPI); return; }
+  try{
+    r.lang = 'ko-KR';
+    r.continuous = true;
+    r.interimResults = true;
+    r.maxAlternatives = 1;
+  }catch(e){}
+  r.onresult = function(ev){
+    try{
+      var interim = '', gotFinal = false;
+      var list = (ev && ev.results) ? ev.results : [];
+      var i0 = (ev && ev.resultIndex) ? ev.resultIndex : 0;
+      for(var i = i0; i < list.length; i++){
+        var res = list[i];
+        var alt = (res && res[0]) ? res[0] : null;
+        var txt = alt ? (alt.transcript || '') : '';
+        if(res && res.isFinal){
+          if(String(txt).replace(/\s+/g, ' ').trim()) gotFinal = true;
+          cbDictAppend(txt);
+        } else interim += txt;
+      }
+      /* 실제 문장이 들어오면 자동 재시작 한도를 되돌린다(침묵으로 끝난 재시작만 센다) */
+      if(gotFinal) cbDict.restarts = 0;
+      cbDict.interim = interim;
+      cbDictNote(interim ? ('듣고 있습니다… ' + interim) : '');
+    }catch(e){}
+  };
+  r.onerror = function(ev){
+    var code = (ev && ev.error) || '';
+    cbDict.restarts = 0;
+    if(code === 'not-allowed' || code === 'service-not-allowed'){
+      cbDict.want = false;
+      cbDictNote('마이크 권한이 없어 받아쓰기를 할 수 없습니다. 크롬 주소창의 마이크를 허용한 뒤 다시 눌러 주세요. (내용은 직접 적을 수 있습니다)');
+    } else if(code === 'network'){
+      cbDict.want = false;
+      cbDictNote('음성 인식 서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요. (내용은 직접 적을 수 있습니다)');
+    } else if(code === 'audio-capture'){
+      cbDict.want = false;
+      cbDictNote('마이크를 찾지 못했습니다. 마이크가 있는 기기인지 확인해 주세요.');
+    } else if(code === 'language-not-supported'){
+      cbDict.want = false;
+      cbDictNote('이 브라우저는 한국어 음성 받아쓰기를 지원하지 않습니다. 크롬(Chrome)에서 열어 주세요.');
+    }
+    if(!cbDict.want){ cbDict.rec = null; cbDictPaint(); }
+  };
+  r.onend = function(){
+    if(cbDict.rec !== r){ cbDictPaint(); return; }
+    if(cbDict.want && cbDict.restarts < 120){
+      cbDict.restarts++;
+      clearTimeout(cbDict.timer);
+      cbDict.timer = setTimeout(function(){
+        try{ if(cbDict.want && cbDict.rec === r) r.start(); }catch(e){}
+      }, 350);
+      return;
+    }
+    if(cbDict.want){
+      cbDict.want = false; cbDict.rec = null;
+      cbDictNote('받아쓰기가 자동으로 멈췄습니다. 계속하려면 🗣️ 받아쓰기를 다시 눌러 주세요.');
+    }
+    cbDictPaint();
+  };
+  try{ r.start(); }catch(e){
+    cbDictNote('받아쓰기를 시작하지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
+    return;
+  }
+  cbDict.rec = r;
+  cbDict.want = true;
+  cbDict.restarts = 0;
+  try{ srWakeOn(); }catch(e){}
+  cbDictPaint();
+  cbDictNote('');
+}
+function cbDictToggle(){
+  if(cbDict.want) cbDictStop();
+  else cbDictStart();
+}
+try{
+  document.addEventListener('visibilitychange', function(){
+    if(!document.hidden && cbDict.want){ try{ srWakeOn(); }catch(e){} }
+  });
+}catch(e){}
+
 /* ---------- 입력 · 수정 (v3.1.1 : 하루 하나 · 날짜는 늘 오늘) ---------- */
 function openBoardEditor(){
   if(!state.board) ensureBoardShape(); else mergeBoardDays();
@@ -11093,6 +11289,8 @@ function openBoardEditor(){
   el('cbDel').disabled = !d.id;
   renderCbFiles();
   el('boardEditModal').hidden = false;
+  /* v3.1.2 : 받아쓰기는 멈춘 채로 시작한다(자동 시작 없음). 미지원·오프라인 안내만 준비. */
+  cbDictHold();
   /* v3.1.1 : 작성란에 자동으로 커서를 두지 않는다.
      태블릿에서 팝업이 열리자마자 키보드가 올라오지 않게 — 손으로 눌러야 뜬다. */
   var card = el('boardEditModal').querySelector('.sheet');
@@ -11115,6 +11313,8 @@ function renderCbFiles(){
 function saveBoardDraft(){
   var d = ui.boardDraft;
   if(!d) return;
+  /* v3.1.2 : 저장하는 순간 받아쓰기가 이어 적지 않게 먼저 멈춘다 */
+  try{ cbDictStop(true); }catch(e){}
   var date = todayStr();   /* v3.1.1 : 날짜는 늘 오늘 — 고르지 않는다 */
   var body = el('cbBody').value.replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
   if(!body && !(d.files || []).length){ toast('전달할 내용을 적어 주세요.'); return; }
@@ -11379,6 +11579,7 @@ function bindChalk(){
   el('chalkPrev').addEventListener('click', function(){ chalkStep(-1); });
   el('chalkNext').addEventListener('click', function(){ chalkStep(1); });
   el('chalkNewBtn').addEventListener('click', function(){ openBoardEditor(); });
+  el('cbDict').addEventListener('click', cbDictToggle);
   el('chalkYestBtn').addEventListener('click', chalkYesterday);
   el('chalkCopyBtn').addEventListener('click', chalkCopy);
   el('chalkToggle').addEventListener('click', function(){
@@ -13065,7 +13266,9 @@ var HELP = {
       '<ul>' +
       '<li>조례·종례로 나누지 않고 <b>하루 하나</b>로 적습니다. 예전에 나뉘어 저장된 날은 한 번에 합쳐 보여 줍니다.</li>' +
       '<li><b>새 전달사항</b>을 누르면 <b>오늘 날짜</b>로 엽니다. 날짜·구분을 고르지 않고, 오늘 것을 이미 적어 두었으면 그 내용을 불러와 고칩니다.</li>' +
+      '<li>조회 탭을 열면 전달사항은 <b>접힌 채로</b> 시작합니다. 칠판 오른쪽 위 <b>펼치기 ▾</b>를 누르면 내용이 모두 나옵니다.</li>' +
       '<li>내용은 칠판 모양 박스에 그대로 나오고, 길면 칸 안에서 내려 보거나 <b>⌄ 더 보기</b>로 펼칩니다.</li>' +
+      '<li><b>🗣️ 받아쓰기</b>(내용 줄 맨 오른쪽)를 누르면 말한 내용이 내용 칸에 자동으로 적힙니다. 하는 동안 버튼이 <b>⏹️ 중지</b>로 바뀌고, 저장·삭제하거나 팝업을 닫으면 저절로 멈춥니다. 크롬(Chrome)에서 <b>https</b> 주소로 열 때 동작하고, 소리를 저장하지 않고 음성 인식 하나만 씁니다.</li>' +
       '<li><b>어제 전달사항</b>을 누르면 어제(어제가 없으면 직전 날짜) 내용을 오늘로 가져옵니다. 아직 끝나지 않은 전달은 그대로 이어 적으면 됩니다.</li>' +
       '<li>◀ ▶ 로 지난 전달사항을 넘겨 보고, 날짜 옆 목록에서 바로 고를 수도 있습니다.</li>' +
       '<li><b>📋 복사</b>를 누르면 오늘 전달사항이 글자로 복사되어 학급 단톡방에 붙여넣을 수 있습니다.</li>' +
@@ -13305,6 +13508,8 @@ function renderPinCard(){
 function closeModal(id){
   var m = el(id);
   if(m) m.hidden = true;
+  /* v3.1.2 : 전달사항 팝업을 닫으면(✕ · 저장 · 삭제 · ESC · 바깥 누르기) 받아쓰기도 멈춘다 */
+  if(id === 'boardEditModal' && typeof cbDictStop === 'function'){ try{ cbDictStop(true); }catch(e){} }
 }
 /* v2.8 : 누계 탭 안의 하위 탭 [출석 누계] · [생활지도 누계] */
 function switchAttSub(which){
@@ -17341,7 +17546,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
   }
 
   window.M3 = {
-    version: '3.1.1',
+    version: '3.1.2',
     openModeSelect: openModeSelect,
     openSubject: goSubject,
     openCourse: openCourse,
