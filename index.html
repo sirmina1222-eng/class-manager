@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.0.8</title>
+<title>학급관리 v3.0.9</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -2296,7 +2296,8 @@ body.is-locked{overflow:hidden}
 .m3c-padcard .keys button:active{transform:translateY(1px); background:#e8eefc}
 /* v3.0.8 : 키패드 넷째 줄은 . 0 ⌫ 세 칸, 그 아래 성공·실패는 반반 */
 .m3c-padcard .keys button[data-pk="del"]{font-size:17px; color:#2f49ad}
-.m3c-padcard .oks{display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:8px 14px 0}
+/* v3.0.9 : 성공·실패 줄도 . 0 ⌫ 줄과 같은 3열 — '- | 성공 | 실패' */
+.m3c-padcard .oks{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:8px 14px 0}
 .m3c-padcard .oks button{
   min-height:54px; border-radius:13px; border:1px solid #e3e9f4; background:#f4f7fd;
   font-size:18px; font-weight:900; color:#1c2434;
@@ -2306,6 +2307,10 @@ body.is-locked{overflow:hidden}
 .m3c-padcard .oks button.bad{background:#fff5f5; border-color:#f2c9c9; color:#b42318}
 .m3c-padcard .oks button.ok:active{background:#d7f2e6}
 .m3c-padcard .oks button.bad:active{background:#ffe3e3}
+/* v3.0.9 : 맨 앞 '-' (부호) 버튼 — 숫자 키와 같은 모양·크기, 누르면 숫자 앞 음수 부호를 붙이거나 뗸다 */
+.m3c-padcard .oks button.neg{font-size:21px; color:#3d4657; background:#eef1f7}
+.m3c-padcard .oks button.neg:active{background:#e2e7f1}
+.m3c-padcard .oks button.neg.on{background:#e6ecfb; border-color:#b9c8f2; color:#2f49ad}
 .m3c-padcard .pf{display:flex; gap:8px; padding:12px 14px 14px}
 .m3c-padcard .pf button{
   flex:1 1 0; min-height:48px; border-radius:12px; border:1px solid #dde3ee; background:#fff;
@@ -2484,7 +2489,7 @@ body.is-locked{overflow:hidden}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.0.8</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.0.9</span></h1>
       <p>쓸 모드를 고르세요. 어느 모드에서든 위쪽 <b>🏠</b> 버튼을 누르면 이 화면으로 돌아옵니다.</p>
     </div>
     <div class="m3-cards">
@@ -2688,6 +2693,9 @@ body.is-locked{overflow:hidden}
 <div class="m3-toast" id="m3Toast" role="status" aria-live="polite"></div>
 
 <!-- ============================================================
+     v3.0.9 : 평가 입력 키패드의 성공·실패 줄을 . 0 ⌫ 줄과 같은 3열로 맞추고
+              맨 앞에 '-' (부호) 버튼을 넣어 '- | 성공 | 실패' 3개 버튼으로.
+              출결 상단 바 순서는 날짜 → 교시 → 학년 → 반 (오늘은 교시 옆).
      v3.0.8 : 출결 학생 줄은 라벨 배지 없이 버튼만 한 줄 (출석~결과 | 체육복~준비물 | 🖐 도움),
               상단 바는 '전체 N명 · ● 저장 상태 · 💾 저장' 한 줄 (저장 전 빨간 점 / 저장 후 녹색 점).
               평가 영역 팝업의 일괄 적용 버튼 이름은 '적용', 입력란·네모 칸과 평가 표 칸 글자는 가운데.
@@ -2720,11 +2728,11 @@ body.is-locked{overflow:hidden}
     <!-- ---------- 출결 ---------- -->
     <section class="m3c-panel" id="m3cPanelAtt">
       <div class="m3c-bar">
-        <label class="m3c-field">학년<select id="m3cGrade" aria-label="학년"></select></label>
-        <label class="m3c-field">반<select id="m3cClass" aria-label="반"></select></label>
         <label class="m3c-field">날짜<input type="date" id="m3cDate" aria-label="수업 날짜"></label>
         <label class="m3c-field">교시<select id="m3cPeriod" aria-label="교시"></select></label>
         <button type="button" class="m3c-btn" id="m3cToday">오늘</button>
+        <label class="m3c-field">학년<select id="m3cGrade" aria-label="학년"></select></label>
+        <label class="m3c-field">반<select id="m3cClass" aria-label="반"></select></label>
         <span class="m3c-sum" id="m3cSum"></span>
         <span class="m3c-savegrp"><span class="m3c-dot" id="m3cSaved" role="img" aria-label="아직 저장 안 됨" title="아직 저장 안 됨 — 💾 저장을 누르면 이 날짜·학급 출결이 구글 시트까지 저장됩니다.">●</span>
         <button type="button" class="m3c-btn primary" id="m3cAttSave" title="이 날짜·학급 출결을 저장합니다. 같은 날 다시 저장하면 앞의 저장을 덮어씁니다.">💾 저장</button></span>
@@ -2757,7 +2765,7 @@ body.is-locked{overflow:hidden}
       <div class="m3c-evalwrap" id="m3cEvalWrap">
         <div class="m3c-evalgrid" id="m3cEvalGrid"></div>
         <div class="m3c-legend" id="m3cEvalLegend">
-          <b>칸을 누르면</b> 화면 키패드가 떠서 숫자(예: 8.5) 또는 <b>성공 · 실패</b>를 넣고 <b>저장</b>을 누릅니다. 태블릿 키보드는 뜨지 않습니다.
+          <b>칸을 누르면</b> 화면 키패드가 떠서 숫자(예: 8.5, 음수는 <b>-</b> 로 부호) 또는 <b>성공 · 실패</b>를 넣고 <b>저장</b>을 누릅니다. 태블릿 키보드는 뜨지 않습니다.
           맨 오른쪽 <b>생기부 가중치</b>는 칸을 누르면 <b>최상 · 상 · 중 · 하 · 최하 · 없음</b>이 한 번에 떠서 바로 고릅니다.
         </div>
       </div>
@@ -2923,6 +2931,7 @@ body.is-locked{overflow:hidden}
       <button type="button" data-pk="del" class="act" aria-label="지우기">⌫</button>
     </div>
     <div class="oks" id="m3cPadOks">
+      <button type="button" data-pk="neg" class="neg" aria-label="마이너스" title="음수 부호 — 숫자 앞에 붙이거나 뗍니다">-</button>
       <button type="button" data-pk="ok" class="ok">성공</button>
       <button type="button" data-pk="no" class="bad">실패</button>
     </div>
@@ -16971,7 +16980,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
   }
 
   window.M3 = {
-    version: '3.0.8',
+    version: '3.0.9',
     openModeSelect: openModeSelect,
     openSubject: goSubject,
     openCourse: openCourse,
@@ -16998,6 +17007,9 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
 </script>
 <script>
 /* ============================================================
+   v3.0.9 : 교과모드 → 수업 과정
+            · 평가 입력 키패드 : 성공·실패 줄을 . 0 ⌫ 줄과 같은 3열로 맞추고
+              맨 앞에 '-' (부호) 버튼 — 비어 있을 때 '-' , 숫자 앞 부호를 붙이거나 뗌
    v3.0.8 : 교과모드 → 수업 과정
             · 출결 학생 줄 : '출결 상태'·'미지참'·'도움' 라벨 배지를 빼고 버튼만 한 줄로
             · 출결 상단 바 : 전체 N명 · (● 저장 상태) · 💾 저장 을 한 줄에
@@ -18164,6 +18176,9 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     var pv = $('m3cPadPrev');
     if (!pv) return;
     var v = String(PAD.buf || '');
+    /* v3.0.9 : '-' 버튼은 지금 값이 음수일 때 켜진 모양으로 */
+    var nb = document.querySelector('#m3cPadOks button[data-pk="neg"]');
+    if (nb) nb.className = 'neg' + (v.charAt(0) === '-' ? ' on' : '');
     if (!v) { pv.className = 'pv'; pv.innerHTML = '<span class="empty">숫자나 성공 · 실패를 누르세요</span>'; return; }
     if (v === '성공') { pv.className = 'pv ok'; pv.textContent = '성공'; return; }
     if (v === '실패') { pv.className = 'pv bad'; pv.textContent = '실패'; return; }
@@ -18184,12 +18199,22 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       PAD.buf = b; padPaint(); return;
     }
     if (b === '성공' || b === '실패') b = '';
+    /* v3.0.9 : '-' 는 숫자 앞 부호를 붙이거나 뗀다 (비어 있으면 '-' 부터) */
+    if (k === 'neg') {
+      if (!b) b = '-';
+      else if (b.charAt(0) === '-') b = b.slice(1);
+      else b = '-' + b;
+      PAD.buf = b; padPaint(); return;
+    }
     if (k === '.') {
       if (b.indexOf('.') >= 0) return;
-      b = b ? (b + '.') : '0.';
+      if (!b) b = '0.';
+      else if (b === '-') b = '-0.';
+      else b = b + '.';
     } else {
-      if (b.length >= 6) return;
-      if (b === '0' && k !== '.') b = k;
+      var digits = (b.charAt(0) === '-' ? b.slice(1) : b);
+      if (digits.length >= 6) return;
+      if (digits === '0') b = (b.charAt(0) === '-' ? '-' : '') + k;
       else b = b + k;
     }
     PAD.buf = b;
@@ -18198,7 +18223,10 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
   function padCommit() {
     if (!PAD.key) return;
     var v = String(PAD.buf || '').trim();
-    if (v === '.' || v === '0.') v = v.slice(0, -1);
+    /* v3.0.9 : '-' 만 있거나 끝에 '.' 만 남은 값은 지우고, -0 은 0 으로 */
+    if (v === '.' || v === '-') v = '';
+    else if (v.slice(-1) === '.') v = v.slice(0, -1);
+    if (v === '-0') v = '0';
     var no = PAD.no, ix = PAD.ix;
     setEvCell(PAD.key, no, PAD.areaId, PAD.rnd, ix, v);
     padClose();
