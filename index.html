@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.0.11</title>
+<title>학급관리 v3.1.0</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -1848,6 +1848,7 @@ body.is-locked{overflow:hidden}
 }
 
 /* ============================================================
+   v3.1.0 : 수업 과정 → PAPS (10칸 표 · 머리글 이름 수정 · 내보내기)
    v3.0.3 : 교과모드 → 수업 과정 (출결 · 평가 · 교사관리)
    - 담임모드(v2.8.1)와 저장소·시트 설정을 완전히 분리(course_v1 / 수업_ 시트)
    - m3c- 접두어만 사용해 본체·m3 규칙과 부딪히지 않게 한다
@@ -2489,6 +2490,74 @@ body.is-locked{overflow:hidden}
     overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:inline-block}
 }
 
+/* ============================================================
+   v3.1.0 : PAPS — 번호 · 이름 · 성별(있으면) + 10칸(영역 8 + 신장·체중)
+   ============================================================ */
+.m3c-papsbar .m3c-field select{min-width:86px}
+.m3c-papsgrid{
+  max-width:1500px; min-width:720px; margin:0 auto;
+  display:grid; gap:4px; align-items:stretch;
+}
+.m3c-eh.sx{
+  background:#f4f7fd; border-color:#e3e9f4; color:#5c6b80;
+  display:flex; align-items:center; justify-content:center; font-size:11px;
+}
+/* 앞 8칸 머리글 — 누르면 이름을 고치는 버튼 */
+.m3c-ph{
+  position:relative; display:flex; align-items:center; justify-content:center;
+  min-height:38px; padding:4px 3px 5px; border-radius:9px; border:1px solid #cdd8ef;
+  background:#eef3ff; color:#2f49ad; font-size:11px; font-weight:900; line-height:1.2;
+  text-align:center; word-break:break-all; overflow-wrap:anywhere;
+}
+.m3c-ph .nm{display:block; min-width:0}
+.m3c-ph .pen{position:absolute; right:2px; top:1px; font-size:8px; opacity:.5}
+.m3c-ph.empty{background:#f6f8fc; border-style:dashed; color:#a8b2c2}
+.m3c-ph:hover{background:#e3ebff}
+.m3c-ph:active{transform:translateY(1px)}
+/* 뒤 2칸 — 신장 · 체중 (고정) */
+.m3c-pfix{
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  min-height:38px; border-radius:9px; border:1px solid #bfe8db; background:#eaf8f1;
+  color:#0f7a56; font-size:11px; font-weight:900; line-height:1.15; text-align:center;
+}
+.m3c-pfix span{font-size:9px; font-weight:800; color:#3f8f74}
+.m3c-prow{display:contents}
+.m3c-pcell{
+  min-height:30px; border-radius:9px; border:1px solid #e3e9f4; background:#fff;
+  font-size:14px; font-weight:900; color:#1c2434; padding:0 2px; line-height:1.1;
+  display:flex; align-items:center; justify-content:center; word-break:break-all;
+}
+.m3c-pcell .dot{color:#c7cfdd; font-size:15px; font-weight:900}
+.m3c-pcell:active{transform:translateY(1px)}
+.m3c-pcell.num{background:#eef3ff; border-color:#c9d6ff; color:#22408f}
+.m3c-pcell.m3c-pmeta{background:#f6fbf8; border-color:#cdeadd; color:#0f7a56}
+.m3c-pcell.m3c-pmeta.num{background:#e9f7f0; border-color:#a9dcc6; color:#0b625c}
+.m3c-psex{
+  display:flex; align-items:center; justify-content:center; min-height:30px;
+  border-radius:9px; border:1px solid #e6ecf7; background:#fff; font-size:11px; font-weight:900;
+}
+.m3c-psex.m{color:#2f49ad; background:#f2f6ff; border-color:#d8e2fb}
+.m3c-psex.f{color:#b03a6a; background:#fff5f8; border-color:#f7dbe6}
+.m3c-papsfoot{
+  flex:0 0 auto; display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  background:#fff; border-top:1px solid #dde3ee; padding:7px 12px;
+}
+.m3c-papsfoot .m3c-help{flex:1 1 240px; margin:0; max-width:620px}
+.m3c-papsfoot .m3c-field input[type=number]{
+  height:40px; width:86px; border-radius:10px; border:1px solid #cdd8ef; background:#fff;
+  color:#1c2434; font-size:13.5px; font-weight:800; padding:0 8px; outline:none; text-align:center;
+}
+.m3c-papsfoot .m3c-field select{min-width:112px}
+.m3c-papsnames{display:flex; flex-direction:column; gap:6px}
+.m3c-papsnames label{display:flex; align-items:center; gap:7px}
+.m3c-papsnames .ix{
+  flex:0 0 22px; height:22px; border-radius:6px; background:#eef2fb; color:#3b5bdb;
+  font-size:11px; font-weight:900; display:grid; place-items:center;
+}
+.m3c-papsnames input{flex:1 1 auto; height:38px}
+/* PAPS 키패드는 숫자만 — 성공·실패 줄을 감춘다 */
+.m3c-padcard .oks[hidden]{display:none !important}
+
 </style>
 </head>
 <body>
@@ -2502,7 +2571,7 @@ body.is-locked{overflow:hidden}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.0.11</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.1.0</span></h1>
       <p>쓸 모드를 고르세요. 어느 모드에서든 위쪽 <b>🏠</b> 버튼을 누르면 이 화면으로 돌아옵니다.</p>
     </div>
     <div class="m3-cards">
@@ -2706,6 +2775,8 @@ body.is-locked{overflow:hidden}
 <div class="m3-toast" id="m3Toast" role="status" aria-live="polite"></div>
 
 <!-- ============================================================
+     v3.1.0 : 수업 과정 탭에 PAPS 신설 (출결 · 평가 · PAPS · 교사관리)
+              PAPS = 번호 · 이름 · 성별(있으면) + 10칸(영역 8 + 신장·체중 2) · 오른쪽 아래 [내보내기]
      v3.0.10 : 도움·가중치 팝업의 🗣️ 받아쓰기 버튼을 사유 줄 맨 오른쪽 끝으로 (도움은 한 칸 위로 올림).
      v3.0.9 : 평가 입력 키패드의 성공·실패 줄을 . 0 ⌫ 줄과 같은 3열로 맞추고
               맨 앞에 '-' (부호) 버튼을 넣어 '- | 성공 | 실패' 3개 버튼으로.
@@ -2735,6 +2806,7 @@ body.is-locked{overflow:hidden}
   <div class="sub-tabs m3-subtabs" id="m3CourseTabs" role="tablist" aria-label="수업 과정 종류">
     <button type="button" class="sub-tab on" data-m3ctab="att" role="tab" aria-selected="true"><span class="em">✅</span>출결</button>
     <button type="button" class="sub-tab" data-m3ctab="eval" role="tab" aria-selected="false"><span class="em">📝</span>평가</button>
+    <button type="button" class="sub-tab" data-m3ctab="paps" role="tab" aria-selected="false"><span class="em">💪</span>PAPS</button>
     <button type="button" class="sub-tab" data-m3ctab="teacher" role="tab" aria-selected="false"><span class="em">⚙️</span>교사관리</button>
   </div>
 
@@ -2782,6 +2854,34 @@ body.is-locked{overflow:hidden}
           <b>칸을 누르면</b> 화면 키패드가 떠서 숫자(예: 8.5, 음수는 <b>-</b> 로 부호) 또는 <b>성공 · 실패</b>를 넣고 <b>저장</b>을 누릅니다. 태블릿 키보드는 뜨지 않습니다.
           맨 오른쪽 <b>생기부 가중치</b>는 칸을 누르면 <b>최상 · 상 · 중 · 하 · 최하 · 없음</b>이 한 번에 떠서 바로 고릅니다.
         </div>
+      </div>
+    </section>
+
+
+    <!-- ---------- PAPS (v3.1.0) ---------- -->
+    <section class="m3c-panel" id="m3cPanelPaps" hidden>
+      <div class="m3c-bar m3c-papsbar">
+        <span class="m3c-chip" id="m3cPapsChip">-</span>
+        <label class="m3c-field">학년<select id="m3cPapsGrade" aria-label="학년"></select></label>
+        <label class="m3c-field">반<select id="m3cPapsClass" aria-label="반"></select></label>
+        <button type="button" class="m3c-btn" id="m3cPapsNamesBtn" title="앞 8칸 영역의 이름을 고칩니다">✏️ 영역 이름</button>
+        <span class="m3c-spacer"></span>
+        <span class="m3c-chip gray" id="m3cPapsCount">-</span>
+      </div>
+      <div class="m3c-evalwrap">
+        <div class="m3c-papsgrid" id="m3cPapsGrid"></div>
+        <div class="m3c-legend" id="m3cPapsLegend"></div>
+      </div>
+      <div class="m3c-papsfoot">
+        <span class="m3c-help">머리글을 누르면 앞 <b>8칸</b> 이름을 바꿀 수 있습니다</span>
+        <span class="m3c-spacer"></span>
+        <label class="m3c-field">학년도<input type="number" id="m3cPapsYear" min="2000" max="2100" step="1" inputmode="numeric" aria-label="학년도"></label>
+        <label class="m3c-field">범위<select id="m3cPapsScope" aria-label="내보낼 범위">
+          <option value="cur">현재 학급</option>
+          <option value="grade">이 학년 전체</option>
+          <option value="all">전체 학급</option>
+        </select></label>
+        <button type="button" class="m3c-btn primary" id="m3cPapsExport" title="NEIS 일괄입력 형식(.xlsx · 시트 empty0)으로 내려받습니다">내보내기</button>
       </div>
     </section>
 
@@ -2859,7 +2959,7 @@ body.is-locked{overflow:hidden}
                 (열: <b>학년 · 반 · 번호 · 성명 · 성별</b>[선택] · <b>분류</b>[선택] · 비고[선택])
               </div>
               <div class="m3c-help">
-                CSV·XLSX는 <b>학년·반·번호·성명</b> 열이 있으면 여러 학급을 한 번에 읽고(성별 열은 있으면 함께), 없으면 지금 고른 학급에 넣습니다. 예: <b>1,11,3,강윤하,여</b> · 머리글(<b>학년 반 번호 이름</b>)이 있으면 자동으로 건너뜁니다.
+                CSV·XLSX는 <b>학년·반·번호·성명</b> 열이 있으면 여러 학급을 한 번에 읽고(성별 열은 있으면 함께), 없으면 지금 고른 학급에 넣습니다. 예: <b>1,11,3,홍길동,여</b> · 머리글(<b>학년 반 번호 이름</b>)이 있으면 자동으로 건너뜁니다.
                 PDF는 파일명(또는 본문)의 학년·반과 <b>번호·이름</b> 표를 읽어 그 학급 명렬표로 넣습니다.
               </div>
               <div class="m3c-hr"></div>
@@ -2899,7 +2999,7 @@ body.is-locked{overflow:hidden}
             <div class="bd">
               <div class="m3c-row">
                 <button type="button" class="m3c-btn danger" id="m3cResetAll">전체 초기화 (수업 과정 기록 삭제)</button>
-                <span class="m3c-help" style="flex:1 1 240px;margin:0">수업 과정의 명렬표·출결·평가·분류를 처음 빈 상태로 되돌립니다. <b>담임모드 기록은 지우지 않습니다.</b> 되돌릴 수 없으니 먼저 백업하세요.</span>
+                <span class="m3c-help" style="flex:1 1 240px;margin:0">수업 과정의 명렬표·출결·평가·분류·PAPS를 처음 빈 상태로 되돌립니다. <b>담임모드 기록은 지우지 않습니다.</b> 되돌릴 수 없으니 먼저 백업하세요.</span>
               </div>
             </div>
           </div>
@@ -13286,7 +13386,7 @@ var ROSTER_HEADERS_V12 = ['학년', '반', '번호', '성명', '분류', '비고
 var ROSTER_HEADERS_V11 = ['번호', '학년', '반', '성명', '분류', '비고'];       /* v1.1 까지 */
 var ROSTER_HEADERS_OLD = ['번호', '학년', '반', '성명', '비고'];              /* v1.0 까지 */
 var ROSTER_GUIDE = '▼ 아래 3행부터 학생 명렬을 입력하세요. 1행(안내)과 2행(열 이름: 학년·반·번호·성명·성별·분류·비고)은 지우지 마세요. 학년·반을 비우면 앱에서 고른 학급으로, 성별(남/여)·분류는 비워 두어도 됩니다.';
-var ROSTER_SAMPLE = ['예시) 1', '예시) 11', '예시) 1', '예시) 강윤하', '예시) 여', '예시) 체육부장', '이 줄은 예시입니다. 지우고 쓰세요.'];
+var ROSTER_SAMPLE = ['예시) 1', '예시) 11', '예시) 1', '예시) 홍길동', '예시) 여', '예시) 체육부장', '이 줄은 예시입니다. 지우고 쓰세요.'];
 
 /* 시트별 열(머리글). 앱이 보내는 headers 와 같은 순서입니다. */
 var SHEETS = {
@@ -16995,7 +17095,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
   }
 
   window.M3 = {
-    version: '3.0.11',
+    version: '3.1.0',
     openModeSelect: openModeSelect,
     openSubject: goSubject,
     openCourse: openCourse,
@@ -17022,6 +17122,307 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
 </script>
 <script>
 /* ============================================================
+   v3.1.0 : PAPS → NEIS 일괄입력 .xlsx 생성기 (순수 JS · 외부 라이브러리 없음)
+
+   · 첨부 양식 `일괄입력_종합_*.xlsx` 의 구조를 그대로 흉내 낸다.
+       - 시트 이름 : empty0
+       - 머리글 스타일 s=1 (회색 채움 DDDDDD + 얇은 테두리 + 가운데·줄바꿈)
+       - 본문 스타일 s=2 (테두리 + 가운데) / s=3 (테두리 + 일반 정렬)
+       - 모든 셀은 inlineStr 문자열 (첨부 파일과 같다 — '01' 같은 반코드의 앞 0 이 살아남는다)
+       - sharedStrings.xml 은 비어 있는 채로 넣는다 (첨부 파일과 같은 부품 구성)
+   · ZIP 은 무압축(store)으로 직접 쓴다 — CompressionStream 이 없는 브라우저에서도,
+     오프라인에서도 그대로 동작한다. CRC32 만 계산한다.
+   · AWS/Excel/openpyxl 이 모두 읽는 최소 부품만 넣는다.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  /* ---------- CRC32 ---------- */
+  var CRCT = (function () {
+    var t = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(u8) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < u8.length; i++) c = CRCT[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function utf8(s) {
+    if (window.TextEncoder) return new TextEncoder().encode(s);
+    var out = [], i, c;
+    for (i = 0; i < s.length; i++) {
+      c = s.charCodeAt(i);
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xC0 | (c >> 6), 0x80 | (c & 63));
+      else if (c < 0xD800 || c >= 0xE000) out.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+      else { i++; c = 0x10000 + (((c & 0x3FF) << 10) | (s.charCodeAt(i) & 0x3FF)); out.push(0xF0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63)); }
+    }
+    return new Uint8Array(out);
+  }
+
+  /* ---------- ZIP (무압축) ---------- */
+  function dosStamp(d) {
+    var time = ((d.getHours() & 31) << 11) | ((d.getMinutes() & 63) << 5) | ((d.getSeconds() >> 1) & 31);
+    var date = (((d.getFullYear() - 1980) & 127) << 9) | (((d.getMonth() + 1) & 15) << 5) | (d.getDate() & 31);
+    return { time: time & 0xFFFF, date: date & 0xFFFF };
+  }
+  function zip(files) {
+    var st = dosStamp(new Date());
+    var chunks = [], central = [], offset = 0, total = 0;
+    files.forEach(function (f) {
+      var name = utf8(f.name);
+      var data = f.data;
+      var crc = crc32(data);
+      var lh = new Uint8Array(30 + name.length);
+      var d = new DataView(lh.buffer);
+      d.setUint32(0, 0x04034b50, true);
+      d.setUint16(4, 20, true);        /* version needed */
+      d.setUint16(6, 0x0800, true);    /* UTF-8 이름 */
+      d.setUint16(8, 0, true);         /* method 0 = store */
+      d.setUint16(10, st.time, true);
+      d.setUint16(12, st.date, true);
+      d.setUint32(14, crc, true);
+      d.setUint32(18, data.length, true);
+      d.setUint32(22, data.length, true);
+      d.setUint16(26, name.length, true);
+      d.setUint16(28, 0, true);
+      lh.set(name, 30);
+      chunks.push(lh, data);
+
+      var ch = new Uint8Array(46 + name.length);
+      var c2 = new DataView(ch.buffer);
+      c2.setUint32(0, 0x02014b50, true);
+      c2.setUint16(4, 20, true);       /* version made by */
+      c2.setUint16(6, 20, true);       /* version needed */
+      c2.setUint16(8, 0x0800, true);
+      c2.setUint16(10, 0, true);
+      c2.setUint16(12, st.time, true);
+      c2.setUint16(14, st.date, true);
+      c2.setUint32(16, crc, true);
+      c2.setUint32(20, data.length, true);
+      c2.setUint32(24, data.length, true);
+      c2.setUint16(28, name.length, true);
+      c2.setUint16(30, 0, true);       /* extra */
+      c2.setUint16(32, 0, true);       /* comment */
+      c2.setUint16(34, 0, true);       /* disk */
+      c2.setUint16(36, 0, true);       /* internal attr */
+      c2.setUint32(38, 0, true);       /* external attr */
+      c2.setUint32(42, offset, true);
+      ch.set(name, 46);
+      central.push(ch);
+
+      offset += lh.length + data.length;
+      total += ch.length;
+    });
+    var end = new Uint8Array(22);
+    var e = new DataView(end.buffer);
+    e.setUint32(0, 0x06054b50, true);
+    e.setUint16(4, 0, true);
+    e.setUint16(6, 0, true);
+    e.setUint16(8, files.length, true);
+    e.setUint16(10, files.length, true);
+    e.setUint32(12, total, true);
+    e.setUint32(16, offset, true);
+    e.setUint16(20, 0, true);
+
+    var all = chunks.concat(central);
+    all.push(end);
+    var size = all.reduce(function (a, b) { return a + b.length; }, 0);
+    var out = new Uint8Array(size), pos = 0;
+    all.forEach(function (b) { out.set(b, pos); pos += b.length; });
+    return out;
+  }
+
+  /* ---------- XML 조각 ---------- */
+  function colName(n) {
+    var s = '';
+    while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
+    return s;
+  }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+  }
+
+  var CT = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+    + '<Default ContentType="application/vnd.openxmlformats-package.relationships+xml" Extension="rels"/>'
+    + '<Default ContentType="application/xml" Extension="xml"/>'
+    + '<Override ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml" PartName="/docProps/app.xml"/>'
+    + '<Override ContentType="application/vnd.openxmlformats-package.core-properties+xml" PartName="/docProps/core.xml"/>'
+    + '<Override ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml" PartName="/xl/sharedStrings.xml"/>'
+    + '<Override ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml" PartName="/xl/styles.xml"/>'
+    + '<Override ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml" PartName="/xl/workbook.xml"/>'
+    + '<Override ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml" PartName="/xl/worksheets/sheet1.xml"/>'
+    + '</Types>';
+
+  var RELS = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    + '<Relationship Id="rId1" Target="xl/workbook.xml" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument"/>'
+    + '<Relationship Id="rId2" Target="docProps/app.xml" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties"/>'
+    + '<Relationship Id="rId3" Target="docProps/core.xml" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties"/>'
+    + '</Relationships>';
+
+  var APP = '<?xml version="1.0" encoding="UTF-8"?>\n'
+    + '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">'
+    + '<Application>학급관리 PAPS</Application></Properties>';
+
+  function coreXml() {
+    var d = new Date();
+    var iso = d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate())
+      + 'T' + pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds()) + 'Z';
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      + '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties"'
+      + ' xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/"'
+      + ' xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
+      + '<dcterms:created xsi:type="dcterms:W3CDTF">' + iso + '</dcterms:created>'
+      + '<dc:creator>학급관리 PAPS</dc:creator></cp:coreProperties>';
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  function workbookXml(sheetName) {
+    return '<?xml version="1.0" encoding="UTF-8"?>\n'
+      + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
+      + ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+      + '<workbookPr date1904="false"/><bookViews><workbookView activeTab="0"/></bookViews>'
+      + '<sheets><sheet name="' + esc(sheetName) + '" r:id="rId3" sheetId="1"/></sheets></workbook>';
+  }
+
+  var WB_RELS = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    + '<Relationship Id="rId1" Target="sharedStrings.xml" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings"/>'
+    + '<Relationship Id="rId2" Target="styles.xml" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles"/>'
+    + '<Relationship Id="rId3" Target="worksheets/sheet1.xml" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet"/>'
+    + '</Relationships>';
+
+  var SST = '<?xml version="1.0" encoding="UTF-8"?>\n'
+    + '<sst count="0" uniqueCount="0" xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"/>';
+
+  /* 첨부 양식과 같은 스타일 : s=1 머리글(회색) · s=2 본문(가운데) · s=3 본문(일반) */
+  var STYLES = '<?xml version="1.0" encoding="UTF-8"?>\n'
+    + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+    + '<numFmts count="0"/>'
+    + '<fonts count="1"><font><sz val="11.0"/><color indexed="8"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></fonts>'
+    + '<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="darkGray"/></fill>'
+    + '<fill><patternFill patternType="none"><fgColor rgb="DDDDDD"/></patternFill></fill>'
+    + '<fill><patternFill patternType="solid"><fgColor rgb="DDDDDD"/></patternFill></fill></fills>'
+    + '<borders count="9"><border><left/><right/><top/><bottom/><diagonal/></border>'
+    + '<border><bottom style="thin"/></border>'
+    + '<border><left style="thin"/><bottom style="thin"/></border>'
+    + '<border><left style="thin"/><right style="thin"/><bottom style="thin"/></border>'
+    + '<border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/></border>'
+    + '<border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"><color rgb="000000"/></bottom></border>'
+    + '<border><left style="thin"><color rgb="000000"/></left><right style="thin"/><top style="thin"/><bottom style="thin"><color rgb="000000"/></bottom></border>'
+    + '<border><left style="thin"><color rgb="000000"/></left><right style="thin"><color rgb="000000"/></right><top style="thin"/><bottom style="thin"><color rgb="000000"/></bottom></border>'
+    + '<border><left style="thin"><color rgb="000000"/></left><right style="thin"><color rgb="000000"/></right><top style="thin"><color rgb="000000"/></top><bottom style="thin"><color rgb="000000"/></bottom></border>'
+    + '</borders>'
+    + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+    + '<cellXfs count="4">'
+    + '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+    + '<xf numFmtId="49" fontId="0" fillId="3" borderId="8" xfId="0" applyNumberFormat="true" applyFill="true" applyBorder="true" applyFont="true"><alignment wrapText="true" horizontal="center" vertical="center"/></xf>'
+    + '<xf numFmtId="49" fontId="0" fillId="0" borderId="8" xfId="0" applyNumberFormat="true" applyBorder="true" applyFont="true"><alignment wrapText="true" horizontal="center" vertical="center"/></xf>'
+    + '<xf numFmtId="49" fontId="0" fillId="0" borderId="8" xfId="0" applyNumberFormat="true" applyBorder="true" applyFont="true"><alignment wrapText="true" horizontal="general" vertical="center"/></xf>'
+    + '</cellXfs></styleSheet>';
+
+  /* 열 너비 — 첨부 양식의 1~9열 · 신장/체중 열과 같은 값, 영역 열은 16 */
+  function colsXml(nCols) {
+    var W = [9.28515625, 14.28515625, 14.28515625, 8.5703125, 14.28515625, 8.0, 7.28515625, 8.28515625, 13.28515625];
+    var out = ['<cols>'];
+    for (var i = 1; i <= nCols; i++) {
+      var w;
+      if (i <= 9) w = W[i - 1];
+      else if (i > nCols - 2) w = 11.42578125;
+      else w = 16;
+      out.push('<col min="' + i + '" max="' + i + '" width="' + w + '" customWidth="true"/>');
+    }
+    out.push('</cols>');
+    return out.join('');
+  }
+
+  /* 본문 정렬 : 첨부 파일처럼 과정명·계열명·학과명(B,C,E)만 일반 정렬(s=3), 나머지는 가운데(s=2) */
+  function bodyStyle(ix) { return (ix === 1 || ix === 2 || ix === 4) ? 3 : 2; }
+
+  function cell(ref, s, val) {
+    var v = (val == null) ? '' : String(val);
+    if (v === '') return '<c r="' + ref + '" s="' + s + '" t="inlineStr"><is><t/></is></c>';
+    return '<c r="' + ref + '" s="' + s + '" t="inlineStr"><is><t>' + esc(v) + '</t></is></c>';
+  }
+
+  function sheetXml(sheetName, header, rows) {
+    var nCols = header.length;
+    var out = [];
+    out.push('<?xml version="1.0" encoding="UTF-8"?>');
+    out.push('<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
+      + ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">');
+    out.push('<dimension ref="A1:' + colName(nCols) + (rows.length + 1) + '"/>');
+    out.push('<sheetViews><sheetView workbookViewId="0" tabSelected="true"/></sheetViews>');
+    out.push('<sheetFormatPr defaultRowHeight="15.0"/>');
+    out.push(colsXml(nCols));
+    out.push('<sheetData>');
+    out.push('<row r="1">');
+    for (var c = 0; c < nCols; c++) out.push(cell(colName(c + 1) + '1', 1, header[c]));
+    out.push('</row>');
+    for (var r = 0; r < rows.length; r++) {
+      var rn = r + 2;
+      out.push('<row r="' + rn + '">');
+      for (var i = 0; i < nCols; i++) {
+        out.push(cell(colName(i + 1) + rn, bodyStyle(i), rows[r][i]));
+      }
+      out.push('</row>');
+    }
+    out.push('</sheetData>');
+    out.push('<pageMargins bottom="0.75" footer="0.3" header="0.3" left="0.7" right="0.7" top="0.75"/>');
+    out.push('</worksheet>');
+    return out.join('');
+  }
+
+  /* ---------- 공개 ---------- */
+  function build(opt) {
+    opt = opt || {};
+    var sheetName = String(opt.sheetName || 'empty0');
+    var header = (opt.header || []).slice();
+    var rows = (opt.rows || []).slice();
+    if (!header.length) throw new Error('머리글이 없습니다.');
+    rows = rows.map(function (r) {
+      var out = [];
+      for (var i = 0; i < header.length; i++) out.push(r[i] == null ? '' : r[i]);
+      return out;
+    });
+    var files = [
+      { name: '[Content_Types].xml', data: utf8(CT) },
+      { name: '_rels/.rels', data: utf8(RELS) },
+      { name: 'docProps/app.xml', data: utf8(APP) },
+      { name: 'docProps/core.xml', data: utf8(coreXml()) },
+      { name: 'xl/workbook.xml', data: utf8(workbookXml(sheetName)) },
+      { name: 'xl/_rels/workbook.xml.rels', data: utf8(WB_RELS) },
+      { name: 'xl/styles.xml', data: utf8(STYLES) },
+      { name: 'xl/sharedStrings.xml', data: utf8(SST) },
+      { name: 'xl/worksheets/sheet1.xml', data: utf8(sheetXml(sheetName, header, rows)) }
+    ];
+    var zipBytes = zip(files);
+    return new Blob([zipBytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+
+  window.M3XLSX = { build: build, cols: colName, zip: zip, crc32: crc32 };
+})();
+
+</script>
+<script>
+/* ============================================================
+   v3.1.0 : 교과모드 → 수업 과정
+            · PAPS 탭 신설 (출결 · 평가 · PAPS · 교사관리)
+                - 번호 · 이름 · 성별(있으면) + 10칸 (앞 8칸은 이름 수정 가능 · 뒤 2칸 신장(cm)·체중(kg) 고정)
+                - 칸을 누르면 화면 숫자 키패드 (태블릿 키보드 없음)
+                - 오른쪽 아래 [내보내기] → NEIS 일괄입력 .xlsx (시트 empty0)
+                - 교사관리 → 전체 기록 백업/복원 · 전체 초기화에 PAPS 포함
    v3.0.10 : 교과모드 → 수업 과정
             · 도움 팝업 : 🗣️ 받아쓰기를 아래 줄에서 사유 줄 맨 오른쪽 끝으로 올림
             · 가중치 팝업 : 🗣️ 받아쓰기를 사유 줄 맨 오른쪽 끝으로 — 도움 팝업과 같은 자리
@@ -17073,6 +17474,11 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
      (예전 기록에 '공결'이 남아 있으면 normAtt 이 '출석'으로 읽는다) */
   var ATT = ['출석', '결석', '지각', '조퇴', '결과'];
   var GEAR = ['체육복', '운동화', '준비물'];
+  /* v3.1.0 : PAPS — 앞 8칸(이름 수정 가능) + 뒤 2칸(신장·체중 고정).
+     기본 이름 6개는 NEIS 일괄입력 양식의 종목명 그대로, 7~8번은 빈칸. */
+  var PAPS_COLS = 8;
+  var PAPS_DEF = ['왕복오래달리기(회)', '앉아윗몸 앞으로 굽히기(cm) 1차', '앉아윗몸 앞으로 굽히기(cm) 2차',
+    '(무릎대고)팔굽혀펴기(회)', '제자리멀리뛰기(cm) 1차', '제자리멀리뛰기(cm) 2차', '', ''];
   var CLS_PRESET = ['체육부장', '음악부장', '자치회장', '자치부회장', '자퇴'];
   /* v3.0.6 : 생기부 가중치 5단계 (0=없음) — WT_LABEL 은 평가 블록에서 쓴다 */
 
@@ -17164,6 +17570,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       areas: {},
       evsel: {},
       plans: {},
+      paps: { names: PAPS_DEF.slice(), rec: {}, year: 0 },
       img: '',
       active: { grade: '', cls: '', date: today(), period: 1 },
       sync: { url: '', token: '', auto: true, autoRoster: false, rosterAt: 0, lastAt: 0, lastOk: false, lastErr: '', queue: [], base: {}, sending: false }
@@ -17188,6 +17595,13 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       ['areas', 'evsel', 'attDay'].forEach(function (k) {
         if (!C[k] || typeof C[k] !== 'object' || Array.isArray(C[k])) C[k] = {};
       });
+      /* v3.1.0 : PAPS — 이름 8칸 · 학생별 기록 · 학년도 */
+      if (!C.paps || typeof C.paps !== 'object' || Array.isArray(C.paps)) C.paps = { names: PAPS_DEF.slice(), rec: {}, year: 0 };
+      if (!Array.isArray(C.paps.names)) C.paps.names = PAPS_DEF.slice();
+      while (C.paps.names.length < PAPS_COLS) C.paps.names.push('');
+      if (C.paps.names.length > PAPS_COLS) C.paps.names = C.paps.names.slice(0, PAPS_COLS);
+      if (!C.paps.rec || typeof C.paps.rec !== 'object' || Array.isArray(C.paps.rec)) C.paps.rec = {};
+      C.paps.year = +C.paps.year || 0;
       migrateLegacyEval();
       migrateRoundWeights();
       if (!C.sync || typeof C.sync !== 'object') C.sync = defaults().sync;
@@ -17468,9 +17882,10 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       btns[i].classList.toggle('on', on);
       btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
     }
-    hide($('m3cPanelAtt')); hide($('m3cPanelEval')); hide($('m3cPanelTeacher'));
+    hide($('m3cPanelAtt')); hide($('m3cPanelEval')); hide($('m3cPanelPaps')); hide($('m3cPanelTeacher'));
     if (t === 'att') { show($('m3cPanelAtt')); renderAtt(); }
     else if (t === 'eval') { show($('m3cPanelEval')); renderEval(); }
+    else if (t === 'paps') { show($('m3cPanelPaps')); renderPaps(); }
     else { show($('m3cPanelTeacher')); renderTeacher(); }
   }
   function renderAll() {
@@ -17478,6 +17893,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     fillClassSelects();
     renderAtt();
     renderEval();
+    renderPaps();
     renderTeacher();
   }
 
@@ -17505,6 +17921,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       : '<option value="">반</option>';
     var d = $('m3cDate');
     if (d && d.value !== C.active.date) d.value = C.active.date;
+    fillPapsSelects();
   }
 
   /* ---------------- 출결 ---------------- */
@@ -18188,13 +18605,14 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
   }
 
   /* ---------- 평가 칸 숫자 · 성공 · 실패 키패드 ---------- */
-  var PAD = { key: null, areaId: null, rnd: 0, ix: 0, no: 0, buf: '' };
+  var PAD = { mode: 'ev', key: null, areaId: null, rnd: 0, ix: 0, field: '', no: 0, buf: '' };
   function padOpen(no, ix) {
     var key = activeKey(), ar = curArea(key), sel = evalSel(key), items = curRoundItems(key);
     if (!key || !ar || !items.length) return;
     var rec = evGet(key, no) || { v: {}, w: 0 };
     var cur = rec.v[evCellKey(ar.id, sel.r, ix)];
-    PAD = { key: key, areaId: ar.id, rnd: sel.r, ix: ix, no: no, buf: (cur == null ? '' : String(cur)) };
+    PAD = { mode: 'ev', key: key, areaId: ar.id, rnd: sel.r, ix: ix, field: '', no: no, buf: (cur == null ? '' : String(cur)) };
+    if ($('m3cPadOks')) $('m3cPadOks').hidden = false;
     $('m3cPadTitle').textContent = '평가 입력';
     $('m3cPadSub').textContent = (C.active.grade + '학년 ' + C.active.cls + '반 · ') + no + '번 ' + studentName(key, no)
       + ' · ' + ar.n + ' · ' + (sel.r + 1) + '회차 · ' + (items[ix] || ((ix + 1) + '차'));
@@ -18209,13 +18627,17 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     /* v3.0.9 : '-' 버튼은 지금 값이 음수일 때 켜진 모양으로 */
     var nb = document.querySelector('#m3cPadOks button[data-pk="neg"]');
     if (nb) nb.className = 'neg' + (v.charAt(0) === '-' ? ' on' : '');
-    if (!v) { pv.className = 'pv'; pv.innerHTML = '<span class="empty">숫자나 성공 · 실패를 누르세요</span>'; return; }
+    if (!v) {
+      pv.className = 'pv';
+      pv.innerHTML = '<span class="empty">' + (PAD.mode === 'paps' ? '숫자를 누르세요' : '숫자나 성공 · 실패를 누르세요') + '</span>';
+      return;
+    }
     if (v === '성공') { pv.className = 'pv ok'; pv.textContent = '성공'; return; }
     if (v === '실패') { pv.className = 'pv bad'; pv.textContent = '실패'; return; }
     pv.className = 'pv num';
     pv.textContent = v;
   }
-  function padClose() { hide($('m3cPad')); PAD = { key: null, areaId: null, rnd: 0, ix: 0, no: 0, buf: '' }; }
+  function padClose() { hide($('m3cPad')); PAD = { mode: 'ev', key: null, areaId: null, rnd: 0, ix: 0, field: '', no: 0, buf: '' }; }
   function padPress(k) {
     if (!PAD.key) return;
     var b = String(PAD.buf || '');
@@ -18258,6 +18680,14 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     else if (v.slice(-1) === '.') v = v.slice(0, -1);
     if (v === '-0') v = '0';
     var no = PAD.no, ix = PAD.ix;
+    /* v3.1.0 : PAPS 칸이면 PAPS 기록으로 저장한다 */
+    if (PAD.mode === 'paps') {
+      var pk = PAD.key, pf = PAD.field, pi = PAD.ix;
+      setPapsValue(pk, no, pf, pi, v);
+      padClose();
+      toast(v ? (('‘' + v + '’') + '로 저장했습니다.') : '칸을 비웠습니다.', 1800);
+      return;
+    }
     setEvCell(PAD.key, no, PAD.areaId, PAD.rnd, ix, v);
     padClose();
     toast(v ? (('‘' + v + '’') + '로 저장했습니다.') : '칸을 비웠습니다.', 1800);
@@ -18561,6 +18991,327 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
         }
       ]
     });
+  }
+
+
+  /* ============================================================
+     v3.1.0 : PAPS — 학생건강체력평가 표
+       · 번호 · 이름 · 성별(있으면) + 10칸 (앞 8칸 이름 수정 가능 · 뒤 2칸 신장·체중 고정)
+       · 칸을 누르면 평가 탭과 같은 화면 키패드가 뜬다 (태블릿 키보드는 뜨지 않는다)
+       · 오른쪽 아래 [내보내기] → NEIS 일괄입력 .xlsx (시트 empty0)
+     ============================================================ */
+  function papsNames() {
+    if (!C.paps || typeof C.paps !== 'object' || Array.isArray(C.paps)) C.paps = { names: PAPS_DEF.slice(), rec: {}, year: 0 };
+    if (!Array.isArray(C.paps.names)) C.paps.names = PAPS_DEF.slice();
+    while (C.paps.names.length < PAPS_COLS) C.paps.names.push('');
+    if (C.paps.names.length > PAPS_COLS) C.paps.names = C.paps.names.slice(0, PAPS_COLS);
+    if (!C.paps.rec || typeof C.paps.rec !== 'object') C.paps.rec = {};
+    return C.paps.names;
+  }
+  function papsName(ix) {
+    var n = papsNames()[ix];
+    return String(n == null ? '' : n).replace(/\s+/g, ' ').trim();
+  }
+  /* 읽기 — 기록이 없으면 만들지 않는다 */
+  function papsRaw(key, no) {
+    var k = key + '|' + no;
+    var r = (C.paps && C.paps.rec) ? C.paps.rec[k] : null;
+    return (r && typeof r === 'object') ? r : null;
+  }
+  function papsVal(key, no, field, ix) {
+    var r = papsRaw(key, no);
+    if (!r) return '';
+    if (field === 'h') return String(r.h == null ? '' : r.h);
+    if (field === 'w') return String(r.w == null ? '' : r.w);
+    var v = (r.v && r.v[ix] != null) ? r.v[ix] : '';
+    return String(v);
+  }
+  /* 쓰기 — 기록을 만들고 저장한다 (모두 비면 기록을 지운다) */
+  function papsRec(key, no) {
+    papsNames();
+    var k = key + '|' + no;
+    if (!C.paps.rec[k] || typeof C.paps.rec[k] !== 'object') C.paps.rec[k] = { v: ['', '', '', '', '', '', '', ''], h: '', w: '', rec: '' };
+    var r = C.paps.rec[k];
+    if (!Array.isArray(r.v)) r.v = ['', '', '', '', '', '', '', ''];
+    while (r.v.length < PAPS_COLS) r.v.push('');
+    if (r.h == null) r.h = '';
+    if (r.w == null) r.w = '';
+    return r;
+  }
+  function setPapsValue(key, no, field, ix, v) {
+    if (!key) return;
+    var r = papsRec(key, no);
+    var sv = String(v == null ? '' : v);
+    if (field === 'h') r.h = sv;
+    else if (field === 'w') r.w = sv;
+    else r.v[ix] = sv;
+    r.rec = nowStamp();
+    var any = String(r.h || '') !== '' || String(r.w || '') !== '';
+    for (var i = 0; i < PAPS_COLS; i++) if (String(r.v[i] == null ? '' : r.v[i]) !== '') { any = true; break; }
+    if (!any) delete C.paps.rec[key + '|' + no];
+    save();
+    paintPapsCell(key, no, field, ix);
+    paintPapsCount(key);
+  }
+  function paintPapsCell(key, no, field, ix) {
+    var sel = field ? ('[data-f="' + field + '"]') : ('[data-ix="' + ix + '"]');
+    var b = document.querySelector('#m3cPapsGrid .m3c-prow[data-no="' + no + '"] .m3c-pcell' + sel);
+    if (!b) return;
+    var v = papsVal(key, no, field || '', ix);
+    b.className = 'm3c-pcell' + (field ? ' m3c-pmeta' : '') + (v === '' ? '' : ' num');
+    b.innerHTML = (v === '') ? '<span class="dot">·</span>' : esc(v);
+    b.setAttribute('aria-label', b.getAttribute('aria-label').replace(/( · ).*$/, '') + (v ? (' · ' + v) : ''));
+  }
+  function papsCountText(key, list) {
+    var n = 0, m = 0;
+    list.forEach(function (st) {
+      var i;
+      for (i = 0; i < PAPS_COLS; i++) { m++; if (papsVal(key, st.no, '', i) !== '') n++; }
+      m += 2;
+      if (papsVal(key, st.no, 'h') !== '') n++;
+      if (papsVal(key, st.no, 'w') !== '') n++;
+    });
+    return '기록 <b>' + n + '</b>/' + m + '칸';
+  }
+  function paintPapsCount(key) {
+    var el = $('m3cPapsCount');
+    if (!el) return;
+    var list = studentsOf(key || activeKey());
+    el.innerHTML = list.length ? papsCountText(key || activeKey(), list) : '';
+  }
+  function fillPapsSelects() {
+    var selG = $('m3cPapsGrade'), selC = $('m3cPapsClass');
+    if (!selG || !selC) return;
+    var list = classesList(), gs = [], seen = {};
+    list.forEach(function (c) { if (!seen[c.grade]) { seen[c.grade] = 1; gs.push(c.grade); } });
+    selG.innerHTML = gs.length
+      ? gs.map(function (g) {
+        return '<option value="' + esc(g) + '"' + (String(g) === String(C.active.grade) ? ' selected' : '') + '>' + esc(g) + '학년</option>';
+      }).join('')
+      : '<option value="">학년</option>';
+    var cs = list.filter(function (c) { return String(c.grade) === String(C.active.grade); });
+    selC.innerHTML = cs.length
+      ? cs.map(function (c) {
+        return '<option value="' + esc(c.cls) + '"' + (String(c.cls) === String(C.active.cls) ? ' selected' : '') + '>' + esc(c.cls) + '반</option>';
+      }).join('')
+      : '<option value="">반</option>';
+    if (gs.length) selG.value = String(C.active.grade);
+    if (cs.length) selC.value = String(C.active.cls);
+  }
+  function renderPaps() {
+    var key = activeKey(), list = studentsOf(key);
+    fillPapsSelects();
+    var chip = $('m3cPapsChip');
+    if (chip) chip.textContent = key ? (C.active.grade + '학년 ' + C.active.cls + '반 · ' + list.length + '명') : '학급 없음';
+    var cnt = $('m3cPapsCount');
+    if (cnt) cnt.innerHTML = list.length ? papsCountText(key, list) : '';
+    var yr = $('m3cPapsYear');
+    if (yr) {
+      var y = +((C.paps && C.paps.year) || 0) || new Date().getFullYear();
+      if (String(yr.value) !== String(y)) yr.value = y;
+    }
+    var grid = $('m3cPapsGrid');
+    if (!grid) return;
+    if (!list.length) {
+      grid.style.display = 'block';
+      grid.style.gridTemplateColumns = '';
+      grid.innerHTML = '<div class="m3c-empty" style="margin:18px auto"><div class="ic">💪</div>'
+        + '<h3>학생 명렬표가 없습니다</h3><p>출결 탭에서 학년·반을 고르거나 <b>교사관리 → 학생정보관리</b>에서 명렬표(CSV·XLSX·PDF)를 올려 주세요.</p>'
+        + '<button type="button" class="m3c-btn primary" id="m3cPapsGoTeacher">교사관리 열기</button></div>';
+      var leg0 = $('m3cPapsLegend');
+      if (leg0) leg0.innerHTML = '';
+      return;
+    }
+    grid.style.display = 'grid';
+    var hasSex = list.some(function (st) { return !!sexOf(key, st.no); });
+    grid.style.gridTemplateColumns = '44px minmax(86px,168px) ' + (hasSex ? '34px ' : '')
+      + 'repeat(' + PAPS_COLS + ',minmax(44px,1fr)) 60px 60px';
+    var html = [];
+    html.push('<div class="m3c-eh n corner">번호</div>');
+    html.push('<div class="m3c-eh nm2 corner">이름</div>');
+    if (hasSex) html.push('<div class="m3c-eh sx corner">성별</div>');
+    for (var i = 0; i < PAPS_COLS; i++) {
+      var nmTxt = papsName(i);
+      html.push('<button type="button" class="m3c-ph' + (nmTxt ? '' : ' empty') + '" data-ph="' + i + '"'
+        + ' title="' + esc((nmTxt || '빈칸') + ' — 눌러서 이름을 바꿉니다') + '"'
+        + ' aria-label="' + esc('영역 ' + (i + 1) + ' 이름: ' + (nmTxt || '빈칸') + ' — 눌러서 수정') + '">'
+        + '<span class="nm">' + esc(nmTxt || ('빈칸 ' + (i + 1))) + '</span>'
+        + '<span class="pen" aria-hidden="true">✏️</span></button>');
+    }
+    html.push('<div class="m3c-pfix">신장<span>(cm)</span></div>');
+    html.push('<div class="m3c-pfix">체중<span>(kg)</span></div>');
+
+    list.forEach(function (st) {
+      html.push('<div class="m3c-prow" data-no="' + st.no + '">');
+      html.push('<div class="m3c-enum">' + esc(st.no) + '</div>');
+      var sxE = sexOf(key, st.no);
+      html.push('<div class="m3c-ename2" title="' + esc(st.no + '번 ' + st.name) + '"><span class="nm">'
+        + esc(st.name || '(이름 없음)') + '</span></div>');
+      if (hasSex) {
+        html.push('<div class="m3c-psex ' + (sxE === '남' ? 'm' : (sxE === '여' ? 'f' : '')) + '"'
+          + (sxE ? '' : ' aria-hidden="true"') + '>' + esc(sxE || '') + '</div>');
+      }
+      for (var k = 0; k < PAPS_COLS; k++) {
+        var v = papsVal(key, st.no, '', k);
+        html.push('<button type="button" class="m3c-pcell' + (v === '' ? '' : ' num') + '" data-no="' + st.no + '" data-ix="' + k + '"'
+          + ' title="' + esc(st.name + ' · ' + (papsName(k) || ('영역 ' + (k + 1))) + (v ? (' · ' + v) : '')) + '"'
+          + ' aria-label="' + esc(st.name + ' ' + (papsName(k) || ('영역 ' + (k + 1))) + ' — 눌러서 입력') + '">'
+          + (v === '' ? '<span class="dot">·</span>' : esc(v)) + '</button>');
+      }
+      ['h', 'w'].forEach(function (f) {
+        var mv = papsVal(key, st.no, f);
+        var lbl = f === 'h' ? '신장(cm)' : '체중(kg)';
+        html.push('<button type="button" class="m3c-pcell m3c-pmeta' + (mv === '' ? '' : ' num') + '" data-no="' + st.no + '" data-f="' + f + '"'
+          + ' title="' + esc(st.name + ' · ' + lbl + (mv ? (' · ' + mv) : '')) + '"'
+          + ' aria-label="' + esc(st.name + ' ' + lbl + ' — 눌러서 입력') + '">'
+          + (mv === '' ? '<span class="dot">·</span>' : esc(mv)) + '</button>');
+      });
+      html.push('</div>');
+    });
+    grid.innerHTML = html.join('');
+    var leg = $('m3cPapsLegend');
+    if (leg) {
+      var names = [];
+      for (var q = 0; q < PAPS_COLS; q++) names.push((q + 1) + ') ' + papsName(q));
+      leg.innerHTML = '<b>칸을 누르면</b> 화면 숫자 키패드가 떠서 넣고 <b>저장</b>을 누릅니다(태블릿 키보드는 뜨지 않습니다). '
+        + '머리글이나 <b>✏️ 영역 이름</b>을 눌러 앞 <b>8칸</b> 이름을 바꿀 수 있고, 뒤 <b>신장(cm) · 체중(kg)</b> 두 칸은 고정입니다.'
+        + '<br><b>영역</b> ' + esc(names.join(' · ')) + ' — 이름을 비워 두면 내보낼 때 <b>영역 7</b>처럼 들어갑니다.';
+    }
+    fitPapsHeaders();
+  }
+  /* 긴 영역 이름은 3줄에 들어가는 가장 큰 글자로 (최소 7px) */
+  function fitPapsHeaders() {
+    var cells = document.querySelectorAll('#m3cPapsGrid .m3c-ph');
+    for (var i = 0; i < cells.length; i++) {
+      var cell = cells[i], nm = cell.querySelector('.nm');
+      if (!nm) continue;
+      var best = 7;
+      for (var fs = 12; fs >= 7; fs -= 0.5) {
+        nm.style.fontSize = fs + 'px';
+        if (nm.getBoundingClientRect().height <= fs * 1.22 * 3 + 2) { best = fs; break; }
+      }
+      nm.style.fontSize = best + 'px';
+    }
+  }
+  /* 앞 8칸 이름 고치기 — 머리글을 누르면 그 칸부터 */
+  function openPapsNamesDialog(ix) {
+    var names = papsNames();
+    var html = '<p>앞 <b>8칸</b>의 영역 이름입니다. 여기서 고친 이름이 표 머리글과 <b>내보내기</b> 파일의 열 이름에 그대로 들어갑니다. '
+      + '(뒤 두 칸 <b>신장(cm) · 체중(kg)</b>은 고정입니다)</p>';
+    html += '<div class="m3c-papsnames">';
+    for (var i = 0; i < PAPS_COLS; i++) {
+      html += '<label><span class="ix">' + (i + 1) + '</span><input class="m3c-input" data-pn="' + i + '" maxlength="40"'
+        + ' autocomplete="off" spellcheck="false" placeholder="빈칸 — 예: 50m 달리기(초)" value="' + esc(names[i] || '') + '"></label>';
+    }
+    html += '</div>';
+    html += '<div class="hint" style="margin-top:6px">비워 두면 표에는 <b>빈칸</b>, 내보내기 파일에는 <b>영역 7</b>처럼 들어갑니다.</div>';
+    var start = (ix >= 0 && ix < PAPS_COLS) ? ix : 0;
+    dialog({
+      icon: '✏️', title: 'PAPS 영역 이름', body: html,
+      buttons: [{ label: '저장', cls: 'yes', onClick: savePapsNames }],
+      after: function () {
+        var inp = document.querySelector('#m3cDlgBody input[data-pn="' + start + '"]');
+        if (inp) { try { inp.focus(); } catch (e) { } }
+      }
+    });
+  }
+  function savePapsNames() {
+    var ins = document.querySelectorAll('#m3cDlgBody input[data-pn]');
+    var names = papsNames();
+    for (var i = 0; i < ins.length; i++) {
+      var k = +ins[i].getAttribute('data-pn');
+      if (k >= 0 && k < PAPS_COLS) names[k] = String(ins[i].value || '').replace(/\s+/g, ' ').trim();
+    }
+    save(true);
+    renderPaps();
+    toast('PAPS 영역 이름을 저장했습니다.', 2200);
+  }
+
+  /* ---------- 내보내기 : NEIS 일괄입력 .xlsx ---------- */
+  function banCodeOf(cls) {
+    var s = String(cls == null ? '' : cls).trim();
+    if (!s) return '';
+    return s.length >= 2 ? s : ('0' + s);
+  }
+  function papsScopeKeys(scope) {
+    var L = classesList();
+    if (scope === 'grade') {
+      return L.filter(function (c) { return String(c.grade) === String(C.active.grade); })
+        .map(function (c) { return ckey(c.grade, c.cls); });
+    }
+    if (scope === 'all') return L.map(function (c) { return ckey(c.grade, c.cls); });
+    var k = activeKey();
+    return (k && C.classes[k]) ? [k] : [];
+  }
+  function papsHeader() {
+    var h = ['학년도', '과정명', '계열명', '학년', '학과명', '반명', '반코드', '번호', '학생성명'];
+    for (var i = 0; i < PAPS_COLS; i++) h.push(papsName(i) || ('영역 ' + (i + 1)));
+    h.push('신장(cm)');
+    h.push('체중(kg)');
+    return h;
+  }
+  function papsExportRows(keys, year) {
+    var rows = [];
+    keys.forEach(function (key) {
+      var c = classOf(key);
+      if (!c) return;
+      studentsOf(key).forEach(function (st) {
+        var row = [String(year), '주간', '일반계', String(c.grade), '일반학과', String(c.cls),
+          banCodeOf(c.cls), String(st.no), String(st.name || '')];
+        for (var i = 0; i < PAPS_COLS; i++) row.push(papsVal(key, st.no, '', i));
+        row.push(papsVal(key, st.no, 'h'));
+        row.push(papsVal(key, st.no, 'w'));
+        rows.push(row);
+      });
+    });
+    return rows;
+  }
+  function downloadBlob(name, blob) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+  function papsExport() {
+    var yrEl = $('m3cPapsYear'), scEl = $('m3cPapsScope');
+    var year = +((yrEl || {}).value || 0);
+    if (!(year >= 2000 && year <= 2100)) year = new Date().getFullYear();
+    var scope = (scEl || {}).value || 'cur';
+    var keys = papsScopeKeys(scope);
+    if (!keys.length) { toast('내보낼 학급이 없습니다. 교사관리 → 학생정보관리에서 명렬표를 먼저 올려 주세요.', 3600); return; }
+    var rows = papsExportRows(keys, year);
+    if (!rows.length) { toast('내보낼 학생이 없습니다.', 3000); return; }
+    if (!window.M3XLSX || typeof window.M3XLSX.build !== 'function') { toast('엑셀 생성기를 찾지 못했습니다. 파일을 다시 받아 주세요.', 3600); return; }
+    var blob;
+    try {
+      blob = window.M3XLSX.build({ sheetName: 'empty0', header: papsHeader(), rows: rows });
+    } catch (e) {
+      toast('엑셀 파일을 만들지 못했습니다: ' + ((e && e.message) ? e.message : e), 4200);
+      return;
+    }
+    C.paps.year = year;
+    save(true);
+    var d = new Date();
+    downloadBlob('PAPS_일괄입력_' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '.xlsx', blob);
+    toast('내보냈습니다 · ' + keys.length + '개 학급 · ' + rows.length + '명 (시트 empty0)', 3600);
+  }
+  /* PAPS 칸 키패드 — 숫자만 (성공·실패 줄은 감춘다) */
+  function padOpenPaps(no, field, ix) {
+    var key = activeKey();
+    if (!key) return;
+    var f = (field === 'h' || field === 'w') ? field : '';
+    var i = (f === '') ? (isFinite(ix) ? +ix : 0) : -1;
+    if (f === '' && !(i >= 0 && i < PAPS_COLS)) return;
+    PAD = { mode: 'paps', key: key, areaId: '', rnd: 0, ix: i, field: f, no: no, buf: papsVal(key, no, f, i) };
+    var lbl = f === 'h' ? '신장(cm)' : (f === 'w' ? '체중(kg)' : (papsName(i) || ('영역 ' + (i + 1))));
+    $('m3cPadTitle').textContent = 'PAPS 입력';
+    $('m3cPadSub').textContent = (C.active.grade + '학년 ' + C.active.cls + '반 · ') + no + '번 ' + studentName(key, no) + ' · ' + lbl;
+    if ($('m3cPadOks')) $('m3cPadOks').hidden = true;
+    padPaint();
+    show($('m3cPad'));
+    try { $('m3cPad').scrollTop = 0; } catch (e) { }
   }
 
   /* ---------------- 교사관리 ---------------- */
@@ -18891,7 +19642,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       }
     });
     var keys = Object.keys(groups);
-    if (!keys.length) throw new Error('학년·반·번호·성명을 읽지 못했습니다. (예: 1,11,3,강윤하)');
+    if (!keys.length) throw new Error('학년·반·번호·성명을 읽지 못했습니다. (예: 1,11,3,홍길동)');
     keys.forEach(function (k) {
       var grp = groups[k];
       grp.students.sort(function (a, b) { return a.no - b.no; });
@@ -19638,7 +20389,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     var out = {
       app: 'class-course', version: 1, at: nowStamp(),
       data: {
-        classes: C.classes, cls: C.cls, att: C.att, attDay: C.attDay, ev: C.ev, areas: C.areas, evsel: C.evsel, plans: C.plans,
+        classes: C.classes, cls: C.cls, att: C.att, attDay: C.attDay, ev: C.ev, areas: C.areas, evsel: C.evsel, plans: C.plans, paps: C.paps,
         img: C.img, active: C.active, pin: C.pin, sync: { url: C.sync.url, auto: C.sync.auto, autoRoster: C.sync.autoRoster }
       }
     };
@@ -19657,7 +20408,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       var url = C.sync.url, token = C.sync.token;
       C = defaults();
       C.sync.url = url; C.sync.token = token;
-      ['classes', 'cls', 'att', 'attDay', 'ev', 'areas', 'evsel', 'plans', 'img', 'active', 'pin'].forEach(function (k) {
+      ['classes', 'cls', 'att', 'attDay', 'ev', 'areas', 'evsel', 'plans', 'paps', 'img', 'active', 'pin'].forEach(function (k) {
         if (d[k] !== undefined && d[k] !== null) C[k] = d[k];
       });
       if (j && j.data && j.data.sync && j.data.sync.auto !== undefined) C.sync.auto = !!j.data.sync.auto;
@@ -19667,6 +20418,10 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       if (!C.areas || typeof C.areas !== 'object') C.areas = {};
       if (!C.evsel || typeof C.evsel !== 'object') C.evsel = {};
       if (!C.attDay || typeof C.attDay !== 'object') C.attDay = {};
+      if (!C.paps || typeof C.paps !== 'object' || Array.isArray(C.paps)) C.paps = { names: PAPS_DEF.slice(), rec: {}, year: 0 };
+      if (!Array.isArray(C.paps.names)) C.paps.names = PAPS_DEF.slice();
+      while (C.paps.names.length < PAPS_COLS) C.paps.names.push('');
+      if (!C.paps.rec || typeof C.paps.rec !== 'object' || Array.isArray(C.paps.rec)) C.paps.rec = {};
       save(true);
       renderAll(); fitEvalHeaders();
       toast('백업을 불러왔습니다 · ' + classesList().length + '개 학급', 3400);
@@ -19675,7 +20430,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
   }
   function resetAll() {
     dialog({
-      icon: '⚠️', title: '전체 초기화', body: '<p>수업 과정의 <b>명렬표 · 출결 · 평가 · 분류 · 평가계획</b>을 모두 지웁니다.<br>담임모드 기록은 지우지 않고, 구글 시트 연결과 비밀번호는 그대로 둡니다.</p><p class="hint">되돌릴 수 없습니다. 먼저 백업을 받아 두세요.</p>',
+      icon: '⚠️', title: '전체 초기화', body: '<p>수업 과정의 <b>명렬표 · 출결 · 평가 · 분류 · 평가계획 · PAPS</b>를 모두 지웁니다.<br>담임모드 기록은 지우지 않고, 구글 시트 연결과 비밀번호는 그대로 둡니다.</p><p class="hint">되돌릴 수 없습니다. 먼저 백업을 받아 두세요.</p>',
       buttons: [
         {
           label: '모두 지우기', cls: 'danger', onClick: function () {
@@ -19794,8 +20549,9 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
           + '<p class"hint">되돌릴 수 없으니 필요하면 먼저 값을 확인하세요.</p>',
         buttons: [{
           label: '삭제', cls: 'danger', onClick: function () {
-            var k = PAD.key, no = PAD.no, ix = PAD.ix, ai = PAD.areaId, rn = PAD.rnd;
+            var k = PAD.key, no = PAD.no, ix = PAD.ix, ai = PAD.areaId, rn = PAD.rnd, md = PAD.mode, fd = PAD.field;
             if (!k) return;
+            if (md === 'paps') { setPapsValue(k, no, fd, ix, ''); padClose(); toast('칸의 값을 지웠습니다.', 1800); return; }
             setEvCell(k, no, ai, rn, ix, '');
             padClose();
             toast('칸의 값을 지웠습니다.', 1800);
@@ -19806,6 +20562,33 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     $('m3cPad').addEventListener('click', function (e) { if (e.target === $('m3cPad')) padClose(); });
     if ($('m3cDlg2X')) $('m3cDlg2X').addEventListener('click', closeDialogTop);
     if ($('m3cDlg2')) $('m3cDlg2').addEventListener('click', function (e) { if (e.target === $('m3cDlg2')) closeDialogTop(); });
+
+
+    /* PAPS (v3.1.0) */
+    if ($('m3cPapsGrade')) $('m3cPapsGrade').addEventListener('change', function () {
+      C.active.grade = this.value; C.active.cls = '';
+      fillClassSelects(); save(true); renderAtt(); renderEval(); renderPaps();
+    });
+    if ($('m3cPapsClass')) $('m3cPapsClass').addEventListener('change', function () {
+      C.active.cls = this.value;
+      fillClassSelects(); save(true); renderAtt(); renderEval(); renderPaps();
+    });
+    if ($('m3cPapsNamesBtn')) $('m3cPapsNamesBtn').addEventListener('click', function () { openPapsNamesDialog(0); });
+    if ($('m3cPapsGrid')) $('m3cPapsGrid').addEventListener('click', function (e) {
+      var go = e.target.closest('#m3cPapsGoTeacher');
+      if (go) { setTab('teacher'); return; }
+      var ph = e.target.closest('[data-ph]');
+      if (ph) { openPapsNamesDialog(+ph.getAttribute('data-ph')); return; }
+      var c = e.target.closest('.m3c-pcell');
+      if (!c) return;
+      padOpenPaps(+c.getAttribute('data-no'), c.getAttribute('data-f') || '', c.getAttribute('data-ix'));
+    });
+    if ($('m3cPapsYear')) $('m3cPapsYear').addEventListener('change', function () {
+      var y = +this.value;
+      C.paps.year = (y >= 2000 && y <= 2100) ? y : 0;
+      save(true);
+    });
+    if ($('m3cPapsExport')) $('m3cPapsExport').addEventListener('click', papsExport);
 
     /* 교사관리 : 비밀번호 */
     ['m3cPinNew', 'm3cPinNew2'].forEach(function (id) {
@@ -19994,9 +20777,11 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       if (C.sync.auto && C.sync.url && C.sync.queue.length) { renderSync(); flushSoon(); }
     });
     window.addEventListener('resize', function () {
-      if (TAB !== 'eval') return;
+      if (TAB !== 'eval' && TAB !== 'paps') return;
       clearTimeout(window.__m3cFit);
-      window.__m3cFit = setTimeout(fitEvalHeaders, 160);
+      window.__m3cFit = setTimeout(function () {
+        if (TAB === 'paps') fitPapsHeaders(); else fitEvalHeaders();
+      }, 160);
     });
   }
 
@@ -20053,6 +20838,23 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     flush: function () { return flush(true); },
     syncQueue: function () { return C.sync.queue; },
     activeKey: activeKey,
+    /* v3.1.0 : PAPS */
+    paps: function () { return C.paps; },
+    papsNames: function () { return papsNames().slice(); },
+    papsName: papsName,
+    papsSetName: function (ix, v) { papsNames()[ix] = String(v == null ? '' : v); save(true); renderPaps(); },
+    openPapsNames: openPapsNamesDialog,
+    papsVal: function (no, field, ix) { return papsVal(activeKey(), no, field || '', ix == null ? 0 : ix); },
+    papsValOf: papsVal,
+    papsSet: function (no, field, ix, v) { setPapsValue(activeKey(), no, field, ix, v); },
+    papsPad: padOpenPaps,
+    papsHeader: papsHeader,
+    papsRows: function (scope) {
+      return papsExportRows(papsScopeKeys(scope || 'cur'), +((C.paps || {}).year) || new Date().getFullYear());
+    },
+    papsExport: papsExport,
+    renderPaps: renderPaps,
+    xlsxBuild: function () { return window.M3XLSX; },
     classes: function () { return C.classes; },
     setClass: function (g, c) { C.active.grade = String(g); C.active.cls = String(c); save(true); }
   };
