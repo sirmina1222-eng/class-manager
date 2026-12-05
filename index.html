@@ -2629,6 +2629,14 @@ body.is-locked{overflow:hidden}
   .chalk-unsub{margin-left:11px;max-width:calc(100% - 22px)}
 }
 
+/* 태블릿 세로모드의 반접힌 칠판은 높이가 118px 로 낮다(v3.0.8).
+   그 높이에서도 첨부 아이콘이 잘리지 않게 2열로 접어 놓는다. */
+@media (orientation:portrait) and (min-width:721px){
+  .chalk-board.collapsed .chalk-side{grid-template-columns:32px 32px;grid-auto-rows:32px;gap:5px;padding:6px 2px 2px 8px}
+  .chalk-board.collapsed .chalk-chip.chal-ifile{width:32px;height:32px;min-width:32px;border-radius:8px}
+  .chalk-board.collapsed .chalk-chip.chal-ifile .ic{font-size:16px}
+}
+
 </style>
 </head>
 <body>
