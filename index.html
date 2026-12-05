@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.0.10</title>
+<title>학급관리 v3.0.11</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -2116,6 +2116,9 @@ body.is-locked{overflow:hidden}
   box-shadow:0 24px 60px rgba(10,18,36,.36); padding:20px 18px 14px;
 }
 .m3c-dlg-card.wide{max-width:820px}
+/* v3.0.11 : 팝업 카드로 포커스만 옮길 때(tabindex="-1") 테두리가 그려지지 않게 */
+.m3c-dlg-card:focus{outline:none}
+.m3c-dlg-card:focus-visible{outline:none}
 .m3c-dlg-card .dh{display:flex; align-items:center; gap:8px; margin-bottom:10px}
 .m3c-dlg-card .dh .ic{font-size:22px}
 .m3c-dlg-card .dh h3{margin:0; font-size:16.5px; font-weight:900; letter-spacing:-.3px}
@@ -2499,7 +2502,7 @@ body.is-locked{overflow:hidden}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.0.10</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.0.11</span></h1>
       <p>쓸 모드를 고르세요. 어느 모드에서든 위쪽 <b>🏠</b> 버튼을 누르면 이 화면으로 돌아옵니다.</p>
     </div>
     <div class="m3-cards">
@@ -2955,7 +2958,8 @@ body.is-locked{overflow:hidden}
 
 <!-- 수업 과정 공통 팝업 -->
 <div class="m3c-dlg" id="m3cDlg" hidden>
-  <div class="m3c-dlg-card" id="m3cDlgCard" role="dialog" aria-modal="true" aria-labelledby="m3cDlgTitle">
+  <!-- v3.0.11 : tabindex="-1" — 팝업을 열 때 작성란이 아니라 이 카드로 포커스를 옮겨 가상 키보드가 올라오지 않게 한다 -->
+  <div class="m3c-dlg-card" id="m3cDlgCard" role="dialog" aria-modal="true" aria-labelledby="m3cDlgTitle" tabindex="-1">
     <div class="dh"><span class="ic" id="m3cDlgIc">ℹ️</span><h3 id="m3cDlgTitle">안내</h3>
       <button type="button" class="x" id="m3cDlgX" aria-label="닫기">✕</button></div>
     <div class="db" id="m3cDlgBody"></div>
@@ -16991,7 +16995,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
   }
 
   window.M3 = {
-    version: '3.0.10',
+    version: '3.0.11',
     openModeSelect: openModeSelect,
     openSubject: goSubject,
     openCourse: openCourse,
@@ -17711,6 +17715,20 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     if (!was && cb) cb();
   }
   function dialogOpen() { return $('m3cDlg') && !$('m3cDlg').hidden; }
+  /* v3.0.11 : 팝업을 열어도 태블릿 가상 키보드가 저절로 올라오지 않게 한다.
+     작성란(<textarea>)에 자동으로 .focus() 를 주지 않고, 누르고 있던 버튼에서 포커스를 떼어
+     팝업 카드(tabindex="-1", 비입력 요소)로만 옮긴다.
+     작성란은 사용자가 직접 터치·클릭할 때만 포커스되어 키보드가 올라온다. */
+  function dlgFocusCard() {
+    try {
+      var a = document.activeElement;
+      if (a && a.blur && a !== document.body) a.blur();
+    } catch (e) { }
+    try {
+      var card = $('m3cDlgCard');
+      if (card) { try { card.focus({ preventScroll: true }); } catch (e2) { card.focus(); } }
+    } catch (e) { }
+  }
 
   /* 분류 */
   function openClsDialog(no) {
@@ -17975,10 +17993,10 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
           var t = $('m3cHelpText');
           var v = b.getAttribute('data-helptag');
           t.value = t.value ? (t.value.replace(/\s+$/, '') + ', ' + v) : v;
-          t.focus();
+          /* v3.0.11 : 예시 버튼을 눌러도 작성란에 포커스를 주지 않는다(키보드가 올라오지 않게) */
         });
-        var t = $('m3cHelpText');
-        if (t) { try { t.focus(); } catch (err) { } }
+        /* v3.0.11 : 팝업을 열 때 작성란 자동 포커스 없음 — 팝업 카드로만 포커스 */
+        dlgFocusCard();
       },
       onClose: function () { dictStop(true); }
     });
@@ -18357,8 +18375,8 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
         });
         var wbtn = $('m3cWtDict');
         if (wbtn) wbtn.addEventListener('click', function () { dictToggle(); });
-        var t = $('m3cWtText');
-        if (t) { try { t.focus(); } catch (err) { } }
+        /* v3.0.11 : 팝업을 열 때 작성란 자동 포커스 없음 — 팝업 카드로만 포커스 */
+        dlgFocusCard();
       },
       onClose: function () { dictStop(true); }
     });
