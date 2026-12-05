@@ -2757,7 +2757,7 @@ body.is-locked{overflow:hidden}
       <div class="m3c-evalwrap" id="m3cEvalWrap">
         <div class="m3c-evalgrid" id="m3cEvalGrid"></div>
         <div class="m3c-legend" id="m3cEvalLegend">
-          <b>칸을 누르면</b> 화면 키패드가 떠서 숫자(예: 8.5) 또는 <b>성공 · 실패</b>를 넣고 <b>확인</b>을 누릅니다. 태블릿 키보드는 뜨지 않습니다.
+          <b>칸을 누르면</b> 화면 키패드가 떠서 숫자(예: 8.5) 또는 <b>성공 · 실패</b>를 넣고 <b>저장</b>을 누릅니다. 태블릿 키보드는 뜨지 않습니다.
           맨 오른쪽 <b>생기부 가중치</b>는 칸을 누르면 <b>최상 · 상 · 중 · 하 · 최하 · 없음</b>이 한 번에 떠서 바로 고릅니다.
         </div>
       </div>
@@ -18268,7 +18268,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     html += '<textarea class="m3c-textarea" id="m3cWtText" rows="5" placeholder="예: 모둠 활동에서 친구의 자세를 잡아 주고 순서를 알려 줌">' + esc(wtCur.wr || '') + '</textarea>';
     html += '<div class="m3c-srnote" id="m3cWtSrNote" role="status" aria-live="polite" hidden></div>';
     html += '<div class="hint" style="margin-top:7px">같은 단계를 다시 누르면 <b>선택이 해제</b>됩니다. '
-      + '<b>삭제</b>는 이 학생의 가중치와 관찰 사유를 모두 지웁니다.<br>· <b>🗣️ 받아쓰기</b>는 크롬(Chrome)에서 <b>https</b> 주소로 열 때 동작합니다.</div>';
+      + '<b>삭제</b>는 이 회차의 가중치와 관찰 사유를 지웁니다.<br>· <b>🗣️ 받아쓰기</b>는 크롬(Chrome)에서 <b>https</b> 주소로 열 때 동작합니다.</div>';
     dialog({
       icon: '⚖️', title: '가중치', body: html,
       buttons: [
