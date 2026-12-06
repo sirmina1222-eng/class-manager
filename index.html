@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.3.0</title>
+<title>학급관리 v3.3.1</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -1526,8 +1526,10 @@ body.is-locked{overflow:hidden}
 .m3-big.m3-off{border-color:#e6eaf3; background:#fbfcfe}
 /* v3.0.8 : 담임모드 잠금 키패드 — 확인 버튼은 감추고 6자리로 바로 열림 (수업 과정 비밀번호와 같은 모양) */
 .pin-pad .pin-key[data-pin="ok"]{display:none !important}
-.pin-pad .pin-key[data-pin="0"]{grid-column:span 2}
+/* v3.3.1 : 넷째 줄도 위 세 줄과 같은 3칸 — ← 뒤로가기 · 0 · 지우기 (0은 넓게 쓰지 않는다) */
+.pin-pad .pin-key[data-pin="0"]{grid-column:auto}
 .pin-pad .pin-key{min-height:56px; border-radius:14px}
+.pin-pad .pin-key.fn,.pin-pad .pin-key.nav{font-size:14px; font-weight:900; color:var(--ink-2); background:#f2f4f9}
 .m3-big.m3-off .m3-go{color:#8a94a8}
 .m3-big.m3-off .m3-tt{color:#3d4657}
 
@@ -2206,17 +2208,18 @@ body.is-locked{overflow:hidden}
 .m3c-dots i.on{background:#3b5bdb; border-color:#3b5bdb}
 .m3c-dots.bad i{border-color:#e5484d; background:#ffe3e3}
 .m3c-pad{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
-.m3c-pad button{min-height:56px; border-radius:14px; background:#f4f7fd; border:1px solid #e3e9f4; font-size:20px; font-weight:900; color:#1c2434}
-.m3c-pad button:active{transform:translateY(1px); background:#e8eefc}
-.m3c-pad button.act{font-size:13px; font-weight:900; color:#2f49ad}
+/* v3.3.1 : 담임모드 키패드와 같은 모양으로 (숫자 21px·800, 지우기/뒤로가기 14px·900) */
+.m3c-pad button{min-height:56px; border-radius:14px; background:#f8faff; border:1px solid #c9d3e4; font-size:21px; font-weight:800; color:#1c2434; letter-spacing:.5px}
+.m3c-pad button:active{transform:scale(.97); background:#eef3ff}
+.m3c-pad button.act{font-size:14px; font-weight:900; color:#59637a; background:#f2f4f9}
 .m3c-pad button.ok{background:#3b5bdb; border-color:#3b5bdb; color:#fff}
 .m3c-lockmsg{min-height:18px; margin-top:10px; font-size:12px; font-weight:800; color:#b42318}
-.m3c-lock-back{margin-top:6px; font-size:12px; font-weight:800; color:#8a94a8}
 
 /* ============================================================
-   v3.0.5 : 수업 과정 비밀번호 — 확인 버튼 없이 6자리로 바로 열림
+   v3.3.1 : 수업 과정 비밀번호 키패드 — 담임모드 키패드와 같은 모양·같은 3열
+   넷째 줄도 위 세 줄과 같은 3칸 : ← 뒤로가기 · 0 · 지우기
+   (v3.0.5 부터 확인 버튼 없이 6자리로 바로 열린다)
    ============================================================ */
-.m3c-pad button.zero{grid-column:span 2}
 
 /* v3.0.5 : PDF 명렬표를 읽은 결과 — 00학년 00반(1~35) */
 .m3c-rosterin{
@@ -3170,7 +3173,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.3.0</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.3.1</span></h1>
       <p>쓸 모드를 고르세요. 어느 모드에서든 위쪽 <b>🏠</b> 버튼을 누르면 이 화면으로 돌아옵니다.</p>
     </div>
     <div class="m3-cards">
@@ -3666,10 +3669,9 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
       <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
       <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
       <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
-      <button type="button" class="act" data-k="back">지우기</button><button type="button" class="zero" data-k="0">0</button>
+      <button type="button" class="act nav" data-k="home">← 뒤로가기</button><button type="button" data-k="0">0</button><button type="button" class="act" data-k="back">지우기</button>
     </div>
     <div class="m3c-lockmsg" id="m3cPinMsg" role="status" aria-live="polite"></div>
-    <button type="button" class="m3c-lock-back" id="m3cPinCancel">← 교과모드로 돌아가기</button>
   </div>
 </div>
 
@@ -3744,8 +3746,9 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
       <button type="button" class="pin-key" data-pin="7">7</button>
       <button type="button" class="pin-key" data-pin="8">8</button>
       <button type="button" class="pin-key" data-pin="9">9</button>
-      <button type="button" class="pin-key fn" data-pin="back">⌫ 지우기</button>
+      <button type="button" class="pin-key nav" data-pin="home" aria-label="첫 화면(모드 선택)으로 돌아가기">← 뒤로가기</button>
       <button type="button" class="pin-key" data-pin="0">0</button>
+      <button type="button" class="pin-key fn" data-pin="back">지우기</button>
       <button type="button" class="pin-key go" data-pin="ok">확인</button>
     </div>
     <input class="pin-input" id="pinInput" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="6자리 비밀번호">
@@ -4899,7 +4902,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-06 v3.3.0';
+var APP_VERSION = '2026-12-06 v3.3.1';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
@@ -13363,6 +13366,18 @@ function lockHide(){
   document.body.classList.remove('is-locked');
   toast('학급관리 화면을 열었습니다.', 1500);
 }
+/* v3.3.1 : 키패드의 ← 뒤로가기 — 넣던 비밀번호를 지우고 첫 화면(모드 선택)으로 돌아간다.
+   첫 화면으로 가는 것은 위쪽 🏠 버튼과 같은 곳(M3.openModeSelect)이다. */
+function lockHome(){
+  if(!LOCK.locked) return;
+  LOCK.buf = ''; LOCK.busy = false;
+  if(LOCK.timer){ clearTimeout(LOCK.timer); LOCK.timer = null; }
+  lockRender();
+  try{
+    if(window.M3 && typeof M3.openModeSelect === 'function'){ M3.openModeSelect(); return; }
+  }catch(e){ console.error(e); }
+  lockHide();
+}
 function lockPush(d){
   if(!LOCK.locked || LOCK.busy) return;
   if(Date.now() < LOCK.until){ lockRender(); return; }
@@ -13420,6 +13435,7 @@ function bindLock(){
       if(!b) return;
       var v = b.dataset.pin;
       if(v === 'back') lockBack();
+      else if(v === 'home') lockHome();
       else if(v === 'ok') lockSubmit();
       else lockPush(v);
     });
@@ -18177,7 +18193,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
   }
 
   window.M3 = {
-    version: '3.3.0',
+    version: '3.3.1',
     openModeSelect: openModeSelect,
     openSubject: goSubject,
     openCourse: openCourse,
@@ -18912,12 +18928,26 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     setTimeout(function () { drawDots(''); }, 450);
     return false;
   }
+  /* v3.3.1 : 키패드의 ← 뒤로가기 — 입력 중인 비밀번호를 지우고 첫 화면(모드 선택)으로 돌아간다 */
+  function pinHome() {
+    SESSION.pinBuf = '';
+    SESSION.pinAfter = null;
+    drawDots('');
+    pinMsg('');
+    hideLock();
+    hideAllDialogs();
+    hide($('m3CourseScreen'));
+    SESSION.unlocked = false;
+    if (window.M3 && typeof M3.openModeSelect === 'function') M3.openModeSelect();
+    else if (window.M3 && typeof M3.openSubject === 'function') M3.openSubject();
+  }
   function pinPress(k) {
     if (k === 'back') {
       SESSION.pinBuf = (SESSION.pinBuf || '').slice(0, -1);
       pinMsg('');
       drawDots(''); return;
     }
+    if (k === 'home') { pinHome(); return; }
     if (k === 'ok') { tryPin(); return; }
     if (!/^\d$/.test(k)) return;
     if ((SESSION.pinBuf || '').length >= 6) return;
@@ -22451,7 +22481,6 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       var b = e.target.closest('button[data-k]');
       if (b) pinPress(b.getAttribute('data-k'));
     });
-    $('m3cPinCancel').addEventListener('click', function () { hideLock(); closeToSubject(); });
 
     /* 교사관리 : 동기화 */
     $('m3cSyncUrl').addEventListener('change', function () { C.sync.url = this.value.trim(); save(true); renderSync(); });
@@ -22633,7 +22662,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     hide: hideScreen,
     back: function () {
       if (dialogOpen()) { closeDialog(); return; }
-      if ($('m3cLockScreen') && !$('m3cLockScreen').hidden) { hideLock(); closeToSubject(); return; }
+      if ($('m3cLockScreen') && !$('m3cLockScreen').hidden) { pinHome(); return; }
       closeToSubject();
     },
     setTab: setTab,
