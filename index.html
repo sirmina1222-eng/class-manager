@@ -2851,6 +2851,11 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 }
 
 
+@media (max-width:560px){
+  /* 좁은 화면에서는 위 탭이 이미 '시간표'라 칩을 감추고 버튼을 한 줄로 모은다 (v3.3.4) */
+  .m3c-screen .m3c-ttbar .m3c-chip{display:none}
+}
+
 /* ============================================================
    v3.2.1 : 시간표 가독성
      · 요일이 바뀌는 줄은 표 전체 폭(선생님 6 열 끝까지)에 굵은 가로선
