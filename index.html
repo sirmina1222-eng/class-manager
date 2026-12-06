@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.3.4</title>
+<title>학급관리 v3.3.5</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -128,13 +128,13 @@ main{padding:12px 12px 22px}
 .apply-range{
   display:flex;align-items:center;gap:7px;flex-wrap:wrap;
   margin:10px 13px 2px;padding:8px 11px;border:1px solid var(--line);border-radius:11px;background:#f8faff;
-  font-size:12.5px;font-weight:800;color:var(--ink-2);
+  font-size:12.5px;font-weight:800;color:#111827;
 }
-.apply-range .rg{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:var(--ink-3);font-size:12px}
+.apply-range .rg{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:#111827;font-size:12px}
 .apply-range input[type=date]{
   min-height:36px;padding:4px 8px;font-size:12.5px;font-weight:700;border-radius:9px;border:1px solid var(--line-2);background:#fff;
+  color:#111827;text-align:center;
 }
-.apply-range .range-sum{font-weight:800;color:var(--brand-3);font-size:12px}
 .seat.fixed-seat{border:3px solid #e11d1d !important;box-shadow:0 0 0 2px rgba(225,29,29,.16)}
 .seat.fixed-seat::after{
   content:"지정석";position:absolute;top:0;right:0;background:#e11d1d;color:#fff;
@@ -376,6 +376,17 @@ select.inp{
   background-position:calc(100% - 15px) 19px,calc(100% - 10px) 19px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:30px;
 }
 #attYear,#attMonth,#attDay{min-width:88px}
+/* v3.3.5 : 년·월·일 고르는 칸 — 글자를 가운데로, 칸 너비는 글자에 딱 맞게(뒤 공백 제거) */
+#attYear,#attMonth,#attDay,#guideYear,#guideMonth,#guideDay{
+  min-width:0;width:auto;max-width:100%;
+  padding-left:14px;padding-right:14px;
+  text-align:center;text-align-last:center;
+  background-position:calc(100% - 9px) 19px,calc(100% - 4px) 19px;
+}
+#attYear option,#attMonth option,#attDay option,
+#guideYear option,#guideMonth option,#guideDay option{text-align:center}
+.m3-adddate select{text-align:center;text-align-last:center}
+input[type=date]{text-align:center}
 .att-scroll{overflow:auto;max-height:calc(100dvh - 232px)}
 
 table.grid{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
@@ -1162,6 +1173,9 @@ iframe.preview{position:absolute;top:0;left:0;border:0;background:#fff;box-shado
 }
 
 /* ============================================================
+   v3.3.5 : 전달사항 칠판 '출결확인서류 미제출' — 그날만이 아니라 모든 날짜의 미제출(X)을 모아
+            한 줄로 보여 주고, 누르면 이름·날짜·구분·사유 명단 팝업 (미인정은 제외) ·
+            누계 탭 미인정 항목의 O/X 표시·토글 제거 · 누계 탭 '오늘' 버튼이 오늘 날짜로 이동하도록 수정
    v3.3.4 : 수업 과정 → 시간표 탭 상단 헤더를 얇게 (안내 문구 제거 · 버튼 한 줄 · 세로 공간 확보) ·
             평가 '영역 불러오기' 팝업에 전체 선택/전체 해제 버튼
    v3.3.3 : 수업 과정 → 평가 영역을 지우면 그 영역의 가중치·관찰 사유까지 정리 ·
@@ -1401,17 +1415,41 @@ body.is-locked{overflow:hidden}
 .cu-head.ok{color:#b9f0cf}
 .cu-head b{color:#fff}
 .cu-note{font-size:10.5px;font-weight:600;color:#c9dbbe;margin-left:auto}
-.cu-chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
-.cu-chip{
-  display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;
-  border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#f4f9ea;
-  font-size:11px;font-weight:700;
+/* v3.3.5 : 미제출은 칩을 늘어놓지 않고 한 줄 버튼 하나로 (누르면 명단 팝업) */
+.cu-open{
+  display:flex;align-items:center;gap:8px;width:100%;padding:0;border:0;background:none;
+  color:inherit;font:inherit;text-align:left;cursor:pointer;
 }
-.cu-chip:hover{background:rgba(255,255,255,.2)}
-.cu-chip b{font-weight:900;color:#fff}
-.cu-chip .sep{opacity:.55}
-.cu-chip .why{color:#ffd8a8;font-weight:800}
-@media (max-width:720px){ .chalk-unsub{margin:6px 11px 0} .cu-note{margin-left:0} }
+.cu-open:hover .cu-head b{text-decoration:underline}
+.cu-open .cu-head{flex:1 1 auto;min-width:0}
+.cu-counts{font-size:11px;font-weight:800;color:#ffd8a8;white-space:nowrap}
+.cu-more{flex:0 0 auto;font-size:10.5px;font-weight:800;color:#cfe3f7;white-space:nowrap;opacity:.9}
+@media (max-width:720px){ .chalk-unsub{margin:6px 11px 0} .cu-note{margin-left:0} .cu-counts{font-size:10.5px} }
+/* 출결확인서류 미제출 명단 팝업 (v3.3.5) */
+.unsub-wrap{max-height:min(60vh,520px);overflow:auto;border:1px solid var(--line-2);border-radius:11px}
+.unsub-table{width:100%;border-collapse:collapse;font-size:12px}
+.unsub-table th{position:sticky;top:0;z-index:1;background:#eef2fb;color:#2f3a52;font-size:11px;font-weight:800;padding:7px 6px;text-align:center;border-bottom:1px solid #d7e0f2}
+.unsub-table td{padding:6px;border-bottom:1px solid #eef1f7;vertical-align:middle;word-break:keep-all}
+.unsub-table tr:last-child td{border-bottom:0}
+.unsub-table .un{width:34px;text-align:center;color:#7a869c;font-weight:700;font-size:11px}
+.unsub-table .nm{width:88px;font-weight:800;color:var(--ink)}
+.unsub-table .dt{width:104px;text-align:center;font-weight:700;color:#41506b;white-space:nowrap}
+.unsub-table .dt .wd{color:#7a869c;font-weight:600;font-size:10.5px;margin-left:2px}
+.unsub-table .kind{width:104px;text-align:center;white-space:nowrap}
+.unsub-table .kind .adt{display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;background:#f3f5fa;color:var(--ink-2)}
+.unsub-table .kind .adt.r-질병{background:#fdeaea;color:#b42318}
+.unsub-table .kind .adt.r-인정결석{background:#f1ebff;color:#6b46c1}
+.unsub-table .kind .adt.r-출석인정{background:#e0f6f4;color:#0f766e}
+.unsub-table .kind .adt.r-기타{background:#f2f4f8;color:#465061}
+.unsub-table .memo{color:#41506b}
+.unsub-table .memo .none{color:#c2c9d6}
+@media (max-width:520px){
+  .unsub-table{font-size:11px}
+  .unsub-table .nm{width:64px}
+  .unsub-table .dt{width:78px}
+  .unsub-table .kind{width:84px}
+  .unsub-table th:nth-child(1),.unsub-table td:nth-child(1){display:none}
+}
 .gitem .who[data-gopen]{cursor:pointer}
 .gitem .who[data-gopen]:hover{color:var(--brand-3);text-decoration:underline}
 
@@ -3217,7 +3255,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.3.4</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.3.5</span></h1>
       <p>쓸 모드를 고르세요. 어느 모드에서든 위쪽 <b>🏠</b> 버튼을 누르면 이 화면으로 돌아옵니다.</p>
     </div>
     <div class="m3-cards">
@@ -3899,7 +3937,6 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
         <label class="rg"><input type="date" id="applyFrom"></label>
         <span>~</span>
         <label class="rg"><input type="date" id="applyTo"></label>
-        <span class="range-sum" id="applySum"></span>
       </div>
       <div class="seat-body cfg-collapsed" id="seatBody">
         <div class="board-area">
@@ -3982,7 +4019,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
       <div class="field"><label>일</label><select class="inp" id="attDay"></select></div>
       <button class="btn sm" id="attTodayBtn" title="오늘 날짜로 보기">오늘</button>
       <div class="grow"></div>
-      <span class="hint" style="padding:0">사유 글자를 누르면 증빙서류 <b>O/X</b>가 바뀝니다</span>
+      <span class="hint" style="padding:0">사유 글자를 누르면 증빙서류 <b>O/X</b>가 바뀝니다 · 미인정은 제외</span>
     </div>
     <div class="att-scroll">
       <table class="grid">
@@ -4640,6 +4677,24 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 </div>
 
 <!-- ============ 체험학습 팝업 ============ -->
+<!-- ============ 출결확인서류 미제출 명단 (v3.3.5) ============ -->
+<div class="modal" id="unsubModal" hidden>
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="t"><b>📎 출결확인서류 미제출</b><span id="unsubSub"></span></div>
+      <button class="x-btn" data-close="unsubModal" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="unsub-wrap" id="unsubList"></div>
+      <div class="help" style="margin-top:8px">저장된 <b>모든 날짜</b>의 출결에서 증빙서류를 <b>X(미제출)</b>로 둔 건을 모았습니다. <b>미인정</b> 결석·지각·조퇴·결과는 서류 대상이 아니므로 빼고 셉니다. 누계 탭에서 <b>O</b>로 바꾸면 이 명단에서 바로 사라집니다.</div>
+    </div>
+    <div class="sheet-foot">
+      <div class="grow"></div>
+      <button class="btn primary" id="unsubGoBtn">누계 탭에서 O/X 바꾸기</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="tripModal" hidden>
   <div class="sheet">
     <div class="sheet-head">
@@ -4946,7 +5001,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-06 v3.3.4';
+var APP_VERSION = '2026-12-06 v3.3.5';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
@@ -5530,9 +5585,7 @@ function renderApplyRange(){
   var L = state.layout;
   if(el('applyFrom').value !== L.from) el('applyFrom').value = L.from;
   if(el('applyTo').value !== L.to) el('applyTo').value = L.to;
-  el('applySum').textContent = L.from === L.to
-    ? L.from + ' (' + dstrToKo(L.from) + ')'
-    : L.from + ' ~ ' + L.to;
+  /* v3.3.5 : 날짜는 위 입력칸에만 보이게 한다. (같은 날짜를 글자로 또 보여 주지 않음) */
 }
 
 function renderRoster(){
@@ -7324,6 +7377,12 @@ function acellHtml(list, no){
   list.forEach(function(x){
     var cls = ['질병','인정결석','출석인정','기타','미인정'].indexOf(x.r) >= 0 ? ' r-' + x.r : '';
     var on = isProofed(x.d, no);
+    /* v3.3.5 : 미인정은 서류 대상이 아니므로 X/O 표시도, 눌러서 바꾸는 기능도 없다. (표시만) */
+    if(x.r === '미인정'){
+      h += '<span class="adt' + cls + '" title="' + esc(reasonTag(x.type, x.r)) + ' · ' + esc(dstrToKo(x.d)) + ' · 미인정은 서류 확인 대상이 아닙니다">' +
+        '<span>' + esc(reasonTag(x.type, x.r)) + '(' + shortDate(x.d) + ')</span></span>';
+      return;
+    }
     h += '<button type="button" class="adt proof-item' + cls + '" data-proof="' + esc(x.d) + '" data-proofno="' + no +
       '" title="' + esc(reasonTag(x.type, x.r)) + ' · ' + esc(dstrToKo(x.d)) + ' · 눌러서 증빙서류 제출 여부(O/X) 바꾸기">' +
       '<span>' + esc(reasonTag(x.type, x.r)) + '(' + shortDate(x.d) + ')</span>' +
@@ -7357,12 +7416,16 @@ function sumCellHtml(type, total, map){
 function proofKey(date, no){ return date + '|' + no; }
 function isProofed(date, no){ return !!(state.proof && state.proof[proofKey(date, no)]); }
 function toggleProof(date, no){
+  /* v3.3.5 : 미인정 항목은 누계 표에서 O/X 버튼을 그리지 않는다. 혹시 남은 경로로 와도 바꾸지 않는다. */
+  var rec = (state.att[date] || {})[no];
+  if(rec && rec.reason === '미인정'){ toast('미인정은 서류 확인 대상이 아닙니다.'); return; }
   if(!state.proof) state.proof = {};
   var k = proofKey(date, no);
   if(state.proof[k]) delete state.proof[k];
   else state.proof[k] = true;
   save();
   renderAttTab(); renderChalkUnsub();
+  if(el('unsubModal') && !el('unsubModal').hidden) renderUnsubModal();
   toast((studentByNo(no) || {}).name + ' · ' + dstrToKo(date) + ' 증빙서류 ' + (state.proof[k] ? '제출 O' : '미제출 X'));
 }
 function tripsTotal(no){ return (state.trips[no] || []).length; }
@@ -7432,6 +7495,15 @@ function bindAttTab(){
   });
   el('attDay').addEventListener('change', function(){
     ui.attD = this.value;
+    renderAttTab();
+  });
+  /* v3.3.5 : 누계 탭 '오늘' 버튼 — 지금까지 클릭 처리가 없어 아무 일도 일어나지 않았다.
+     오늘 날짜로 년·월·일을 세우고 누계를 다시 그린다. */
+  el('attTodayBtn').addEventListener('click', function(){
+    var d = new Date();
+    ui.attY = d.getFullYear();
+    ui.attM = d.getMonth() + 1;
+    ui.attD = d.getDate();
     renderAttTab();
   });
 }
@@ -12254,7 +12326,20 @@ function bindChalk(){
   var board = el('chalkBoard');
   if(!board) return;
   el('chalkUnsub').addEventListener('click', function(e){
-    if(e.target.closest('[data-unsub]')){ switchTab('att'); }
+    if(e.target.closest('[data-unsubopen]')){ openUnsubModal(); }
+  });
+  /* v3.3.5 : 미제출 명단 팝업 → 누계 탭에서 그 날짜의 O/X를 바로 바꾼다 */
+  var unsubGo = el('unsubGoBtn');
+  if(unsubGo) unsubGo.addEventListener('click', function(){
+    var items = unsubmittedList();
+    if(items.length){
+      var p = items[0].d.split('-');
+      ui.attY = +p[0]; ui.attM = +p[1]; ui.attD = +p[2];
+    }
+    closeModal('unsubModal');
+    ui.attSub = 'att';
+    switchTab('att');
+    renderAttTab();
   });
   el('chalkPrev').addEventListener('click', function(){ chalkStep(-1); });
   el('chalkNext').addEventListener('click', function(){ chalkStep(1); });
@@ -13967,7 +14052,10 @@ var HELP = {
       '<li>지우려면 팝업 맨 왼쪽 <b>삭제</b> → 한 번 더 확인. 지운 전달사항은 되돌릴 수 없습니다.</li>' +
       '</ul>' +
       '<h3>출결확인서류 미제출 명단</h3>' +
-      '<p>전달사항 내용 <b>아래쪽</b>에 나오는 칸입니다. 누계 탭에서 <b>인정결석·출석인정</b> 기록의 <b>O/X</b>를 <b>X(미제출)</b>로 둔 학생이 <b>이름 · 12월 3일 · 인정결석</b> 형식으로 자동으로 나옵니다. 누계에서 <b>O</b>로 바꾸면 바로 사라집니다.</p>' +
+      '<p>전달사항 내용 <b>아래쪽</b>에 나오는 칸입니다. 저장된 <b>모든 날짜</b>의 출결에서 증빙서류를 <b>X(미제출)</b>로 둔 건을 <b>미제출 3명 · 결석 2 · 지각 1</b>처럼 한 줄로 보여 줍니다.</p>' +
+      '<p>그 줄을 누르면 <b>이름 · 날짜 · 구분(질병결석·질병지각·질병조퇴·출석인정결석 등) · 사유</b>가 명단 팝업으로 나옵니다. 누계 탭에서 <b>O</b>로 바꾸면 바로 사라집니다.</p>' +
+      '<div class="tip">미인정 결석·지각·조퇴·결과는 서류 대상이 아니므로 인원과 명단에서 모두 빼고 셉니다.</div>'
+      +
       '<div class="tip">전달사항은 직접 적는 것만 씁니다. 학교 홈페이지·리로스쿨 공지를 자동으로 불러오지 않습니다.</div>'
   },
   att: {
@@ -13980,8 +14068,10 @@ var HELP = {
       '<ul>' +
       '<li>칸마다 <b>횟수</b>와 <b>사유(날짜)</b>가 가로로 나옵니다. 예: <span class="kbd">질병(12.3)</span></li>' +
       '<li>사유 글자를 누르면 <b>증빙서류 제출 O/X</b>가 바뀝니다. O는 초록, X는 빨강입니다.</li>' +
+      '<li><b>미인정</b> 결석·지각·조퇴·결과는 서류 확인 대상이 아니므로 <b>O/X 표시가 없고</b> 눌러도 바뀌지 않습니다. (횟수만 보입니다)</li>' +
       '<li>맨 아래 <b>합계</b> 줄에서 반 전체 흐름을 봅니다.</li>' +
       '<li><b>체험학습 N일</b>을 누르면 그 학생의 체험학습 날짜를 추가·삭제할 수 있습니다.</li>' +
+      '<li><b>오늘</b>을 누르면 년·월·일이 오늘로 바뀝니다.</li>' +
       '</ul>' +
       '<div class="tip">출결에서 <b>미인정</b>으로 체크한 결석·지각·조퇴·결과는 누계와 <b>생활지도</b>에 함께 기록됩니다.</div>'
   },
@@ -14151,36 +14241,88 @@ function docResetConfirm(i){
   });
 }
 
-/* ---------- 전달사항 보드 : 출결확인서류 미제출 명단 ---------- */
-function renderChalkUnsub(){
-  var box = el('chalkUnsub');
-  if(!box) return;
+/* ---------- 전달사항 보드 : 출결확인서류 미제출 명단 ----------
+   v3.3.5 : 그날(오늘)만 보지 않고, 저장된 모든 날짜의 출결을 모아 센다.
+     · 미인정 결석·지각·조퇴·결과는 서류 대상이 아니므로 인원·명단 모두에서 뺀다.
+     · 증빙서류를 O로 바꾼 건은 뺀다. (X로 남은 건만 미제출)
+------------------------------------------------------------ */
+function unsubLabel(rec){
+  var t = rec.type || '';
+  var r = rec.reason || '';
+  if(!r) return t;
+  if(r === '인정결석' || r === '출석인정') return '출석인정' + (t === '결석' ? '결석' : t);
+  return r + t;                       /* 질병결석 · 질병지각 · 기타조퇴 … */
+}
+function unsubmittedList(){
   var items = [];
   Object.keys(state.att || {}).forEach(function(d){
     var day = state.att[d] || {};
     Object.keys(day).forEach(function(no){
       var rec = day[no];
       if(!rec || !rec.type) return;
-      if(rec.reason !== '인정결석' && rec.reason !== '출석인정') return;
-      if(isProofed(d, +no)) return;
-      items.push({no:+no, d:d, reason:(rec.reason === '출석인정' ? '출석인정' : '인정결석')});
+      if(rec.reason === '미인정') return;   /* 미인정은 제외 */
+      if(isProofed(d, +no)) return;         /* O = 제출 완료 */
+      items.push({no:+no, d:d, type:rec.type, reason:rec.reason || '',
+                  label:unsubLabel(rec), memo:(rec.memo || '')});
     });
   });
+  items.sort(function(a, b){
+    if(a.d !== b.d) return a.d < b.d ? 1 : -1;   /* 최근 날짜 먼저 */
+    return a.no - b.no;
+  });
+  return items;
+}
+function unsubSummary(items){
+  var cnt = {결석:0, 지각:0, 조퇴:0, 결과:0}, who = {};
+  items.forEach(function(x){
+    if(cnt[x.type] !== undefined) cnt[x.type]++;
+    who[x.no] = 1;
+  });
+  return {who:Object.keys(who).length, cnt:cnt};
+}
+function renderChalkUnsub(){
+  var box = el('chalkUnsub');
+  if(!box) return;
+  var items = unsubmittedList();
+  box.hidden = false;
   if(!items.length){
-    box.hidden = false;
     box.innerHTML = '<div class="cu-head ok">✅ 출결확인서류 미제출 없음</div>';
     return;
   }
-  items.sort(function(a, b){ return a.d === b.d ? a.no - b.no : (a.d < b.d ? 1 : -1); });
-  box.hidden = false;
-  box.innerHTML = '<div class="cu-head">📎 출결확인서류 미제출 <b>' + items.length + '명</b>' +
-    '<span class="cu-note">누계 탭에서 O/X를 바꾸면 바로 반영됩니다</span></div>' +
-    '<div class="cu-chips">' + items.map(function(x){
-      var st = studentByNo(x.no) || {name:(x.no + '번')};
-      return '<button type="button" class="cu-chip" data-unsub="' + x.no + '|' + esc(x.d) + '" title="누계 탭에서 확인">' +
-        '<b>' + esc(st.name) + '</b><span class="sep">·</span>' + esc(monthDayKo(x.d)) +
-        '<span class="sep">·</span><span class="why">' + esc(x.reason) + '</span></button>';
-    }).join('') + '</div>';
+  var s = unsubSummary(items);
+  var parts = ['결석','지각','조퇴','결과'].filter(function(k){ return s.cnt[k] > 0; })
+    .map(function(k){ return k + ' ' + s.cnt[k]; }).join(' · ');
+  box.innerHTML = '<button type="button" class="cu-open" data-unsubopen="1" title="미제출 이름·날짜·구분·사유 보기">' +
+    '<span class="cu-head">📎 서류 미제출 <b>' + s.who + '명</b>' +
+      (parts ? '<span class="cu-counts">' + parts + '</span>' : '') + '</span>' +
+    '<span class="cu-more">명단 보기 ›</span></button>';
+}
+function renderUnsubModal(){
+  var box = el('unsubList');
+  if(!box) return;
+  var items = unsubmittedList();
+  var s = unsubSummary(items);
+  el('unsubSub').textContent = items.length ? (' · ' + s.who + '명 · ' + items.length + '건') : '';
+  if(!items.length){
+    box.innerHTML = '<div class="empty-note" style="padding:24px 12px;text-align:center">✅ 지금은 미제출 기록이 없습니다.</div>';
+    return;
+  }
+  var rows = items.map(function(x){
+    var st = studentByNo(x.no) || {name:(x.no + '번')};
+    return '<tr>' +
+      '<td class="un">' + x.no + '</td>' +
+      '<td class="nm">' + esc(st.name) + '</td>' +
+      '<td class="dt">' + esc(monthDayKo(x.d)) + '<span class="wd">(' + esc(weekdayKo(x.d)) + ')</span></td>' +
+      '<td class="kind"><span class="adt r-' + esc(x.reason || x.type) + '">' + esc(x.label) + '</span></td>' +
+      '<td class="memo">' + (x.memo ? esc(x.memo) : '<span class="none">–</span>') + '</td></tr>';
+  }).join('');
+  box.innerHTML = '<table class="unsub-table">' +
+    '<thead><tr><th>번</th><th>이름</th><th>날짜</th><th>구분</th><th>사유</th></tr></thead>' +
+    '<tbody>' + rows + '</tbody></table>';
+}
+function openUnsubModal(){
+  renderUnsubModal();
+  el('unsubModal').hidden = false;
 }
 
 /* ---------- 교사관리 : 비밀번호 현재 상태 ---------- */
@@ -14359,7 +14501,7 @@ function bindGlobal(){
 
   document.addEventListener('keydown', function(e){
     if(e.key === 'Escape'){
-      ['stuModal','roleModal','reportModal','pickModal','tripModal','docPreviewModal','consultModal','boardEditModal','chalkViewModal','boardFileModal','gsCodeModal','scPasteModal','scPrevModal','scScanModal','scGuideModal','helpModal','confirmModal'].forEach(closeModal);
+      ['stuModal','roleModal','reportModal','pickModal','tripModal','unsubModal','docPreviewModal','consultModal','boardEditModal','chalkViewModal','boardFileModal','gsCodeModal','scPasteModal','scPrevModal','scScanModal','scGuideModal','helpModal','confirmModal'].forEach(closeModal);
       ui.roleTarget = null; ui.rolePending = null;
     }
   });
