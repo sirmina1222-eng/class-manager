@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.1.2</title>
+<title>학급관리 v3.2.0</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -193,8 +193,11 @@ main{padding:12px 12px 22px}
 .ofc.pres{background:#1d4ed8;box-shadow:0 1px 2px rgba(29,78,216,.32)}
 .ofc.vice{background:#7c3aed;box-shadow:0 1px 2px rgba(124,58,237,.3)}
 .seat .ofc{flex:0 0 auto;align-self:center;margin:0 0 1px;max-width:100%}
-/* 칸이 좁으면 배지 글자가 넘치므로 배지 대신 이름 둥근 테두리 색으로 구분한다 */
-@container seat (max-width:92px){ .seat .ofc{display:none} }
+/* v3.2.0 : 좁은 칸에서도 이름 위에 자치회장·자치부회장 글자가 보이게 (글자를 줄여서 넣는다) */
+@container seat (max-width:92px){ .seat .ofc{font-size:8.6px; letter-spacing:-.5px; padding:0 2px} }
+@container seat (max-width:64px){ .seat .ofc{font-size:7.4px; letter-spacing:-.6px} }
+.seat .ofc{margin:0 0 2px}
+.board.has-ofc .seat{min-height:80px}
 .board.has-ofc .seat{min-height:76px}
 .ghost-card .ofc{align-self:center;margin:0 0 1px;max-width:100%}
 .seat .flags{position:absolute;left:2px;right:2px;bottom:3px;display:flex;gap:3px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 4px)}
@@ -298,7 +301,7 @@ body.is-dragging{cursor:grabbing}
 .roster-pane{display:flex;flex-direction:column;min-height:0;min-width:0}
 .roster-scroll{overflow:auto;max-height:calc(100dvh - 250px);min-height:320px}
 @media (max-width:980px){ .roster-scroll{max-height:none} }
-table.roster{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+table.roster{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:13px}
 table.roster thead th{
   position:sticky;top:0;z-index:3;background:#f7f9fd;color:var(--ink-2);font-size:11.5px;font-weight:700;
   padding:7px 6px;border-bottom:1px solid var(--line-2);text-align:center;white-space:nowrap;
@@ -321,17 +324,28 @@ table.roster tr:hover td{background:#fafbfe}
   color:#6425c9;font-weight:800;background:#f3ecff;border:2px dashed #7c3aed;
   border-radius:999px;box-shadow:0 1px 3px rgba(124,58,237,.24);text-align:center;box-sizing:border-box;
 }
+.r-name .nmwrap{display:inline-flex; align-items:center; justify-content:center; gap:2px; max-width:100%}
+/* v3.2.0 : 담당 역할 — 자치회장·자치부회장은 이름 앞에 세로로 */
+.ofc-v{
+  flex:0 0 auto; writing-mode:vertical-rl; text-orientation:upright;
+  font-size:9px; font-weight:900; letter-spacing:-.5px; line-height:1; padding:2px 1px;
+  border-radius:5px; color:#fff; max-height:34px;
+}
+.ofc-v.pres{background:#1d4ed8}
+.ofc-v.vice{background:#7c3aed}
 .role-cell{padding:2px 2px !important}
 .role-btn{
+  min-width:0; max-width:100%;
   display:inline-flex;align-items:center;justify-content:center;text-align:center;
-  width:100%;padding:7px 7px;border-radius:8px;box-sizing:border-box;
+  width:100%;padding:6px 5px;border-radius:8px;box-sizing:border-box;
   border:1px dashed #d7dfec;background:#fcfdff;min-height:36px;
-  font-size:11.8px;font-weight:600;color:var(--ink-2);
+  font-size:11.2px;font-weight:600;color:var(--ink-2);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .role-btn:hover{border-color:var(--brand);background:#f2f6ff;color:var(--brand-3)}
 .role-btn.filled{border-style:solid;border-color:#e2e8f4;background:#fff;color:var(--ink)}
 .role-btn.empty-role{color:#a9b2c4}
+.role-btn .rl{display:block; min-width:0; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .roster-count{font-size:11.5px;color:var(--ink-3);padding:8px 12px;border-top:1px solid var(--line)}
 
 /* ============================================================
@@ -709,6 +723,9 @@ textarea.note:focus{outline:2px solid var(--brand-2);border-color:var(--brand)}
 }
 .preview-tools{display:flex;align-items:center;gap:6px;margin-bottom:7px;flex-wrap:wrap}
 .preview-shell{background:#e7ebf3;border-radius:12px;padding:10px;overflow:auto;height:calc(100dvh - 240px);min-height:320px}
+/* v3.2.0 : 내보내기 미리보기는 A4 전체가 한눈에 보이게 (스크롤 없이) */
+#docPreviewModal .preview-shell{overflow:hidden;height:calc(100dvh - 214px);min-height:300px;display:flex;align-items:center;justify-content:center}
+#docPreviewModal .preview-frame-wrap{margin:auto;flex:0 0 auto}
 .preview-frame-wrap{position:relative;margin:0 auto;overflow:hidden}
 iframe.preview{position:absolute;top:0;left:0;border:0;background:#fff;box-shadow:0 6px 22px rgba(20,30,60,.18);border-radius:3px;transform-origin:top left}
 .check-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
@@ -1135,6 +1152,11 @@ iframe.preview{position:absolute;top:0;left:0;border:0;background:#fff;box-shado
    v2.6 : 전달사항 · 학생 정보(입력양식) · 제출서류 시트 제외
    v2.7 : 입력양식 머리글(1행 안내 문구) 오인식 수정 · CSV/XLSX 첨부·양식 받기 버튼 제거
    v2.8 : 내보내기(PDF) 때 '자리 및 역할 기록' 시트 저장 · '누계' 시트 제거 · '생활지도 누계' 시트 추가
+   v3.2.0 : 수업 과정 → PAPS 영역 수정(누르면 그 칸만 고침) · 도움자료 PDF 26쪽 그림 팝업 ·
+            평가 상단 버튼을 오른쪽으로 · 영역 추가 팝업 정리 · 영역 불러오기(다른 학급) ·
+            수업 과정 → 시간표 탭 신설(교사 6열 · 월~금 7교시 · 수정 ON/OFF · 본인 열 강조) ·
+            조회 탭 담당 역할(학급역할 + 봉사활동1·2·3) · 자치회장/부회장 세로 표시 ·
+            내보내기(학급역할+봉사활동1 합쳐서 · A4 한 장에 꼭 맞춤 · 하단은 내보내기 버튼만)
    ============================================================ */
 
 /* ---------- 첫 화면 잠금 (학급관리 6자리) ---------- */
@@ -2339,7 +2361,12 @@ body.is-locked{overflow:hidden}
 .m3c-adrd{background:#fff; border:1px solid #e6ecf7; border-radius:11px; padding:8px 9px}
 .m3c-adrd + .m3c-adrd{margin-top:7px}
 .m3c-adrd .hd{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px}
-.m3c-adrd .hd b{font-size:12.5px; font-weight:900; color:#22408f; background:#eef3ff; border:1px solid #c9d6ff; border-radius:999px; padding:2px 10px}
+.m3c-adrd .hd b{
+  /* v3.2.0 : 회차 글자가 네모칸 위에 붙지 않고 정중앙에 오도록 */
+  display:inline-flex; align-items:center; justify-content:center;
+  min-height:30px; line-height:1; padding:0 11px; box-sizing:border-box;
+  font-size:12.5px; font-weight:900; color:#22408f; background:#eef3ff; border:1px solid #c9d6ff; border-radius:999px;
+}
 .m3c-adrd .hd label{display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:900; color:#59637a}
 .m3c-adrd .hd input[type=number]{
   height:34px; width:64px; border-radius:9px; border:1px solid #cdd8ef; text-align:center;
@@ -2462,6 +2489,36 @@ body.is-locked{overflow:hidden}
 /* v3.0.8 : 영역 팝업의 입력란·네모 칸 글자를 가로·세로 가운데로 */
 .m3c-dlg-card .m3c-adrow{align-items:center; justify-content:center}
 .m3c-dlg-card .m3c-adrow > label{align-items:center; justify-content:center; text-align:center}
+/* v3.2.0 : 영역명 줄은 맨 왼쪽 · 숫자 줄은 입력칸 바닥에 적용 버튼을 맞춤 */
+.m3c-dlg-card .m3c-adrow.adname{justify-content:flex-start}
+.m3c-dlg-card .m3c-adrow.adname > label{align-items:flex-start; justify-content:flex-start; text-align:left; flex:1 1 100%}
+.m3c-dlg-card .m3c-adrow.adname input[type=text]{text-align:left}
+.m3c-dlg-card .m3c-adrow.adnum{align-items:flex-end; justify-content:center}
+.m3c-dlg-card .m3c-adrow.adnum > label{align-items:flex-end; justify-content:center; text-align:center}
+.m3c-dlg-card .m3c-adrow.adnum #m3cADApplyAll{align-self:flex-end; min-height:42px; height:42px}
+/* v3.2.0 : 하단 버튼 — 영역 불러오기(왼쪽) · 저장(오른쪽), 두 버튼 같은 크기 */
+.m3c-dlg-card .dfoot #m3cADLoad,
+.m3c-dlg-card .dfoot #m3cADSave{
+  flex:0 0 auto; min-width:116px; width:116px; min-height:46px; height:46px;
+  padding:0 4px; font-size:13.5px; white-space:nowrap;
+}
+.m3c-dlg-card .dfoot #m3cADLoad{order:1; background:#f1f4fa; border:1px solid #dde3ee; color:#33405c}
+.m3c-dlg-card .dfoot #m3cADSave{order:3; margin-left:auto}
+/* 영역 불러오기 팝업 */
+.m3c-loadcls{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:9px}
+.m3c-loadcls select{height:40px; border-radius:10px; border:1px solid #cdd8ef; background:#fff;
+  font-size:13.5px; font-weight:800; color:#1c2434; padding:0 8px; outline:none}
+.m3c-loadlist{display:flex; flex-direction:column; gap:7px; max-height:46vh; overflow:auto}
+.m3c-loadrow{display:flex; align-items:center; gap:9px; width:100%; text-align:left;
+  min-height:52px; padding:7px 10px; border-radius:11px; border:1px solid #e3e9f4; background:#fff; box-sizing:border-box}
+.m3c-loadrow.on{border-color:#3b5bdb; background:#f3f7ff; box-shadow:0 0 0 2px #e4ebff}
+.m3c-loadrow .bx{flex:0 0 22px; height:22px; border-radius:7px; border:1.5px solid #cdd8ef; background:#fff;
+  color:#fff; font-size:13px; font-weight:900; display:grid; place-items:center}
+.m3c-loadrow.on .bx{background:#3b5bdb; border-color:#3b5bdb}
+.m3c-loadrow .tx{flex:1 1 auto; min-width:0}
+.m3c-loadrow .tx b{display:block; font-size:13.5px; font-weight:900; color:#1c2434; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.m3c-loadrow .tx span{display:block; font-size:11.5px; font-weight:800; color:#7b8698; margin-top:2px}
+.m3c-loadnote{font-size:11.8px; color:#7b8698; line-height:1.6; margin-top:8px}
 .m3c-dlg-card .m3c-adrow input[type=number]{text-align:center}
 .m3c-dlg-card .m3c-adrd{padding:10px 9px; text-align:center}
 .m3c-dlg-card .m3c-adrd .hd{justify-content:center; text-align:center}
@@ -2472,10 +2529,11 @@ body.is-locked{overflow:hidden}
 /* ============================================================
    v3.0.8 : 평가 상단 바 — 세 버튼은 한 줄 · 영역/회차 글자는 가운데
    ============================================================ */
-.m3c-evalacts{display:inline-flex; align-items:center; gap:6px; flex:0 0 auto}
+.m3c-evalacts{display:inline-flex; align-items:center; gap:6px; flex:0 0 auto; margin-left:auto}
 .m3c-evalbar .m3c-field select{text-align:center; text-align-last:center}
 @media (max-width:960px){
   .m3c-evalbar{gap:5px; flex-wrap:nowrap}
+  .m3c-evalbar .m3c-evalacts{margin-left:auto; gap:5px}
   .m3c-evalbar .m3c-spacer{display:none}
   /* 영역·회차 이름표는 접고(aria-label 은 그대로) 선택 박스 글자를 가운데로 */
   .m3c-evalbar .m3c-field{font-size:0; gap:0; flex:0 0 auto}
@@ -2514,6 +2572,7 @@ body.is-locked{overflow:hidden}
 .m3c-ph.empty{background:#f6f8fc; border-style:dashed; color:#a8b2c2}
 .m3c-ph:hover{background:#e3ebff}
 .m3c-ph:active{transform:translateY(1px)}
+/* v3.2.0 : 머리글은 버튼이 아니라 글자만 (펜 아이콘 없음) */
 /* 뒤 2칸 — 신장 · 체중 (고정) */
 .m3c-pfix{
   display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -2548,6 +2607,28 @@ body.is-locked{overflow:hidden}
   color:#1c2434; font-size:13.5px; font-weight:800; padding:0 8px; outline:none; text-align:center;
 }
 .m3c-papsfoot .m3c-field select{min-width:112px}
+/* v3.2.0 : PAPS 영역 수정 팝업 — 처음엔 이름만, 누른 칸만 입력란으로 */
+.m3c-pnlist{display:flex; flex-direction:column; gap:6px}
+.m3c-pnrow{
+  display:flex; align-items:center; gap:8px; width:100%; text-align:left;
+  min-height:44px; padding:4px 8px; border-radius:11px; border:1px solid #e3e9f4; background:#fff;
+  color:#1c2434; font-size:14px; font-weight:800; box-sizing:border-box;
+}
+button.m3c-pnrow{cursor:pointer}
+button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
+.m3c-pnrow .ix{
+  flex:0 0 24px; height:24px; border-radius:7px; background:#eef2fb; color:#3b5bdb;
+  font-size:11.5px; font-weight:900; display:grid; place-items:center;
+}
+.m3c-pnrow .nm{flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding-left:2px}
+.m3c-pnrow .nm.empty{color:#a9b2c4; font-weight:700}
+.m3c-pnrow .pen{flex:0 0 auto; font-size:12px; opacity:.55}
+.m3c-pnrow.on{border-color:#3b5bdb; box-shadow:0 0 0 3px #e4ebff; background:#fff}
+.m3c-pnrow input{
+  flex:1 1 auto; min-width:0; height:36px; border:1px solid #cdd8ef; border-radius:9px;
+  padding:0 10px; font-size:14px; font-weight:800; color:#1c2434; background:#fff; outline:none;
+}
+.m3c-pnrow input:focus{border-color:#3b5bdb; box-shadow:0 0 0 3px #e4ebff}
 .m3c-papsnames{display:flex; flex-direction:column; gap:6px}
 .m3c-papsnames label{display:flex; align-items:center; gap:7px}
 .m3c-papsnames .ix{
@@ -2555,6 +2636,150 @@ body.is-locked{overflow:hidden}
   font-size:11px; font-weight:900; display:grid; place-items:center;
 }
 .m3c-papsnames input{flex:1 1 auto; height:38px}
+
+/* ============================================================
+   v3.2.0 : PAPS 도움자료 팝업 (26쪽 그림 · 목록 · 확대)
+   ============================================================ */
+.m3c-guide{position:fixed; inset:0; z-index:9900; display:flex; align-items:center; justify-content:center;
+  padding:12px; background:rgba(12,18,32,.62); backdrop-filter:blur(3px)}
+.m3c-guide[hidden]{display:none !important}
+.pg-card{
+  display:flex; flex-direction:column; width:min(1240px,100%); height:min(100%,calc(100dvh - 24px));
+  background:#0f1626; border-radius:16px; overflow:hidden; box-shadow:0 26px 70px rgba(0,0,0,.45);
+}
+.pg-head{display:flex; align-items:center; gap:10px; padding:10px 12px; background:#141d31; color:#eaf0ff; flex:0 0 auto}
+.pg-ic{font-size:20px}
+.pg-tt{display:flex; flex-direction:column; min-width:0; flex:1 1 auto}
+.pg-tt b{font-size:15.5px; font-weight:900; letter-spacing:-.3px}
+.pg-tt span{font-size:11.5px; color:#9fb0d0}
+.pg-tool{
+  min-height:38px; padding:0 12px; border-radius:10px; border:1px solid #35456a; background:#1d2a44;
+  color:#dbe5ff; font-size:12.5px; font-weight:900; white-space:nowrap;
+}
+.pg-tool:hover{background:#25355a}
+.pg-tool:disabled{opacity:.4}
+.pg-tool.sq{min-width:42px; padding:0 8px; font-size:16px}
+.pg-x{width:40px; height:40px; border-radius:10px; background:#26314b; color:#dbe5ff; font-size:16px; font-weight:900}
+.pg-x:hover{background:#33415f}
+.pg-bar{display:flex; align-items:center; gap:8px; padding:8px 12px; background:#101a2c; border-top:1px solid #1d2842; flex:0 0 auto; flex-wrap:wrap}
+.pg-num{font-size:13px; font-weight:900; color:#cfdcff; min-width:74px; text-align:center}
+.pg-zoom{font-size:12.5px; font-weight:900; color:#a9bade; min-width:46px; text-align:center}
+.pg-gap{flex:1 1 auto}
+.pg-body{flex:1 1 auto; min-height:0; overflow:auto; background:#0b1220;
+  padding:12px; -webkit-overflow-scrolling:touch; touch-action:pan-x pan-y}
+.pg-stage{display:flex; align-items:center; justify-content:center; min-height:100%; min-width:100%; width:max-content}
+.pg-stage img{display:block; border-radius:4px; background:#fff; box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.pg-strip{display:none; gap:6px; padding:8px 10px; background:#101a2c; border-top:1px solid #1d2842;
+  overflow-x:auto; flex:0 0 auto; -webkit-overflow-scrolling:touch}
+.m3c-guide.showlist .pg-strip{display:flex}
+.pg-th{
+  position:relative; flex:0 0 auto; width:84px; height:48px; padding:0; border-radius:7px;
+  border:2px solid transparent; background:#1c2740; overflow:hidden;
+}
+.pg-th img{display:block; width:100%; height:100%; object-fit:cover}
+.pg-th .n{position:absolute; right:2px; bottom:1px; font-size:9.5px; font-weight:900; color:#fff;
+  background:rgba(10,16,30,.72); border-radius:4px; padding:0 3px}
+.pg-th.on{border-color:#6f8dff; box-shadow:0 0 0 2px rgba(111,141,255,.35)}
+@media (max-width:640px){
+  .pg-tt span{display:none}
+  .pg-tool{padding:0 9px; font-size:11.5px}
+  .pg-num{min-width:64px}
+}
+
+
+/* ============================================================
+   v3.2.0 : 수업 과정 → 시간표 (교사 6열 · 월~금 7교시)
+   ============================================================ */
+.m3c-ttbar .m3c-tthelp{flex:1 1 260px; margin:0; min-width:0}
+.m3c-ttwrap{flex:1 1 auto; min-height:0; overflow:auto; padding:10px 12px 16px; background:#f7f9fd}
+.m3c-tt{
+  --ttcols:64px 92px repeat(6, minmax(96px,1fr));
+  display:grid; grid-template-columns:var(--ttcols); gap:0;
+  min-width:720px; background:#fff; border:1.5px solid #cfd8e8; border-radius:12px; overflow:hidden;
+  box-shadow:0 2px 10px rgba(24,38,70,.06);
+}
+/* 머리글 */
+.m3c-tt .tt-h{
+  position:sticky; top:0; z-index:3; background:#eef2f9; border-bottom:1.5px solid #cfd8e8;
+  border-left:1px solid #dbe3f0; min-height:46px; display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:900; color:#3b4557; letter-spacing:-.2px; text-align:center; padding:0 4px;
+}
+.m3c-tt .tt-h.first{border-left:none; font-size:11.5px; color:#6b7689}
+.m3c-tt .tt-h.hday{background:#e9eef7}
+.m3c-tt .tt-th{position:relative; padding:0 26px 0 8px; justify-content:flex-start}
+.m3c-tt .tt-th .nm{
+  display:block; width:100%; min-height:22px; padding:3px 4px; border-radius:6px; outline:none;
+  font-size:13px; font-weight:900; color:#1c2434; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.m3c-tt .tt-th .nm:empty:before{content:attr(data-ph); color:#8e99ab; font-weight:800}
+.m3c-tt .tt-th .nm[contenteditable="true"]{background:#fff; box-shadow:inset 0 0 0 1.5px #b9c8ea; cursor:text}
+.m3c-tt .tt-th .nm[contenteditable="true"]:focus{box-shadow:inset 0 0 0 2px #3b5bdb}
+.m3c-tt .tt-star{
+  position:absolute; right:3px; top:50%; transform:translateY(-50%);
+  width:22px; height:22px; border-radius:6px; background:rgba(255,255,255,.7);
+  color:#98a4b8; font-size:12px; font-weight:900; line-height:1; display:grid; place-items:center;
+}
+.m3c-tt .tt-star.on{background:#fff6d6; color:#b8860b; box-shadow:0 0 0 1.5px #e8c35a inset}
+/* 교사별 머리글 색 */
+.m3c-tt .tt-h.t0{background:#ffe3e3; color:#9f1c1c; border-bottom-color:#f3b6b6}
+.m3c-tt .tt-h.t1{background:#dbe8ff; color:#16408f; border-bottom-color:#b9cff7}
+.m3c-tt .tt-h.t2{background:#d6f5f1; color:#0b6b60; border-bottom-color:#a8e3da}
+.m3c-tt .tt-h.t3{background:#fff3c4; color:#8a6100; border-bottom-color:#ecd98a}
+.m3c-tt .tt-h.t4{background:#ece0ff; color:#5b21b6; border-bottom-color:#d2befa}
+.m3c-tt .tt-h.t5{background:#ffe1f1; color:#9d1a63; border-bottom-color:#f6bcd9}
+/* 요일 셀 (7교시 세로로 합침) */
+.m3c-tt .tt-day{
+  position:sticky; left:0; z-index:2;
+  display:flex; align-items:center; justify-content:center;
+  border-left:1px solid #dbe3f0; border-bottom:1px solid #dbe3f0;
+  font-size:18px; font-weight:900; color:#3d4657; letter-spacing:-.5px;
+}
+.m3c-tt .tt-day.d0{background:#eef4fb; color:#2a4b7c}
+.m3c-tt .tt-day.d1{background:#eaf7ef; color:#24663f}
+.m3c-tt .tt-day.d2{background:#f3edff; color:#5533a0}
+.m3c-tt .tt-day.d3{background:#e9f1fd; color:#264d86}
+.m3c-tt .tt-day.d4{background:#fff2e3; color:#8a4b12}
+/* 교시 */
+.m3c-tt .tt-p{
+  position:sticky; left:64px; z-index:2;
+  display:flex; align-items:center; justify-content:center; text-align:center;
+  border-left:1px solid #dbe3f0; border-bottom:1px solid #e6ecf7;
+  padding:0 3px; font-size:11px; font-weight:900; color:#4a5568; line-height:1.15; white-space:nowrap;
+  flex-direction:column; gap:1px;
+}
+.m3c-tt .tt-p b{font-size:11.5px; color:#2b3446; margin-right:3px}
+/* 칸 */
+.m3c-tt .tt-c{
+  min-height:26px; padding:2px 6px; border-left:1px solid #e6ecf7; border-bottom:1px solid #e6ecf7;
+  font-size:12px; font-weight:800; color:#1c2434; line-height:1.3; text-align:center;
+  display:flex; align-items:center; justify-content:center; word-break:keep-all; overflow-wrap:anywhere;
+  outline:none; cursor:default;
+}
+.m3c-tt .tt-c[contenteditable="true"]{cursor:text; background:#fffdf5}
+.m3c-tt .tt-c[contenteditable="true"]:focus{box-shadow:inset 0 0 0 2px #3b5bdb; background:#fff}
+.m3c-tt .tt-c.d0{background:#f7fafd}
+.m3c-tt .tt-c.d1{background:#f5fbf7}
+.m3c-tt .tt-c.d2{background:#faf7ff}
+.m3c-tt .tt-c.d3{background:#f6fafe}
+.m3c-tt .tt-c.d4{background:#fffaf4}
+/* 본인 열 강조 */
+.m3c-tt .tt-h.ttme{box-shadow:inset 0 0 0 2.5px #3b5bdb; background:#cfdcff; z-index:3}
+.m3c-tt .tt-c.ttme{background:#e9efff; box-shadow:inset 2px 0 0 #3b5bdb, inset -2px 0 0 #3b5bdb}
+.m3c-tt .tt-c.ttme.last{box-shadow:inset 2px 0 0 #3b5bdb, inset -2px 0 0 #3b5bdb, inset 0 -2px 0 #3b5bdb}
+.m3c-tt .tt-day.ttme-end{border-right:none}
+/* 수정 OFF 일 때 안내 */
+.m3c-ttwrap:not(.on) .m3c-tt .tt-c, .m3c-ttwrap:not(.on) .m3c-tt .tt-th .nm{cursor:default}
+@media (max-width:960px){
+  .m3c-ttbar .m3c-tthelp{flex:1 1 120px; font-size:10.5px}
+  .m3c-tt{--ttcols:46px 78px repeat(6, minmax(84px,1fr)); min-width:600px}
+  .m3c-tt .tt-p{left:46px}
+  .m3c-tt .tt-day{font-size:15px}
+  .m3c-tt .tt-p{font-size:9.5px; flex-direction:column; gap:1px}
+  .m3c-tt .tt-p b{margin:0; font-size:10px}
+  .m3c-ttwrap{padding:8px}
+  .m3c-tt .tt-c{min-height:26px; font-size:11px}
+}
+
 /* PAPS 키패드는 숫자만 — 성공·실패 줄을 감춘다 */
 .m3c-padcard .oks[hidden]{display:none !important}
 
@@ -2685,7 +2910,7 @@ body.is-locked{overflow:hidden}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.1.2</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.2.0</span></h1>
       <p>쓸 모드를 고르세요. 어느 모드에서든 위쪽 <b>🏠</b> 버튼을 누르면 이 화면으로 돌아옵니다.</p>
     </div>
     <div class="m3-cards">
@@ -2888,6 +3113,33 @@ body.is-locked{overflow:hidden}
 </div>
 <div class="m3-toast" id="m3Toast" role="status" aria-live="polite"></div>
 
+<!-- ============ v3.2.0 : PAPS 도움자료 (26쪽 그림 넘겨 보기) ============ -->
+<div class="m3c-guide" id="m3cGuide" hidden>
+  <div class="pg-card" role="dialog" aria-modal="true" aria-label="PAPS 도움자료">
+    <div class="pg-head">
+      <span class="pg-ic" aria-hidden="true">📖</span>
+      <div class="pg-tt"><b>PAPS 도움자료</b><span>학생건강체력평가 측정 안내 · 26쪽</span></div>
+      <button type="button" class="pg-tool" id="pgListBtn" aria-pressed="false" title="쪽 목록 보기/접기">▦ 목록</button>
+      <button type="button" class="pg-x" id="pgClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="pg-bar">
+      <button type="button" class="pg-tool" id="pgPrev">◀ 이전</button>
+      <span class="pg-num" id="pgNum">1 / 26</span>
+      <button type="button" class="pg-tool" id="pgNext">다음 ▶</button>
+      <span class="pg-gap"></span>
+      <button type="button" class="pg-tool sq" id="pgZoomOut" aria-label="축소">−</button>
+      <span class="pg-zoom" id="pgZoomTxt">100%</span>
+      <button type="button" class="pg-tool sq" id="pgZoomIn" aria-label="확대">＋</button>
+      <button type="button" class="pg-tool" id="pgFit" title="그림을 화면에 맞춥니다">화면 맞춤</button>
+    </div>
+    <div class="pg-body" id="pgBody">
+      <div class="pg-stage" id="pgStage"><img id="pgImg" alt="PAPS 도움자료"></div>
+    </div>
+    <div class="pg-strip" id="pgStrip" aria-label="쪽 목록"></div>
+  </div>
+</div>
+
+
 <!-- ============================================================
      v3.1.0 : 수업 과정 탭에 PAPS 신설 (출결 · 평가 · PAPS · 교사관리)
               PAPS = 번호 · 이름 · 성별(있으면) + 10칸(영역 8 + 신장·체중 2) · 오른쪽 아래 [내보내기]
@@ -2918,15 +3170,32 @@ body.is-locked{overflow:hidden}
   </div>
 
   <div class="sub-tabs m3-subtabs" id="m3CourseTabs" role="tablist" aria-label="수업 과정 종류">
-    <button type="button" class="sub-tab on" data-m3ctab="att" role="tab" aria-selected="true"><span class="em">✅</span>출결</button>
+    <button type="button" class="sub-tab on" data-m3ctab="tt" role="tab" aria-selected="true"><span class="em">🗓</span>시간표</button>
+    <button type="button" class="sub-tab" data-m3ctab="att" role="tab" aria-selected="false"><span class="em">✅</span>출결</button>
     <button type="button" class="sub-tab" data-m3ctab="eval" role="tab" aria-selected="false"><span class="em">📝</span>평가</button>
     <button type="button" class="sub-tab" data-m3ctab="paps" role="tab" aria-selected="false"><span class="em">💪</span>PAPS</button>
     <button type="button" class="sub-tab" data-m3ctab="teacher" role="tab" aria-selected="false"><span class="em">⚙️</span>교사관리</button>
   </div>
 
   <div class="m3c-body">
+    <!-- ---------- 시간표 (v3.2.0) ---------- -->
+    <section class="m3c-panel" id="m3cPanelTt">
+      <div class="m3c-bar m3c-ttbar">
+        <span class="m3c-chip" id="m3cTtChip">🗓 시간표</span>
+        <span class="m3c-help m3c-tthelp">교사 이름·칸은 <b>수정 ON</b> 일 때만 · <b>★</b> = 본인 열 강조</span>
+        <span class="m3c-spacer"></span>
+        <button type="button" class="m3c-toggle" id="m3cTtEdit" aria-pressed="false">
+          <span class="sw"></span><span id="m3cTtEditTx">수정 OFF</span>
+        </button>
+        <button type="button" class="m3c-btn danger" id="m3cTtClear" title="시간표에 적은 교사 이름과 칸 내용을 모두 지웁니다">전체 지우기</button>
+      </div>
+      <div class="m3c-ttwrap" id="m3cTtWrap">
+        <div class="m3c-tt" id="m3cTt"></div>
+      </div>
+    </section>
+
     <!-- ---------- 출결 ---------- -->
-    <section class="m3c-panel" id="m3cPanelAtt">
+    <section class="m3c-panel" id="m3cPanelAtt" hidden>
       <div class="m3c-bar">
         <label class="m3c-field">날짜<input type="date" id="m3cDate" aria-label="수업 날짜"></label>
         <label class="m3c-field">교시<select id="m3cPeriod" aria-label="교시"></select></label>
@@ -2954,13 +3223,12 @@ body.is-locked{overflow:hidden}
         <span class="m3c-chip" id="m3cEvalClassChip">-</span>
         <label class="m3c-field">영역<select id="m3cAreaSel" aria-label="평가 영역"></select></label>
         <label class="m3c-field">회차<select id="m3cRoundSel" aria-label="회차"></select></label>
+        <span class="m3c-spacer"></span>
         <span class="m3c-evalacts">
           <button type="button" class="m3c-btn primary" id="m3cAreaAdd">＋ 영역 추가</button>
           <button type="button" class="m3c-btn" id="m3cAreaEdit" title="지금 고른 영역의 이름·회차·평가칸 명칭을 고칩니다">✏️ 영역 수정</button>
           <button type="button" class="m3c-btn danger" id="m3cAreaDel" title="지금 고른 영역과 그 기록을 지웁니다">🗑 영역 삭제</button>
         </span>
-        <span class="m3c-spacer"></span>
-        <span class="m3c-chip gray" id="m3cEvalChip">-</span>
       </div>
       <div class="m3c-evalwrap" id="m3cEvalWrap">
         <div class="m3c-evalgrid" id="m3cEvalGrid"></div>
@@ -2978,16 +3246,15 @@ body.is-locked{overflow:hidden}
         <span class="m3c-chip" id="m3cPapsChip">-</span>
         <label class="m3c-field">학년<select id="m3cPapsGrade" aria-label="학년"></select></label>
         <label class="m3c-field">반<select id="m3cPapsClass" aria-label="반"></select></label>
-        <button type="button" class="m3c-btn" id="m3cPapsNamesBtn" title="앞 8칸 영역의 이름을 고칩니다">✏️ 영역 이름</button>
         <span class="m3c-spacer"></span>
-        <span class="m3c-chip gray" id="m3cPapsCount">-</span>
+        <button type="button" class="m3c-btn" id="m3cPapsNamesBtn" title="앞 8칸 영역의 이름을 고칩니다">✏️ 영역 수정</button>
+        <button type="button" class="m3c-btn primary" id="m3cPapsGuideBtn" title="PAPS 측정 도움자료(26쪽)를 그림으로 봅니다">📖 도움자료</button>
       </div>
       <div class="m3c-evalwrap">
         <div class="m3c-papsgrid" id="m3cPapsGrid"></div>
         <div class="m3c-legend" id="m3cPapsLegend"></div>
       </div>
       <div class="m3c-papsfoot">
-        <span class="m3c-help">머리글을 누르면 앞 <b>8칸</b> 이름을 바꿀 수 있습니다</span>
         <span class="m3c-spacer"></span>
         <label class="m3c-field">학년도<input type="number" id="m3cPapsYear" min="2000" max="2100" step="1" inputmode="numeric" aria-label="학년도"></label>
         <label class="m3c-field">범위<select id="m3cPapsScope" aria-label="내보낼 범위">
@@ -3328,18 +3595,19 @@ body.is-locked{overflow:hidden}
 
     <div class="card roster-pane">
       <div class="pane-head">
-        <h2>📄 학생 정보 · 학생역할</h2>
+        <h2>📄 학생 정보 · 담당 역할</h2>
         <button class="btn sm" id="roleResetBtn">역할 초기화</button>
       </div>
       <div class="roster-scroll">
         <table class="roster">
           <thead>
             <tr>
-              <th style="width:30px">번</th>
-              <th style="width:86px">이름</th>
-              <th style="width:26%">학급역할1</th>
-              <th style="width:26%">학급역할2</th>
-              <th style="width:26%">학급역할3</th>
+              <th style="width:26px">번</th>
+              <th style="width:82px">이름</th>
+              <th>학급역할</th>
+              <th>봉사활동1</th>
+              <th>봉사활동2</th>
+              <th>봉사활동3</th>
             </tr>
           </thead>
           <tbody id="rosterBody"></tbody>
@@ -3352,7 +3620,7 @@ body.is-locked{overflow:hidden}
   <div class="card" style="margin-top:12px">
     <div class="sec row-flex" style="align-items:center">
       <button class="btn primary" id="overviewExportBtn">🖨️ 내보내기</button>
-      <span class="help" style="flex:1 1 240px;margin:0">좌석·학생 정보·학생역할을 A4 가로 1장 PDF로 바로 저장합니다. (적용 일자 기간 포함)</span>
+      <span class="help" style="flex:1 1 240px;margin:0">좌석·학생 정보·담당 역할을 A4 가로 1장 PDF로 바로 저장합니다. (적용 일자 기간 포함)</span>
     </div>
   </div>
 </section>
@@ -4072,9 +4340,8 @@ body.is-locked{overflow:hidden}
       </div>
     </div>
     <div class="sheet-foot">
-      <div class="grow help">버튼을 누르면 PDF 파일이 바로 저장되고, 구글 시트 <b>'자리 및 역할 기록'</b>에도 함께 저장됩니다. (인쇄 창이 열리지 않습니다)</div>
-      <button class="btn" data-close="docPreviewModal">닫기</button>
-      <button class="btn primary" id="docPreviewPrint">⬇ PDF 내보내기</button>
+      <div class="grow help">버튼을 누르면 <b>A4 한 장 PDF</b>가 바로 저장되고, 구글 시트 <b>'자리 및 역할 기록'</b>에도 함께 저장됩니다. (인쇄 창이 열리지 않습니다 · 닫기는 오른쪽 위 ✕)</div>
+      <button class="btn primary" id="docPreviewPrint">🖨 내보내기</button>
     </div>
   </div>
 </div>
@@ -4325,7 +4592,7 @@ body.is-locked{overflow:hidden}
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-06 v3.1.2';
+var APP_VERSION = '2026-12-06 v3.2.0';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
@@ -4348,16 +4615,13 @@ var CLASS_ROLES = [
   {name:'배달도우미', desc:'학급에 오는 서류와 물품을 받아 해당 학생에게 전달합니다.'},
   {name:'학습지원도우미', desc:'수업 준비물과 학습 자료를 나눠 주고 부족한 친구를 돕습니다.'},
   {name:'교탁칠판도우미', desc:'수업 전후로 교탁과 칠판을 깨끗하게 정리합니다.'},
-  {name:'특별실청소도우미(1팀)', desc:'특별실(과학실·음악실 등) 청소를 1팀으로 함께 돕습니다.'},
-  {name:'특별실청소도우미(2팀)', desc:'특별실(과학실·음악실 등) 청소를 2팀으로 함께 돕습니다.'},
-  {name:'특별실청소도우미3', desc:'특별실 청소 3조로 참여합니다.'},
-  {name:'특별실청소도우미4', desc:'특별실 청소 4조로 참여합니다.'},
-  {name:'비상대기조', desc:'다른 역할에 빈자리가 생기면 대신 맡아 학급 운영을 돕습니다.'},
-  {name:'급식도우미', desc:'급식실 이동과 배식·정리 순서를 돕습니다.'}
+  {name:'특별실청소도우미', desc:'특별실(과학실·음악실 등) 청소를 함께 돕습니다.'},
+  {name:'비상대기조', desc:'다른 역할에 빈자리가 생기면 대신 맡아 학급 운영을 돕습니다.'}
 ];
 
-/* 봉사활동 시간이 부여되는 역할 (1인 1역할 2·3번째 칸) — 자치회장·부회장 포함 */
+/* 봉사활동 시간이 부여되는 역할 (봉사활동1·2·3 칸) — 자치회장·부회장 포함 */
 var VOL_ROLES = [
+  {name:'급식 도우미', hours:'학기당 5시간', desc:'급식실 이동과 배식·정리 순서를 돕습니다.'},
   {name:'자치회장', officer:'회장', hours:'', desc:'학급 자치회를 대표해 회의를 이끌고 학급 의견을 모읍니다.',
    pledge:'시험기간·수행기간 요약 자료를 단톡방에 공유하겠습니다. 학급 건의함을 운영해 친구들의 의견을 선생님께 공유하겠습니다. 1·2차 정기시험이 끝나고 간단한 간식 이벤트를 열겠습니다. 분실물함을 만들어 반의 분실물을 정리하겠습니다. 학용품(연필·지우개), 휴지와 물티슈, 종이컵을 배치하겠습니다.'},
   {name:'자치부회장', officer:'부회장', hours:'', desc:'자치회장을 도와 학급 회의와 행사를 준비합니다.',
@@ -4543,7 +4807,7 @@ function ensureShape(){
   if(state.seats.length > n) state.seats.length = n;
   state.fixed = (state.fixed || []).filter(function(i){ return typeof i === 'number' && i >= 0 && i < n; });
   state.students.forEach(function(s){
-    if(!state.roles[s.no]) state.roles[s.no] = {c:'',v1:'',v2:''};
+    if(!state.roles[s.no]) state.roles[s.no] = {c:'',v1:'',v2:'',v3:''};
     if(s.officer !== '회장' && s.officer !== '부회장') s.officer = s.officer || '';
   });
   ensureBoardShape();
@@ -4673,7 +4937,7 @@ function typeLabel(rec){
 function officerCls(st){
   if(!st) return '';
   var roles = state.roles[st.no] || {};
-  var names = [roles.c, roles.v1, roles.v2];
+  var names = [roles.c, roles.v1, roles.v2, roles.v3];
   if(st.officer === '회장' || names.indexOf('자치회장') >= 0) return 'officer-pres';
   if(st.officer === '부회장' || names.indexOf('자치부회장') >= 0) return 'officer-vice';
   return '';
@@ -4920,34 +5184,40 @@ function renderApplyRange(){
 function renderRoster(){
   var tb = el('rosterBody');
   if(!state.students.length){
-    tb.innerHTML = '<tr><td colspan="5"><div class="empty-note">아직 학생이 없습니다. <b>교사관리 → ☁️ 구글 시트(입력양식)에서 불러오기</b>로 명단을 채워 주세요.</div></td></tr>';
+    tb.innerHTML = '<tr><td colspan="6"><div class="empty-note">아직 학생이 없습니다. <b>교사관리 → ☁️ 구글 시트(입력양식)에서 불러오기</b>로 명단을 채워 주세요.</div></td></tr>';
     el('rosterCount').textContent = '학생 0명';
     return;
   }
   var html = '';
   state.students.forEach(function(st){
-    var roles = state.roles[st.no] || {c:'',v1:'',v2:''};
+    var roles = state.roles[st.no] || {c:'',v1:'',v2:'',v3:''};
+    if(!roles.v3) roles.v3 = '';
     html += '<tr data-no="'+st.no+'">';
     html += '<td class="r-no">'+st.no+'</td>';
-    html += '<td class="r-name"><span class="name-cell '+officerCls(st)+'">'+esc(st.name)+'</span></td>';
-    html += roleCellHtml(st.no, 'c', roles.c, '학급역할1', 'class');
-    html += roleCellHtml(st.no, 'v1', roles.v1, '학급역할2', 'vol');
-    html += roleCellHtml(st.no, 'v2', roles.v2, '학급역할3', 'vol');
+    var oc = officerCls(st);
+    var ofcV = oc === 'officer-pres' ? '회장' : (oc === 'officer-vice' ? '부회장' : '');
+    html += '<td class="r-name"><span class="nmwrap">'
+      + (ofcV ? '<span class="ofc-v ' + (oc === 'officer-pres' ? 'pres' : 'vice') + '" title="' + (oc === 'officer-pres' ? '자치회장' : '자치부회장') + '">' + ofcV + '</span>' : '')
+      + '<span class="name-cell '+oc+'">'+esc(st.name)+'</span></span></td>';
+    html += roleCellHtml(st.no, 'c', roles.c, '학급역할', 'class');
+    html += roleCellHtml(st.no, 'v1', roles.v1, '봉사활동1', 'vol');
+    html += roleCellHtml(st.no, 'v2', roles.v2, '봉사활동2', 'vol');
+    html += roleCellHtml(st.no, 'v3', roles.v3, '봉사활동3', 'vol');
     html += '</tr>';
   });
   tb.innerHTML = html;
   var filled = 0, total = 0;
   state.students.forEach(function(st){
     var r = state.roles[st.no] || {};
-    total += 3;
-    filled += (r.c?1:0) + (r.v1?1:0) + (r.v2?1:0);
+    total += 4;
+    filled += (r.c?1:0) + (r.v1?1:0) + (r.v2?1:0) + (r.v3?1:0);
   });
   el('rosterCount').textContent = '학생 ' + state.students.length + '명 · 역할 지정 ' + filled + '/' + total + '칸';
 }
 function roleCellHtml(no, slot, name, label, kind){
   var cls = 'role-btn ' + kind + (name ? ' filled' : ' empty-role');
   return '<td class="role-cell"><button class="'+cls+'" data-role="'+slot+'" data-no="'+no+'" title="'+label+(name?' : '+esc(name):'')+' — 눌러서 설명 보기">'+
-    esc(name || '＋ 역할') +'</button></td>';
+    '<span class="rl">' + esc(name || '＋ 역할') + '</span></button></td>';
 }
 
 /* ---------- 좌석 상호작용 (드래그 ghost + 탭 교환) ---------- */
@@ -5976,12 +6246,13 @@ function overviewRosterMetrics(P, list){
   var numW = pdfW(P, '00', {size: fs * 0.92}) + 4.2;
   var nameW = 0, roleW = 0;
   (list || []).forEach(function(st){
-    nameW = Math.max(nameW, pdfW(P, st.name || '', {size: fs, bold: true}));
+    nameW = Math.max(nameW, pdfW(P, st.name || '', {size: fs, bold: true}) + 4);
     var rl = state.roles[st.no] || {};
-    roleW = Math.max(roleW, pdfW(P, rl.c || '', {size: fs * 0.95}));
+    roleW = Math.max(roleW, pdfW(P, rl.c || '', {size: fs * 0.9}));
+    roleW = Math.max(roleW, pdfW(P, rl.v1 || '', {size: fs * 0.9}));
   });
-  nameW = Math.min(52, Math.max(14, nameW + 5));
-  roleW = Math.min(64, Math.max(16, roleW + 5));
+  nameW = Math.min(52, Math.max(16, nameW + 2));
+  roleW = Math.min(108, Math.max(40, roleW + 14));
   return {rowH: rowH, fs: fs, hh: hh, cols: [numW, nameW, roleW]};
 }
 
@@ -5995,7 +6266,7 @@ function drawRosterBlock(P, list, x, y, m){
   P.ctx.fillRect(x * P.s, y * P.s, w * P.s, hh * P.s);
   pdfRect(P, x, y, w, total, Math.max(1, P.s * 0.22));
 
-  var heads = ['번', '이름', '학급역할1'];
+  var heads = ['번', '이름', '담당 역할'];
   var cx = x;
   heads.forEach(function(h, i){
     if(i > 0) pdfLine(P, cx, y, cx, y + total);
@@ -6011,14 +6282,45 @@ function drawRosterBlock(P, list, x, y, m){
     var off = officerCls(st);
     var baseY = ry + rowH / 2 + fs * 0.3528 * 0.36;
     pdfText(P, String(st.no), x + cols[0] / 2, baseY, {size: fs * 0.92, align: 'center'});
-    pdfFit(P, st.name, x + cols[0] + 2.2, baseY, cols[1] - 4.4,
-      {size: fs, bold: true, color: off === 'officer-pres' ? '#1d4ed8' : (off === 'officer-vice' ? '#7c3aed' : '#000')});
-    if(off){
-      P.ctx.strokeStyle = off === 'officer-pres' ? '#1d4ed8' : '#7c3aed';
-      P.ctx.lineWidth = Math.max(1, P.s * 0.26);
-      P.ctx.strokeRect((x + cols[0] + 1.2) * P.s, (ry + rowH * 0.16) * P.s, (cols[1] - 2.4) * P.s, (rowH * 0.68) * P.s);
+    if(!off){
+      pdfFit(P, st.name, x + cols[0] + 2.2, baseY, cols[1] - 4.4,
+        {size: fs, bold: true, color: '#000'});
     }
-    pdfFit(P, rl.c || '', x + cols[0] + cols[1] + 2.2, baseY, cols[2] - 4.4, {size: fs * 0.95});
+    if(off){
+      /* v3.2.0 : 이름 앞에 세로로 회장·부회장 */
+      var vtx = off === 'officer-pres' ? '회장' : '부회장';
+      var vfs = Math.max(4.6, Math.min(6.2, fs * 0.55));
+      var bw = pdfW(P, vtx.charAt(0), {size: vfs}) + 1.4;
+      var bh = Math.min(rowH * 0.86, pdfW(P, vtx, {size: vfs}) + 1.2);
+      var bx = x + cols[0] + 1.1, by = ry + (rowH - bh) / 2;
+      P.ctx.fillStyle = off === 'officer-pres' ? '#1d4ed8' : '#7c3aed';
+      P.ctx.beginPath();
+      var rr = Math.min(1.1, bw * 0.35);
+      P.ctx.moveTo((bx + rr) * P.s, by * P.s);
+      P.ctx.arcTo((bx + bw) * P.s, by * P.s, (bx + bw) * P.s, (by + bh) * P.s, rr * P.s);
+      P.ctx.arcTo((bx + bw) * P.s, (by + bh) * P.s, bx * P.s, (by + bh) * P.s, rr * P.s);
+      P.ctx.arcTo(bx * P.s, (by + bh) * P.s, bx * P.s, by * P.s, rr * P.s);
+      P.ctx.arcTo(bx * P.s, by * P.s, (bx + bw) * P.s, by * P.s, rr * P.s);
+      P.ctx.closePath();
+      P.ctx.fill();
+      P.ctx.fillStyle = '#fff';
+      for(var vi = 0; vi < vtx.length; vi++){
+        pdfText(P, vtx.charAt(vi), bx + bw / 2, by + (bh / vtx.length) * (vi + 0.72), {size: vfs, align: 'center', color: '#fff', bold: true});
+      }
+      /* 이름은 배지 오른쪽에서 시작 */
+      pdfFit(P, st.name, x + cols[0] + bw + 2.6, baseY, cols[1] - bw - 4.2,
+        {size: fs, bold: true, color: off === 'officer-pres' ? '#1d4ed8' : '#7c3aed'});
+    }
+    /* v3.2.0 : 학급역할(구1) + 봉사활동1(구2)을 한 칸에 두 줄로 */
+    var r1 = String(rl.c || '').trim(), r2 = String(rl.v1 || '').trim();
+    var rx = x + cols[0] + cols[1] + 2.2, rw = cols[2] - 4.4;
+    if(r1 && r2){
+      var lh = Math.min(rowH * 0.46, fs * 0.3528 * 1.05);
+      pdfFit(P, r1, rx, baseY - lh * 0.52, rw, {size: fs * 0.82});
+      pdfFit(P, r2, rx, baseY + lh * 0.62, rw, {size: fs * 0.82, color: '#1f3a8a'});
+    } else if(r1 || r2){
+      pdfFit(P, r1 || r2, rx, baseY, rw, {size: fs * 0.92, color: r2 ? '#1f3a8a' : '#000'});
+    }
   });
 }
 
@@ -6036,7 +6338,7 @@ function drawOverviewCanvas(){
 
   /* --- 왼쪽 : 명렬표 (칸 너비는 글자에 맞춰 컴팩트, 글자는 최대한 크게) --- */
   var m = overviewRosterMetrics(P, state.students);
-  pdfText(P, '학생 정보 · 학급역할1', L, OV.TOP - 1.7, {size: 7.8, bold: true, color: '#333'});
+  pdfText(P, '학생 정보 · 담당 역할', L, OV.TOP - 1.7, {size: 7.8, bold: true, color: '#333'});
   drawRosterBlock(P, state.students, L, OV.TOP, m);
 
   /* --- 오른쪽 : 자리 배치도 --- */
@@ -6126,7 +6428,7 @@ function drawOverviewCanvas(){
   P.ctx.fillRect((RX + (RW - podW) / 2) * P.s, podY * P.s, podW * P.s, OV.PODIUM_H * P.s);
   pdfSpaced(P, '교 탁', RX + RW / 2, podY + OV.PODIUM_H * 0.68, 3.2, {size: 9, bold: true, color: '#fff'});
 
-  pdfText(P, '※ 이름 위 파란 배지 = 자치회장 / 보라 배지 = 자치부회장 · 역할은 학급역할1만 표시', L, OV.FOOT, {size: 6.9, color: '#444'});
+  pdfText(P, '※ 이름 앞 세로 글자 = 자치회장(파랑)·자치부회장(보라) · 담당 역할은 학급역할과 봉사활동1만 표시', L, OV.FOOT, {size: 6.9, color: '#444'});
   pdfText(P, (s.school || ''), L + W, OV.FOOT, {size: 6.9, color: '#444', align: 'right'});
   return P;
 }
@@ -6233,6 +6535,7 @@ function seatRoleRecords(){
       '학급역할1': rl.c || '',
       '학급역할2': rl.v1 || '',
       '학급역할3': rl.v2 || '',
+      '학급역할4': rl.v3 || '',   /* v3.2.0 : 봉사활동3 */
       '기록시각': at,
       /* 교사관리 '학급 기본 정보' 값 — 하드코딩하지 않고 그때 설정값을 그대로 적는다 */
       '학급': seatRoleClassText(),
@@ -6471,8 +6774,8 @@ function renderReportList(){
 /* ============================================================
    6. 역할 팝업 (저장을 눌러야 바뀜 · X 는 취소)
    ============================================================ */
-var SLOT_LABEL = { c:'학급역할1', v1:'학급역할2', v2:'학급역할3' };
-var SLOT_ICON = { c:'🧩', v1:'🤝', v2:'🤝' };
+var SLOT_LABEL = { c:'학급역할', v1:'봉사활동1', v2:'봉사활동2', v3:'봉사활동3' };
+var SLOT_ICON = { c:'🧩', v1:'🤝', v2:'🤝', v3:'🤝' };
 
 function roleChoices(slot){
   var list = (slot === 'c') ? CLASS_ROLES.slice() : VOL_ROLES.slice();
@@ -6505,7 +6808,7 @@ function renderRoleModal(){
   el('rSub').textContent = (st ? st.no + '번' : '') + (pending && pending !== cur ? ' · 확인을 누르면 저장됩니다' : '');
   el('rIcon').textContent = SLOT_ICON[t.slot];
   el('rName').textContent = pending || '미지정';
-  el('rType').textContent = t.slot === 'c' ? '학급역할1 (봉사시간 없음)' : '학급역할2·3 (봉사활동 시간 부여)';
+  el('rType').textContent = t.slot === 'c' ? '학급역할 (봉사시간 없음)' : '봉사활동1·2·3 (봉사활동 시간 부여)';
 
   var dh = '';
   if(info){
@@ -6527,7 +6830,7 @@ function renderRoleModal(){
 }
 
 function setRole(no, slot, name){
-  if(!state.roles[no]) state.roles[no] = {c:'',v1:'',v2:''};
+  if(!state.roles[no]) state.roles[no] = {c:'',v1:'',v2:'',v3:''};
   var prev = state.roles[no][slot] || '';
   var st = studentByNo(no);
   var off = name === '자치회장' ? '회장' : (name === '자치부회장' ? '부회장' : '');
@@ -6537,14 +6840,14 @@ function setRole(no, slot, name){
     state.students.forEach(function(s){
       if(s.no === no) return;
       var r = state.roles[s.no] || {};
-      ['c','v1','v2'].forEach(function(k){ if(r[k] === name) r[k] = ''; });
+      ['c','v1','v2','v3'].forEach(function(k){ if(r[k] === name) r[k] = ''; });
       if(s.officer === off) s.officer = '';
     });
     st.officer = off;
   } else if(prev && st){
     var prevOff = prev === '자치회장' ? '회장' : (prev === '자치부회장' ? '부회장' : '');
     if(prevOff && st.officer === prevOff){
-      var still = ['c','v1','v2'].some(function(k){ return state.roles[no][k] === prev; });
+      var still = ['c','v1','v2','v3'].some(function(k){ return state.roles[no][k] === prev; });
       if(!still) st.officer = '';
     }
   }
@@ -8289,14 +8592,14 @@ function ensureStudentsFrom(list){
     state.students = list.map(function(s){
       return {no:+s.no, name:s.name||'', self:'', father:'', mother:'', fName:'', mName:'', officer:'', memo:''};
     });
-    state.students.forEach(function(s){ state.roles[s.no] = state.roles[s.no] || {c:'',v1:'',v2:''}; });
+    state.students.forEach(function(s){ state.roles[s.no] = state.roles[s.no] || {c:'',v1:'',v2:'',v3:''}; });
     fillUnseated();
     return state.students.length;
   }
   list.forEach(function(s){
     if(studentByNo(+s.no)) return;
     state.students.push({no:+s.no, name:s.name||'', self:'', father:'', mother:'', fName:'', mName:'', officer:'', memo:''});
-    state.roles[s.no] = state.roles[s.no] || {c:'',v1:'',v2:''};
+    state.roles[s.no] = state.roles[s.no] || {c:'',v1:'',v2:'',v3:''};
     added++;
   });
   if(added){
@@ -9989,7 +10292,7 @@ function applyStudentList(list, rolesMap){
   state.roles = {};
   list.forEach(function(s){
     var r = (rolesMap && rolesMap[s.no]) || {};
-    state.roles[s.no] = {c:String(r.c || ''), v1:String(r.v1 || ''), v2:String(r.v2 || '')};
+    state.roles[s.no] = {c:String(r.c || ''), v1:String(r.v1 || ''), v2:String(r.v2 || ''), v3:String(r.v3 || '')};
   });
   /* 좌석이 넉넉하면 빠진 학생 없이 전원 배치 */
   var left = fillUnseated();
@@ -10040,43 +10343,58 @@ function overviewDocHTML(){
     rowsHtml += '</div>';
   }
 
+  /* v3.2.0 : 학급역할(구 학급역할1) + 봉사활동1(구 학급역할2)을 한 칸에 — 있는 것만 */
   var rosterRows = state.students.map(function(st){
     var rl = state.roles[st.no] || {};
-    return '<tr><td class="c">' + st.no + '</td><td class="nm"><span class="' + officerCls(st) + '">' + esc(st.name) + '</span></td>' +
-      '<td class="r1">' + esc(rl.c || '') + '</td></tr>';
+    var oc = officerCls(st);
+    var ofcV = oc === 'officer-pres' ? '회장' : (oc === 'officer-vice' ? '부회장' : '');
+    var r1 = String(rl.c || '').trim(), r2 = String(rl.v1 || '').trim();
+    var roleHtml = (r1 ? '<span class="rr">' + esc(r1) + '</span>' : '')
+      + (r2 ? '<span class="rr rv">' + esc(r2) + '</span>' : '');
+    return '<tr><td class="c">' + st.no + '</td>'
+      + '<td class="nm">' + (ofcV ? '<span class="ofc-v ' + (oc === 'officer-pres' ? 'pres' : 'vice') + '">' + ofcV + '</span>' : '')
+      + '<span class="' + oc + '">' + esc(st.name) + '</span></td>'
+      + '<td class="r1">' + (roleHtml || '') + '</td></tr>';
   }).join('');
 
   var d = new Date();
   var rangeTxt = L.from === L.to ? dstrToKo(L.from) : dstrToKo(L.from) + ' ~ ' + dstrToKo(L.to);
   /* v2.8 : 세로 높이에 맞춰 명렬표 글자를 최대한 크게 (칸 너비는 글자 길이에 맞춤) */
   var n = Math.max(1, state.students.length);
-  var rowHmm = Math.max(4.6, (171 - 6.4) / n);
-  var fsMm = Math.max(2.2, Math.min(4.95, rowHmm * 0.42));
-  var cellHmm = Math.max(10, Math.min(30, 150 / Math.max(1, L.rows)));
+  /* v3.2.0 : A4 가로 한 장(194mm)에 위아래로 잘리지 않게 — 머리말 18mm · 표 158mm · 아래 6mm */
+  var rowHmm = Math.max(4.2, Math.min(9, (150 - 6.4) / n));
+  var fsMm = Math.max(2.2, Math.min(4.6, rowHmm * (n > 30 ? 0.34 : 0.40)));
 
   var html = '';
   html += '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>학생 정보 · 자리</title><style>';
   html += '@page{size:A4 landscape;margin:8mm}';
   html += 'html,body{margin:0;padding:0;background:#fff;color:#000;font-family:"함초롬돋움","굴림","Gulim","Malgun Gothic","Noto Sans KR",sans-serif}';
-  html += '.sheet{width:281mm}';
-  html += 'h1{font-size:13pt;margin:0 0 1mm;letter-spacing:-.3px}';
-  html += '.meta{font-size:7.6pt;color:#444;margin-bottom:2.4mm;display:flex;justify-content:space-between;gap:4mm}';
-  html += '.ov{display:flex;gap:14mm;align-items:flex-start}';
-  html += '.ov-left{flex:0 0 auto;min-width:0}';
-  html += '.ov-right{flex:1 1 0;min-width:0}';
+  html += 'html,body{height:194mm;overflow:hidden}';
+  html += '.sheet{width:281mm;height:194mm;overflow:hidden;display:flex;flex-direction:column}';
+  html += 'h1{flex:0 0 auto;font-size:13pt;margin:0 0 1mm;letter-spacing:-.3px}';
+  html += '.meta{flex:0 0 auto;font-size:7.6pt;color:#444;margin-bottom:2mm;display:flex;justify-content:space-between;gap:4mm}';
+  html += '.ov{flex:1 1 auto;min-height:0;display:flex;gap:14mm;align-items:stretch}';
+  html += '.ov-left{flex:0 0 auto;min-width:0;display:flex;flex-direction:column;min-height:0;overflow:hidden}';
+  html += '.ov-right{flex:1 1 0;min-width:0;display:flex;flex-direction:column;min-height:0}';
   html += '.cap{font-size:7.8pt;font-weight:800;color:#333;margin:0 0 1mm}';
   html += 'table.rt{border-collapse:collapse;width:auto;table-layout:auto;font-size:' + fsMm.toFixed(2) + 'mm}';
   html += 'table.rt th{border:1px solid #666;background:#f1f4fa;font-size:.82em;padding:.7mm 1.6mm;white-space:nowrap}';
-  html += 'table.rt td{border:1px solid #666;padding:.35mm 1.9mm;white-space:nowrap;height:' + rowHmm.toFixed(2) + 'mm;line-height:1.05}';
+  html += 'table.rt td{border:1px solid #666;padding:.25mm 1.9mm;white-space:nowrap;line-height:1.02;box-sizing:border-box;overflow:hidden}';
   html += 'table.rt td.c{text-align:center;font-size:.92em}';
   html += 'table.rt td.nm{font-weight:800}';
   html += 'table.rt td.nm .officer-pres{border:1.2px solid #1d4ed8;border-radius:1.2mm;color:#1d4ed8;padding:0 1.1mm;display:inline-block}';
   html += 'table.rt td.nm .officer-vice{border:1.2px dashed #7c3aed;border-radius:1.2mm;color:#7c3aed;padding:0 1.1mm;display:inline-block}';
-  html += 'table.rt td.r1{font-size:.95em}';
-  html += '.seatgrid{display:flex;flex-direction:column;gap:2.2mm}';
-  html += '.brow{display:flex;gap:8mm}';
+  html += 'table.rt td.r1{font-size:.95em;text-align:left;line-height:1.15}';
+  html += 'table.rt td.r1 .rr{display:block;line-height:1.0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50mm;font-size:.92em}';
+  html += 'table.rt td.r1 .rv{color:#1f3a8a;font-weight:700}';
+  html += 'table.rt td.nm .ofc-v{display:inline-block;vertical-align:middle;writing-mode:vertical-rl;text-orientation:upright;'
+    + 'font-size:5.4pt;font-weight:800;line-height:1;letter-spacing:-.4px;padding:.3mm .35mm;border-radius:.8mm;color:#fff;margin-right:.6mm}';
+  html += 'table.rt td.nm .ofc-v.pres{background:#1d4ed8}';
+  html += 'table.rt td.nm .ofc-v.vice{background:#7c3aed}';
+  html += '.seatgrid{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:2.2mm}';
+  html += '.brow{flex:1 1 0;min-height:0;display:flex;gap:8mm}';
   html += '.band{display:flex;gap:1.3mm;min-width:0}';
-  html += '.scell{position:relative;flex:1 1 0;border:1px solid #333;min-height:' + cellHmm.toFixed(1) + 'mm;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.4mm .8mm;text-align:center;overflow:hidden;box-sizing:border-box}';
+  html += '.scell{position:relative;flex:1 1 0;border:1px solid #333;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.2mm .8mm;text-align:center;overflow:hidden;box-sizing:border-box}';
   html += '.scell.e{border-style:dashed;border-color:#b4bdcb;color:#8a93a3}';
   html += '.scell.st-absent,.scell.st-accept{background:#f5f5f5}';
   html += '.scell .cno{position:absolute;top:.8mm;left:1.2mm;font-size:6.2pt;color:#666;font-weight:700}';
@@ -10088,22 +10406,24 @@ function overviewDocHTML(){
   html += '.scell .ofc{display:inline-block;font-size:6pt;font-weight:800;line-height:1.2;padding:.2mm 1.4mm;border-radius:1.6mm;color:#fff;margin-bottom:.6mm;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}';
   html += '.scell .ofc.pres{background:#1d4ed8}';
   html += '.scell .ofc.vice{background:#7c3aed}';
-  html += 'div.podium{background:#2b3446;color:#fff;font-weight:800;letter-spacing:6px;height:7.6mm;font-size:9pt;display:flex;align-items:center;justify-content:center;margin:12mm 27% 0;border-radius:1mm}';
-  html += '.foot{margin-top:3mm;font-size:6.6pt;color:#555;display:flex;justify-content:space-between;gap:4mm}';
+  html += 'div.podium{background:#2b3446;color:#fff;font-weight:800;letter-spacing:6px;height:7mm;font-size:9pt;display:flex;align-items:center;justify-content:center;margin:4mm 27% 0;border-radius:1mm;flex:0 0 auto}';
+  html += '.foot{flex:0 0 auto;margin-top:2mm;font-size:6.6pt;color:#555;display:flex;justify-content:space-between;gap:4mm}';
   html += '</style></head><body><div class="sheet">';
   html += '<h1>' + esc(s.grade) + '학년 ' + esc(s.classNo) + '반 좌석 배치도 · 학생 정보</h1>';
   html += '<div class="meta"><span>담임 ' + esc(s.teacher || '') + ' · 재적 ' + state.students.length + '명 · 적용 일자 ' + esc(rangeTxt) + '</span>' +
     '<span>' + d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 출력</span></div>';
   html += '<div class="ov">';
-  html += '<div class="ov-left"><div class="cap">학생 정보 · 학급역할1</div>' +
-    '<table class="rt"><thead><tr><th>번</th><th>이름</th><th>학급역할1</th></tr></thead><tbody>' +
+  /* v3.2.0 : 표 높이를 A4 한 장 안에 딱 맞춘다 — 학생이 많으면 줄마다 고르게 나눠 갖는다 */
+  var tblMm = Math.min(166, 6.4 + n * 9);
+  html += '<div class="ov-left"><div class="cap">학생 정보 · 담당 역할</div>' +
+    '<table class="rt" style="height:' + tblMm.toFixed(1) + 'mm"><thead><tr><th>번</th><th>이름</th><th>담당 역할</th></tr></thead><tbody>' +
     (rosterRows || '<tr><td colspan="3" style="text-align:center;color:#999">학생 없음</td></tr>') +
     '</tbody></table></div>';
   html += '<div class="ov-right"><div class="cap">좌석 배치도 <span style="font-weight:400;color:#666">(교탁 쪽이 앞)</span></div>' +
     '<div class="seatgrid">' + rowsHtml + '</div>' +
     '<div class="podium">교 탁</div></div>';
   html += '</div>';
-  html += '<div class="foot"><span>※ 이름 위 파란 배지 = 자치회장 / 보라 배지 = 자치부회장 · 역할은 학급역할1만 표시</span><span>' + esc(s.school || '') + '</span></div>';
+  html += '<div class="foot"><span>※ 이름 앞 세로 글자 = 자치회장(파랑)·자치부회장(보라) · 담당 역할은 학급역할과 봉사활동1만 표시</span><span>' + esc(s.school || '') + '</span></div>';
   html += '</div></body></html>';
   return html;
 }
@@ -10118,6 +10438,7 @@ function openDocPreview(html, title, sub, w, h){
   el('docPreviewFrame').srcdoc = html;
   el('docPreviewModal').hidden = false;
   setTimeout(fitDocPreview, 30);
+  setTimeout(fitDocPreview, 240);
 }
 function fitDocPreview(){
   var shell = el('docPreviewShell');
@@ -10126,7 +10447,9 @@ function fitDocPreview(){
   var w = ui.docPreview.w, h = ui.docPreview.h;
   var availW = shell.clientWidth - 24;
   var availH = shell.clientHeight - 24;
+  /* v3.2.0 : A4 한 장이 위아래로 잘리지 않고 통째로 보이게 (가로·세로 중 작은 쪽에 맞춤) */
   var scale = Math.min(1, availW / w, availH / h);
+  shell.style.overflow = 'hidden';
   f.style.width = w + 'px';
   f.style.height = h + 'px';
   f.style.transform = 'scale(' + scale + ')';
@@ -10331,7 +10654,7 @@ function bindTeacher(){
   el('overviewExportBtn').addEventListener('click', function(){
     if(!state.students.length){ toast('먼저 ☁️ 입력양식에서 학생 정보를 불러와 주세요.'); return; }
     openDocPreview(overviewDocHTML(), '내보내기 미리보기',
-      '왼쪽 학생 정보 + 오른쪽 자리 배치도 · A4 가로 1장 · 학급역할1만', 1123, 794);
+      '왼쪽 학생 정보 + 오른쪽 자리 배치도 · A4 가로 1장 · 담당 역할(학급역할 + 봉사활동1)', 1123, 794);
     docSaveNote(docSaveIdleNote(), '');
   });
   el('docPreviewPrint').addEventListener('click', function(){
@@ -11861,7 +12184,7 @@ var SYNC_HEADERS = {
   '출결': ['키','날짜','번호','이름','구분','세부사유','교시(부터)','교시(까지)','사유','기록시각','동기화시각','출결종류','사유구분'],
   '생활지도': ['키','번호','이름','날짜','시각','구분','내용','자동','기록시각','동기화시각'],
   '생활지도 누계': ['키','번호','이름','복장','수업방해','미인정결석','미인정지각','미인정조퇴','미인정결과','기타지도','총지도','갱신시각'],
-  '자리 및 역할 기록': ['키','번호','이름','적용시작일','적용종료일','적용기간','좌석위치','좌석번호','직책','학급역할1','학급역할2','학급역할3','기록시각','동기화시각','학급','담임'],
+  '자리 및 역할 기록': ['키','번호','이름','적용시작일','적용종료일','적용기간','좌석위치','좌석번호','직책','학급역할1','학급역할2','학급역할3','학급역할4','기록시각','동기화시각','학급','담임'],
   '상담기록': ['키','번호','이름','일시','분류','내용','녹음여부','동기화시각'],
   '성적_모의고사': ['키','회차ID','회차명','실시일','번호','이름','영역','원점수','표준점수','전국백분위','등급','학교석차','동기화시각'],
   '성적_내신': ['키','학기ID','학기명','학년도','학기','과목','번호','이름','원점수','석차등급','성취도','동기화시각']
@@ -13250,11 +13573,12 @@ var HELP = {
       '</ul>' +
       '<h3>② 적용 일자</h3>' +
       '<p>자리 배치를 적용한 기간을 적어 둡니다. 내보내기(미리보기)에 이 기간이 함께 인쇄됩니다.</p>' +
-      '<h3>③ 학생 정보 · 1인 1역할</h3>' +
-      '<p>역할 칸을 누르면 역할 목록과 설명이 뜹니다. 자치회장·부회장은 이름이 파란/보라 배지로 표시됩니다.</p>' +
+      '<h3>③ 학생 정보 · 담당 역할</h3>' +
+      '<p>역할 칸은 <b>학급역할 · 봉사활동1 · 봉사활동2 · 봉사활동3</b> 네 개입니다. 칸을 누르면 역할 목록과 설명이 뜽니다.</p>' +
+      '<p>자치회장·부회장은 <b>이름 앞에 세로로</b> 회장/부회장 글자가 붙고, 자리 배치도에서는 <b>이름 위에</b> 배지가 보입니다.</p>' +
       '<h3>④ 내보내기</h3>' +
-      '<p><b>🖨 내보내기</b>는 <b>왼쪽에 학생 정보, 오른쪽에 자리 배치도</b>를 놓은 A4 가로 1장 미리보기를 엽니다. 역할은 <b>학급역할1만</b> 인쇄됩니다.</p>' +
-      '<p>미리보기에서 <b>PDF 내보내기</b>를 누르면 <b>PDF 파일이 저장됨과 동시에</b>, 위 적용 일자 기간의 학생별 <b>자리·역할</b>이 구글 시트 <b>자리 및 역할 기록</b>에 함께 저장됩니다. 같은 기간을 고쳐 다시 내보내면 줄이 늘지 않고 갱신되고, 새 기간은 아래로 쌓여 <b>1번 학생의 1년 이력</b>이 기간 순서대로 모입니다.</p>' +
+      '<p><b>🖨 내보내기</b>는 <b>왼쪽에 학생 정보, 오른쪽에 자리 배치도</b>를 놓은 A4 가로 1장 미리보기를 엽니다. 역할은 <b>학급역할과 봉사활동1</b>(최대 2개) 인쇄됩니다.</p>' +
+      '<p>미리보기 오른쪽 아래 <b>🖨 내보내기</b>를 누르면 <b>PDF 파일이 저장됨과 동시에</b>, 위 적용 일자 기간의 학생별 <b>자리·역할</b>이 구글 시트 <b>자리 및 역할 기록</b>에 함께 저장됩니다. 같은 기간을 고쳐 다시 내보내면 줄이 늘지 않고 갱신되고, 새 기간은 아래로 쌓여 <b>1번 학생의 1년 이력</b>이 기간 순서대로 모입니다.</p>' +
       '<div class="tip">시트를 아직 연결하지 않았거나 오프라인이면 <b>이 기기 대기열</b>에 담아 두었다가 연결되면 자동으로 보냅니다. PDF는 그대로 저장됩니다.</div>' +
       '<div class="tip">비밀번호 잠금을 바꾸려면 <b>교사관리 → 학급관리 비밀번호</b>에서 6자리를 새로 정하세요.</div>'
   },
@@ -13638,7 +13962,7 @@ function bindGlobal(){
     if(!state.students.length){ toast('학생이 없습니다.'); return; }
     if(!confirm('모든 학생의 역할(학급·봉사 ①·②)과 자치회장·부회장 표시를 비울까요?\n학생마다 역할을 다시 골라야 합니다.')) return;
     state.students.forEach(function(st){
-      state.roles[st.no] = {c:'',v1:'',v2:''};
+      state.roles[st.no] = {c:'',v1:'',v2:'',v3:''};
       st.officer = '';
     });
     renderRoster(); renderBoard(); save();
@@ -17546,7 +17870,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
   }
 
   window.M3 = {
-    version: '3.1.2',
+    version: '3.2.0',
     openModeSelect: openModeSelect,
     openSubject: goSubject,
     openCourse: openCourse,
@@ -18022,6 +18346,8 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       evsel: {},
       plans: {},
       paps: { names: PAPS_DEF.slice(), rec: {}, year: 0 },
+      /* v3.2.0 : 수업 과정 시간표 — 교사 6명 이름 · 칸 · 본인 열 · 수정 상태 */
+      tt: { names: ['', '', '', '', '', ''], cells: {}, me: -1, edit: false },
       img: '',
       active: { grade: '', cls: '', date: today(), period: 1 },
       sync: { url: '', token: '', auto: true, autoRoster: false, rosterAt: 0, lastAt: 0, lastOk: false, lastErr: '', queue: [], base: {}, sending: false }
@@ -18053,6 +18379,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       if (C.paps.names.length > PAPS_COLS) C.paps.names = C.paps.names.slice(0, PAPS_COLS);
       if (!C.paps.rec || typeof C.paps.rec !== 'object' || Array.isArray(C.paps.rec)) C.paps.rec = {};
       C.paps.year = +C.paps.year || 0;
+      ensureTt();
       migrateLegacyEval();
       migrateRoundWeights();
       if (!C.sync || typeof C.sync !== 'object') C.sync = defaults().sync;
@@ -18296,7 +18623,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
   /* ---------------- 화면 ---------------- */
   function open() {
     load();
-    if (document.querySelector('#m3CourseTabs .sub-tab.on') === null) setTab('att');
+    if (document.querySelector('#m3CourseTabs .sub-tab.on') === null) setTab('tt');
     var others = document.querySelectorAll('.m3-screen');
     for (var i = 0; i < others.length; i++) if (others[i].id !== 'm3CourseScreen') others[i].hidden = true;
     show($('m3CourseScreen'));
@@ -18337,8 +18664,9 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       btns[i].classList.toggle('on', on);
       btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
     }
-    hide($('m3cPanelAtt')); hide($('m3cPanelEval')); hide($('m3cPanelPaps')); hide($('m3cPanelTeacher'));
-    if (t === 'att') { show($('m3cPanelAtt')); renderAtt(); }
+    hide($('m3cPanelTt')); hide($('m3cPanelAtt')); hide($('m3cPanelEval')); hide($('m3cPanelPaps')); hide($('m3cPanelTeacher'));
+    if (t === 'tt') { show($('m3cPanelTt')); renderTt(); }
+    else if (t === 'att') { show($('m3cPanelAtt')); renderAtt(); }
     else if (t === 'eval') { show($('m3cPanelEval')); renderEval(); }
     else if (t === 'paps') { show($('m3cPanelPaps')); renderPaps(); }
     else { show($('m3cPanelTeacher')); renderTeacher(); }
@@ -18346,6 +18674,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
   function renderAll() {
     if (!$('m3CourseScreen') || $('m3CourseScreen').hidden) return;
     fillClassSelects();
+    renderTt();
     renderAtt();
     renderEval();
     renderPaps();
@@ -19292,8 +19621,8 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       rounds: rounds
     };
     var html = '<div class="m3c-adgrid">'
-      + '<div class="m3c-adrow"><label style="flex:1 1 100%">영역명<input type="text" id="m3cADName" maxlength="30" autocomplete="off" placeholder="예: 축구 롱킥, 배구 언더핸드"></label></div>'
-      + '<div class="m3c-adrow">'
+      + '<div class="m3c-adrow adname"><label>영역명<input type="text" id="m3cADName" maxlength="30" autocomplete="off" placeholder="예: 축구 롱킥, 배구 언더핸드"></label></div>'
+      + '<div class="m3c-adrow adnum">'
       + '<label>총 회차 수<input type="number" id="m3cADRoundN" min="1" max="30" step="1" value="' + rounds.length + '"></label>'
       + '<label>회차마다 평가 횟수<input type="number" id="m3cADCount" min="1" max="30" step="1" value="' + rounds[0].items.length + '"></label>'
       + '<button type="button" class="m3c-btn sm" id="m3cADApplyAll" title="위 회차마다 평가 횟수를 모든 회차에 똑같이 적용합니다">적용</button>'
@@ -19304,14 +19633,113 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     dialog({
       icon: '📋', title: editing ? '영역 수정' : '영역 추가', wide: true, body: html,
       buttons: [
-        { label: '저장', cls: 'yes', onClick: saveAreaDialog }
+        { label: '영역 불러오기', cls: '', id: 'm3cADLoad', keep: true, onClick: openAreaLoad },
+        { label: '저장', cls: 'yes', id: 'm3cADSave', onClick: saveAreaDialog }
       ],
       after: bindAreaDialog
     });
     $('m3cADName').value = ADLG.n;
     renderAreaDialog();
-    try { $('m3cADName').focus(); } catch (e) { }
+    /* v3.2.0 : 팝업을 열 때 입력란에 포커스를 주지 않는다 — 태블릿 키보드가 저절로 올라오지 않게 */
+    dlgFocusCard();
   }
+  /* ---------- v3.2.0 : 영역 불러오기 — 다른 학년·반의 영역(이름·회차·칸 수)을 그대로 가져온다 ---------- */
+  var LOADDLG = null;
+  function areaLoadCountText(ar) {
+    var rs = (ar && Array.isArray(ar.rounds)) ? ar.rounds : [];
+    var cnts = rs.map(function (rd) { return Number((rd.items || []).length) || 0; });
+    var uniq = [];
+    cnts.forEach(function (n) { if (uniq.indexOf(n) < 0) uniq.push(n); });
+    var txt = uniq.length === 1
+      ? ('회차마다 평가 ' + (uniq[0] || 0) + '칸')
+      : rs.map(function (rd, i) { return (i + 1) + '회차 ' + ((rd.items || []).length) + '칸'; }).join(' · ');
+    return '총 ' + rs.length + '회차 · ' + txt;
+  }
+  function openAreaLoad() {
+    var key = activeKey();
+    if (!key) { toast('학급을 먼저 골라 주세요.', 2600); return; }
+    var list = classesList().filter(function (c) { return ckey(c.grade, c.cls) !== key; });
+    if (!list.length) {
+      toast('불러올 다른 학급이 없습니다. 교사관리 → 학생정보관리에서 다른 반 명렬표를 먼저 올려 주세요.', 4200);
+      return;
+    }
+    LOADDLG = { key: key, from: ckey(list[0].grade, list[0].cls), pick: {} };
+    var opts = list.map(function (c) {
+      var k = ckey(c.grade, c.cls);
+      return '<option value="' + esc(k) + '">' + esc(c.grade + '학년 ' + c.cls + '반 (' + areasOf(k).length + '개 영역)') + '</option>';
+    }).join('');
+    var html = '<p>다른 학년·반에 이미 만든 영역을 <b>이름·회차 수·회차마다 평가 횟수 그대로</b> 가져옵니다. '
+      + '학생 평가 기록(성공·실패·점수)은 가져오지 않습니다.</p>'
+      + '<div class="m3c-loadcls"><span class="m3c-label" style="margin:0">학급</span>'
+      + '<select id="m3cLoadCls" aria-label="영역을 가져올 학급">' + opts + '</select></div>'
+      + '<div class="m3c-loadlist" id="m3cLoadList"></div>'
+      + '<div class="m3c-loadnote">가져온 영역은 지금 학급에 <b>새 영역</b>으로 추가됩니다. 같은 이름이 있어도 따로 생기니 필요 없는 것은 나중에 <b>🗑 영역 삭제</b>로 지우세요.</div>';
+    dialog({
+      icon: '📥', title: '영역 불러오기', wide: true, body: html,
+      buttons: [
+        { label: '닫기', cls: '', id: 'm3cLoadCancel', onClick: null },
+        { label: '불러오기', cls: 'yes', id: 'm3cLoadDo', onClick: doAreaLoad }
+      ],
+      after: function () {
+        renderAreaLoadList();
+        var sel = $('m3cLoadCls');
+        if (sel) sel.addEventListener('change', function () {
+          LOADDLG.from = this.value;
+          LOADDLG.pick = {};
+          renderAreaLoadList();
+        });
+        var box = $('m3cLoadList');
+        if (box) box.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-la]');
+          if (!b) return;
+          var id = b.getAttribute('data-la');
+          if (LOADDLG.pick[id]) delete LOADDLG.pick[id]; else LOADDLG.pick[id] = 1;
+          renderAreaLoadList();
+        });
+        dlgFocusCard();
+      }
+    });
+  }
+  function renderAreaLoadList() {
+    var box = $('m3cLoadList');
+    if (!box || !LOADDLG) return;
+    var L = areasOf(LOADDLG.from);
+    if (!L.length) {
+      box.innerHTML = '<div class="m3c-empty" style="margin:6px auto"><div class="ic">📋</div><h3>이 학급에는 영역이 없습니다</h3><p>다른 학급을 골라 주세요.</p></div>';
+      return;
+    }
+    box.innerHTML = L.map(function (ar) {
+      var on = !!LOADDLG.pick[ar.id];
+      return '<button type="button" class="m3c-loadrow' + (on ? ' on' : '') + '" data-la="' + esc(ar.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
+        + '<span class="bx" aria-hidden="true">' + (on ? '✓' : '') + '</span>'
+        + '<span class="tx"><b>' + esc(ar.n || '영역') + '</b><span>' + esc(areaLoadCountText(ar)) + '</span></span>'
+        + '</button>';
+    }).join('');
+  }
+  function doAreaLoad() {
+    if (!LOADDLG) return false;
+    var ids = Object.keys(LOADDLG.pick);
+    if (!ids.length) { toast('불러올 영역을 먼저 골라 주세요.', 2800); return false; }
+    var key = LOADDLG.key, src = areasOf(LOADDLG.from), dst = areasOf(key), n = 0;
+    ids.forEach(function (id) {
+      var ar = null;
+      for (var i = 0; i < src.length; i++) if (src[i] && src[i].id === id) ar = src[i];
+      if (!ar) return;
+      var rounds = (ar.rounds || []).map(function (rd, r) {
+        var items = (rd.items || []).map(function (nm, i) { return String(nm || ((i + 1) + '차')); });
+        return { items: items.length ? items : ['1차'] };
+      });
+      dst.push({ id: newAreaId(), n: String(ar.n || '영역'), rounds: rounds.length ? rounds : [{ items: defNames(8) }] });
+      n++;
+    });
+    if (!n) { toast('가져온 영역이 없습니다.', 2600); return false; }
+    C.evsel[key] = { a: Math.max(0, dst.length - 1), r: 0 };
+    save();
+    renderEval();
+    toast('영역 ' + n + '개를 불러왔습니다. (평가 기록은 가져오지 않았습니다)', 3200);
+    return true;
+  }
+
   function renderAreaDialog() {
     var box = $('m3cADRounds');
     if (!box || !ADLG) return;
@@ -19553,6 +19981,171 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     if (gs.length) selG.value = String(C.active.grade);
     if (cs.length) selC.value = String(C.active.cls);
   }
+
+  /* ============================================================
+     v3.2.0 : 수업 과정 → 시간표
+       · 월~금 × 1~7교시 · 교사 6열 (이름은 머리글에서 직접 적는다)
+       · 수정 ON 일 때만 교사 이름·칸을 고친다(칸을 눌렀을 때만 키보드)
+       · ★ 를 누르면 그 교사 열이 강조된다
+       · 적은 내용은 이 기기(course_v1)·백업에 저장된다
+     ============================================================ */
+  var TT_DAYS = ['월', '화', '수', '목', '금'];
+  var TT_PERIODS = [
+    { p: 1, t: '09:00' }, { p: 2, t: '10:00' }, { p: 3, t: '11:00' }, { p: 4, t: '12:00' },
+    { p: 5, t: '13:50' }, { p: 6, t: '14:50' }, { p: 7, t: '15:50' }
+  ];
+  var TT_TEACHERS = 6;
+  function ensureTt() {
+    if (!C.tt || typeof C.tt !== 'object' || Array.isArray(C.tt)) C.tt = { names: [], cells: {}, me: -1, edit: false };
+    if (!Array.isArray(C.tt.names)) C.tt.names = [];
+    while (C.tt.names.length < TT_TEACHERS) C.tt.names.push('');
+    if (C.tt.names.length > TT_TEACHERS) C.tt.names = C.tt.names.slice(0, TT_TEACHERS);
+    if (!C.tt.cells || typeof C.tt.cells !== 'object' || Array.isArray(C.tt.cells)) C.tt.cells = {};
+    C.tt.me = (typeof C.tt.me === 'number' && C.tt.me >= 0 && C.tt.me < TT_TEACHERS) ? C.tt.me : -1;
+    C.tt.edit = !!C.tt.edit;
+    return C.tt;
+  }
+  function ttKey(d, p, t) { return d + '|' + p + '|' + t; }
+  function ttVal(d, p, t) {
+    var v = ensureTt().cells[ttKey(d, p, t)];
+    return (v == null) ? '' : String(v);
+  }
+  function ttName(t) {
+    var n = ensureTt().names[t];
+    return String(n == null ? '' : n);
+  }
+  function ttSetEdit(on) {
+    var T = ensureTt();
+    T.edit = !!on;
+    save(true);
+    renderTt();
+  }
+  function ttSetMe(t) {
+    var T = ensureTt();
+    T.me = (T.me === t) ? -1 : t;
+    save(true);
+    renderTt();
+    toast(T.me < 0 ? '본인 열 강조를 풀었습니다.' : ('★ ' + (ttName(T.me) || ((T.me + 1) + '번 교사')) + ' 열을 강조합니다.'), 2200);
+  }
+  function ttWriteCell(d, p, t, v) {
+    var T = ensureTt(), k = ttKey(d, p, t);
+    if (v) T.cells[k] = v; else delete T.cells[k];
+    saveSoon();
+  }
+  function renderTt() {
+    var grid = $('m3cTt');
+    if (!grid) return;
+    var T = ensureTt();
+    var ed = T.edit ? 'true' : 'false';
+    var wrap = $('m3cTtWrap');
+    if (wrap) wrap.classList.toggle('on', !!T.edit);
+    if ($('m3cTtEdit')) {
+      $('m3cTtEdit').setAttribute('aria-pressed', T.edit ? 'true' : 'false');
+      $('m3cTtEdit').classList.toggle('on', !!T.edit);
+    }
+    if ($('m3cTtEditTx')) $('m3cTtEditTx').textContent = T.edit ? '수정 ON' : '수정 OFF';
+    var h = [];
+    /* 머리글 : 교시 · 교사 6명 */
+    h.push('<div class="tt-h first" style="grid-column:1; grid-row:1">교시</div>');
+    for (var t = 0; t < TT_TEACHERS; t++) {
+      var nm = ttName(t), me = (T.me === t);
+      h.push('<div class="tt-h tt-th t' + t + (me ? ' ttme' : '') + '" data-th="' + t + '"'
+        + ' style="grid-column:' + (3 + t) + '; grid-row:1">'
+        + '<span class="nm" data-tname="' + t + '" contenteditable="' + ed + '" spellcheck="false"'
+        + ' data-ph="선생님 ' + (t + 1) + '"'
+        + ' title="' + esc((nm || ('선생님 ' + (t + 1))) + (T.edit ? ' — 눌러서 이름을 고칩니다' : ' — 수정 ON 에서 고칩니다')) + '">'
+        + esc(nm) + '</span>'
+        + '<button type="button" class="tt-star' + (me ? ' on' : '') + '" data-tstar="' + t + '"'
+        + ' aria-pressed="' + (me ? 'true' : 'false') + '"'
+        + ' title="' + esc(me ? '본인 열 강조 해제' : ((nm || ((t + 1) + '번 교사')) + ' 열 강조')) + '">★</button>'
+        + '</div>');
+    }
+    /* 요일 5 × 교시 7 */
+    TT_DAYS.forEach(function (dh, d) {
+      var row0 = 2 + d * TT_PERIODS.length;
+      h.push('<div class="tt-day d' + d + '" style="grid-column:1; grid-row:' + row0 + ' / span ' + TT_PERIODS.length + '">' + dh + '</div>');
+      TT_PERIODS.forEach(function (pd) {
+        h.push('<div class="tt-p d' + d + '" style="grid-column:2; grid-row:' + (row0 + pd.p - 1) + '"><b>' + pd.p + '교시</b><span>(' + pd.t + ')</span></div>');
+        for (var t2 = 0; t2 < TT_TEACHERS; t2++) {
+          var v = ttVal(d, pd.p, t2);
+          h.push('<div class="tt-c d' + d + (T.me === t2 ? ' ttme' : '') + '"'
+            + ' style="grid-column:' + (3 + t2) + '; grid-row:' + (row0 + pd.p - 1) + '"'
+            + ' data-cell="1" data-d="' + d + '" data-p="' + pd.p + '" data-t="' + t2 + '"'
+            + ' contenteditable="' + ed + '" spellcheck="false"'
+            + ' title="' + esc(dh + '요일 ' + pd.p + '교시 · ' + (ttName(t2) || ((t2 + 1) + '번 교사'))) + '">'
+            + esc(v) + '</div>');
+        }
+      });
+    });
+    grid.innerHTML = h.join('');
+  }
+  function bindTt() {
+    var grid = $('m3cTt');
+    if (!grid || grid.getAttribute('data-bound') === '1') return;
+    grid.setAttribute('data-bound', '1');
+    /* ★ : 본인 열 강조 (수정 상태와 상관없이 누를 수 있다) */
+    grid.addEventListener('click', function (e) {
+      var st = e.target.closest('[data-tstar]');
+      if (st) { e.preventDefault(); ttSetMe(+st.getAttribute('data-tstar')); return; }
+    });
+    /* 칸·이름 고치기 — 수정 ON 일 때만 */
+    grid.addEventListener('input', function (e) {
+      var c = e.target;
+      if (!c || c.getAttribute('contenteditable') !== 'true') return;
+      var txt = String(c.textContent || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+      if (c.getAttribute('data-cell') === '1') {
+        ttWriteCell(+c.getAttribute('data-d'), +c.getAttribute('data-p'), +c.getAttribute('data-t'), txt);
+      } else if (c.getAttribute('data-tname') !== null) {
+        var t = +c.getAttribute('data-tname');
+        ensureTt().names[t] = txt;
+        saveSoon();
+      }
+    });
+    /* Enter : 줄바꿈 대신 칸을 빠져나간다(한 칸에 한 줄만) */
+    grid.addEventListener('keydown', function (e) {
+      var c = e.target;
+      if (!c || c.getAttribute('contenteditable') !== 'true') return;
+      if (e.key === 'Enter') { e.preventDefault(); c.blur(); }
+      if (e.key === 'Escape') { c.blur(); }
+    });
+    grid.addEventListener('focusout', function (e) {
+      var c = e.target;
+      if (!c || c.getAttribute('contenteditable') !== 'true') return;
+      /* 지우고 나면 <br> 이 남는다 — 글자만 남기고 다시 그린다 */
+      if (!String(c.textContent || '').replace(/\s+/g, '')) {
+        var isName = c.getAttribute('data-tname') !== null;
+        var t = +c.getAttribute(isName ? 'data-tname' : 'data-t');
+        if (isName) ensureTt().names[t] = '';
+        else ttWriteCell(+c.getAttribute('data-d'), +c.getAttribute('data-p'), t, '');
+        renderTt();
+        return;
+      }
+      if (c.innerHTML.indexOf('<') >= 0) {
+        var txt = String(c.textContent || '').replace(/\s+/g, ' ').trim();
+        c.textContent = txt;
+      }
+    });
+    if ($('m3cTtEdit')) $('m3cTtEdit').addEventListener('click', function () { ttSetEdit(!ensureTt().edit); });
+    if ($('m3cTtClear')) $('m3cTtClear').addEventListener('click', function () {
+      dialog({
+        icon: '🧹', title: '시간표 전체 지우기',
+        body: '<p>시간표에 적은 <b>교사 이름 6개</b>와 <b>모든 칸의 내용</b>을 지웁니다. 되돌릴 수 없습니다.</p>',
+        buttons: [{
+          label: '지우기', cls: 'danger', onClick: function () {
+            var T = ensureTt();
+            T.names = ['', '', '', '', '', ''];
+            T.cells = {};
+            T.me = -1;
+            T.edit = false;
+            save(true);
+            renderTt();
+            toast('시간표를 비웠습니다.', 2400);
+          }
+        }]
+      });
+    });
+  }
+
   function renderPaps() {
     var key = activeKey(), list = studentsOf(key);
     fillPapsSelects();
@@ -19587,11 +20180,11 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     if (hasSex) html.push('<div class="m3c-eh sx corner">성별</div>');
     for (var i = 0; i < PAPS_COLS; i++) {
       var nmTxt = papsName(i);
-      html.push('<button type="button" class="m3c-ph' + (nmTxt ? '' : ' empty') + '" data-ph="' + i + '"'
-        + ' title="' + esc((nmTxt || '빈칸') + ' — 눌러서 이름을 바꿉니다') + '"'
-        + ' aria-label="' + esc('영역 ' + (i + 1) + ' 이름: ' + (nmTxt || '빈칸') + ' — 눌러서 수정') + '">'
-        + '<span class="nm">' + esc(nmTxt || ('빈칸 ' + (i + 1))) + '</span>'
-        + '<span class="pen" aria-hidden="true">✏️</span></button>');
+      /* v3.2.0 : 머리글은 이름만 보여 준다(누르면 고치던 기능은 위 ✏️ 영역 수정으로 옮김) */
+      html.push('<div class="m3c-ph' + (nmTxt ? '' : ' empty') + '"'
+        + ' title="' + esc(nmTxt || ('빈칸 ' + (i + 1))) + ' — 위 ✏️ 영역 수정에서 고칩니다"'
+        + ' aria-label="' + esc('영역 ' + (i + 1) + ' 이름: ' + (nmTxt || '빈칸')) + '">'
+        + '<span class="nm">' + esc(nmTxt || ('빈칸 ' + (i + 1))) + '</span></div>');
     }
     html.push('<div class="m3c-pfix">신장<span>(cm)</span></div>');
     html.push('<div class="m3c-pfix">체중<span>(kg)</span></div>');
@@ -19628,9 +20221,9 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     if (leg) {
       var names = [];
       for (var q = 0; q < PAPS_COLS; q++) names.push((q + 1) + ') ' + papsName(q));
+      /* v3.2.0 : 영역 이름 목록은 머리글에 이미 있어 지운다 */
       leg.innerHTML = '<b>칸을 누르면</b> 화면 숫자 키패드가 떠서 넣고 <b>저장</b>을 누릅니다(태블릿 키보드는 뜨지 않습니다). '
-        + '머리글이나 <b>✏️ 영역 이름</b>을 눌러 앞 <b>8칸</b> 이름을 바꿀 수 있고, 뒤 <b>신장(cm) · 체중(kg)</b> 두 칸은 고정입니다.'
-        + '<br><b>영역</b> ' + esc(names.join(' · ')) + ' — 이름을 비워 두면 내보낼 때 <b>영역 7</b>처럼 들어갑니다.';
+        + '앞 <b>8칸</b> 이름은 위 <b>✏️ 영역 수정</b>에서, 뒤 <b>신장(cm) · 체중(kg)</b> 두 칸은 고정입니다.';
     }
     fitPapsHeaders();
   }
@@ -19648,38 +20241,230 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       nm.style.fontSize = best + 'px';
     }
   }
-  /* 앞 8칸 이름 고치기 — 머리글을 누르면 그 칸부터 */
-  function openPapsNamesDialog(ix) {
-    var names = papsNames();
-    var html = '<p>앞 <b>8칸</b>의 영역 이름입니다. 여기서 고친 이름이 표 머리글과 <b>내보내기</b> 파일의 열 이름에 그대로 들어갑니다. '
-      + '(뒤 두 칸 <b>신장(cm) · 체중(kg)</b>은 고정입니다)</p>';
-    html += '<div class="m3c-papsnames">';
-    for (var i = 0; i < PAPS_COLS; i++) {
-      html += '<label><span class="ix">' + (i + 1) + '</span><input class="m3c-input" data-pn="' + i + '" maxlength="40"'
-        + ' autocomplete="off" spellcheck="false" placeholder="빈칸 — 예: 50m 달리기(초)" value="' + esc(names[i] || '') + '"></label>';
-    }
-    html += '</div>';
+  /* v3.2.0 : 앞 8칸 이름 고치기 — 처음에는 이름만 보이고, 고칠 칸을 누르면 그때 키보드가 올라온다 */
+  var PNS = null;
+  function openPapsNamesDialog() {
+    PNS = papsNames().slice();
+    var html = '<p>앞 <b>8칸</b>의 영역 이름입니다. <b>고칠 칸을 누르면</b> 그 자리에서 이름을 적을 수 있습니다. '
+      + '(뒤 두 칸 <b>신장(cm) · 체중(kg)</b>은 고정)</p>';
+    html += '<div class="m3c-pnlist" id="m3cPnList"></div>';
     html += '<div class="hint" style="margin-top:6px">비워 두면 표에는 <b>빈칸</b>, 내보내기 파일에는 <b>영역 7</b>처럼 들어갑니다.</div>';
-    var start = (ix >= 0 && ix < PAPS_COLS) ? ix : 0;
     dialog({
-      icon: '✏️', title: 'PAPS 영역 이름', body: html,
+      icon: '✏️', title: 'PAPS 영역 수정', body: html,
       buttons: [{ label: '저장', cls: 'yes', onClick: savePapsNames }],
       after: function () {
-        var inp = document.querySelector('#m3cDlgBody input[data-pn="' + start + '"]');
-        if (inp) { try { inp.focus(); } catch (e) { } }
+        renderPnList(-1);
+        bindPnList();
+        dlgFocusCard();
       }
     });
   }
-  function savePapsNames() {
-    var ins = document.querySelectorAll('#m3cDlgBody input[data-pn]');
-    var names = papsNames();
-    for (var i = 0; i < ins.length; i++) {
-      var k = +ins[i].getAttribute('data-pn');
-      if (k >= 0 && k < PAPS_COLS) names[k] = String(ins[i].value || '').replace(/\s+/g, ' ').trim();
+  function renderPnList(editIx) {
+    var box = $('m3cPnList');
+    if (!box || !PNS) return;
+    var html = '';
+    for (var i = 0; i < PAPS_COLS; i++) {
+      var v = String(PNS[i] == null ? '' : PNS[i]);
+      if (i === editIx) {
+        html += '<div class="m3c-pnrow on"><span class="ix">' + (i + 1) + '</span>'
+          + '<input class="m3c-input" data-pn="' + i + '" maxlength="40" autocomplete="off" spellcheck="false"'
+          + ' placeholder="빈칸 — 예: 50m 달리기(초)" value="' + esc(v) + '"></div>';
+      } else {
+        html += '<button type="button" class="m3c-pnrow" data-pnedit="' + i + '"><span class="ix">' + (i + 1) + '</span>'
+          + '<span class="nm' + (v ? '' : ' empty') + '">' + esc(v || '빈칸') + '</span>'
+          + '<span class="pen" aria-hidden="true">✏️</span></button>';
+      }
     }
+    box.innerHTML = html;
+  }
+  /* 고치는 중인 칸의 값을 PNS 로 옮긴다 */
+  function commitPnInput() {
+    var box = $('m3cPnList');
+    if (!box || !PNS) return;
+    var inp = box.querySelector('input[data-pn]');
+    if (!inp) return;
+    var k = +inp.getAttribute('data-pn');
+    if (k >= 0 && k < PAPS_COLS) PNS[k] = String(inp.value || '');
+  }
+  function bindPnList() {
+    var box = $('m3cPnList');
+    if (!box || box.getAttribute('data-bound') === '1') return;
+    box.setAttribute('data-bound', '1');
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-pnedit]');
+      if (!b) return;
+      var i = +b.getAttribute('data-pnedit');
+      commitPnInput();
+      renderPnList(i);
+      var inp = box.querySelector('input[data-pn="' + i + '"]');
+      /* 누른 칸만 포커스 — 이때만 태블릿 키보드가 올라온다 */
+      if (inp) { try { inp.focus(); inp.select(); } catch (err) { } }
+    });
+    box.addEventListener('input', function (e) {
+      var t = e.target;
+      if (!t || t.getAttribute('data-pn') === null) return;
+      var k = +t.getAttribute('data-pn');
+      if (k >= 0 && k < PAPS_COLS) PNS[k] = String(t.value || '');
+    });
+    box.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      commitPnInput();
+      renderPnList(-1);
+      dlgFocusCard();
+    });
+  }
+  function savePapsNames() {
+    commitPnInput();
+    var names = papsNames();
+    for (var i = 0; i < PAPS_COLS; i++) names[i] = String((PNS && PNS[i]) || '').replace(/\s+/g, ' ').trim();
     save(true);
     renderPaps();
     toast('PAPS 영역 이름을 저장했습니다.', 2200);
+  }
+
+
+  /* ============================================================
+     v3.2.0 : PAPS 도움자료 — PDF 26쪽을 그림(WebP)으로 넘겨 본다
+       · 한 장씩 보기(이전/다음 · 좌우로 밀기 · ←→ 키) · 쪽 번호 · 목록(썸네일) · 확대/축소 · 화면 맞춤
+       · 배포본은 paps-guide/ 의 그림을, 단일 HTML 파일은 내장(data URI) 그림을 쓴다
+     ============================================================ */
+  var PAPS_GUIDE_PAGES = 26;
+  var PG = { i: 0, zoom: 1, fit: 1 };
+  function papsGuideThumb(i) {
+    if (window.PAPS_GUIDE_EMBED && window.PAPS_GUIDE_EMBED['t' + i]) return window.PAPS_GUIDE_EMBED['t' + i];
+    return 'paps-guide/thumb/p' + (i < 10 ? '0' + i : i) + '.webp';
+  }
+  function papsGuidePage(i) {
+    if (window.PAPS_GUIDE_EMBED && window.PAPS_GUIDE_EMBED['p' + i]) return window.PAPS_GUIDE_EMBED['p' + i];
+    return 'paps-guide/p' + (i < 10 ? '0' + i : i) + '.webp';
+  }
+  function openPapsGuide(page) {
+    var box = $('m3cGuide');
+    if (!box) return;
+    PG.zoom = 1;
+    box.hidden = false;
+    renderGuideStrip();
+    setGuidePage(page || 1, true);
+    dlgFocusCard();
+  }
+  function closePapsGuide() {
+    var box = $('m3cGuide');
+    if (!box) return;
+    box.hidden = true;
+    var img = $('pgImg');
+    if (img) img.removeAttribute('src');
+  }
+  function renderGuideStrip() {
+    var strip = $('pgStrip');
+    if (!strip || strip.getAttribute('data-done') === '1') return;
+    var html = '';
+    for (var i = 1; i <= PAPS_GUIDE_PAGES; i++) {
+      html += '<button type="button" class="pg-th" data-pg="' + i + '" aria-label="' + i + '쪽 보기">'
+        + '<img src="' + papsGuideThumb(i) + '" alt="" loading="lazy" decoding="async">'
+        + '<span class="n">' + i + '</span></button>';
+    }
+    strip.innerHTML = html;
+    strip.setAttribute('data-done', '1');
+  }
+  function setGuidePage(i, resetZoom) {
+    i = Math.max(1, Math.min(PAPS_GUIDE_PAGES, +i || 1));
+    PG.i = i;
+    var img = $('pgImg');
+    if (img) {
+      img.alt = 'PAPS 도움자료 ' + i + '쪽';
+      img.onload = function () { fitGuide(); };
+      img.src = papsGuidePage(i);
+    }
+    if ($('pgNum')) $('pgNum').textContent = i + ' / ' + PAPS_GUIDE_PAGES;
+    if ($('pgPrev')) $('pgPrev').disabled = (i <= 1);
+    if ($('pgNext')) $('pgNext').disabled = (i >= PAPS_GUIDE_PAGES);
+    var strip = $('pgStrip');
+    if (strip) {
+      var on = strip.querySelector('.pg-th.on');
+      if (on) on.classList.remove('on');
+      var th = strip.querySelector('.pg-th[data-pg="' + i + '"]');
+      if (th) {
+        th.classList.add('on');
+        try { th.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { }
+      }
+    }
+    if (resetZoom) { PG.zoom = 1; }
+    applyGuideZoom();
+  }
+  function applyGuideZoom() {
+    var img = $('pgImg'), body = $('pgBody'), stage = $('pgStage');
+    if (!img || !body || !stage) return;
+    if ($('pgZoomTxt')) $('pgZoomTxt').textContent = Math.round(PG.zoom * 100) + '%';
+    if (!img.naturalWidth) return;
+    var pad = 14;
+    var bw = Math.max(80, body.clientWidth - pad * 2);
+    var bh = Math.max(80, body.clientHeight - pad * 2);
+    var fit = Math.min(bw / img.naturalWidth, bh / img.naturalHeight);
+    PG.fit = fit;
+    var w = Math.round(img.naturalWidth * fit * PG.zoom);
+    var h = Math.round(img.naturalHeight * fit * PG.zoom);
+    img.style.width = w + 'px';
+    img.style.height = h + 'px';
+    var big = (w > bw + 1) || (h > bh + 1);
+    stage.style.justifyContent = big ? 'flex-start' : 'center';
+    stage.style.alignItems = big ? 'flex-start' : 'center';
+  }
+  function fitGuide() { applyGuideZoom(); }
+  function guideZoom(d) {
+    PG.zoom = Math.max(0.5, Math.min(4, Math.round((PG.zoom + d) * 10) / 10));
+    applyGuideZoom();
+  }
+  function bindPapsGuide() {
+    var box = $('m3cGuide');
+    if (!box || box.getAttribute('data-bound') === '1') return;
+    box.setAttribute('data-bound', '1');
+    if ($('pgClose')) $('pgClose').addEventListener('click', closePapsGuide);
+    if ($('pgPrev')) $('pgPrev').addEventListener('click', function () { setGuidePage(PG.i - 1); });
+    if ($('pgNext')) $('pgNext').addEventListener('click', function () { setGuidePage(PG.i + 1); });
+    if ($('pgZoomIn')) $('pgZoomIn').addEventListener('click', function () { guideZoom(0.25); });
+    if ($('pgZoomOut')) $('pgZoomOut').addEventListener('click', function () { guideZoom(-0.25); });
+    if ($('pgFit')) $('pgFit').addEventListener('click', function () { PG.zoom = 1; applyGuideZoom(); });
+    if ($('pgListBtn')) $('pgListBtn').addEventListener('click', function () {
+      var on = box.classList.toggle('showlist');
+      this.setAttribute('aria-pressed', on ? 'true' : 'false');
+      setTimeout(applyGuideZoom, 60);
+    });
+    if ($('pgStrip')) $('pgStrip').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-pg]');
+      if (!b) return;
+      setGuidePage(+b.getAttribute('data-pg'));
+    });
+    /* 바깥(어두운 곳)을 누르면 닫기 */
+    box.addEventListener('click', function (e) {
+      if (e.target === box) closePapsGuide();
+    });
+    /* 좌우로 밀어 넘기기 · ←→ 키 · ESC */
+    var sx = 0, sy = 0, sw = false;
+    var body = $('pgBody');
+    if (body) {
+      body.addEventListener('pointerdown', function (e) {
+        if (PG.zoom > 1) return;
+        sx = e.clientX; sy = e.clientY; sw = true;
+      });
+      body.addEventListener('pointerup', function (e) {
+        if (!sw) return;
+        sw = false;
+        var dx = e.clientX - sx, dy = e.clientY - sy;
+        if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+        setGuidePage(PG.i + (dx < 0 ? 1 : -1));
+      });
+      body.addEventListener('dblclick', function () {
+        PG.zoom = (PG.zoom > 1) ? 1 : 2;
+        applyGuideZoom();
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (!box.hidden && e.key === 'Escape') { closePapsGuide(); e.preventDefault(); }
+      else if (!box.hidden && e.key === 'ArrowRight') { setGuidePage(PG.i + 1); e.preventDefault(); }
+      else if (!box.hidden && e.key === 'ArrowLeft') { setGuidePage(PG.i - 1); e.preventDefault(); }
+    });
+    window.addEventListener('resize', function () { if (!box.hidden) applyGuideZoom(); });
   }
 
   /* ---------- 내보내기 : NEIS 일괄입력 .xlsx ---------- */
@@ -21028,12 +21813,13 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       C.active.cls = this.value;
       fillClassSelects(); save(true); renderAtt(); renderEval(); renderPaps();
     });
-    if ($('m3cPapsNamesBtn')) $('m3cPapsNamesBtn').addEventListener('click', function () { openPapsNamesDialog(0); });
+    bindPapsGuide();
+    bindTt();
+    if ($('m3cPapsNamesBtn')) $('m3cPapsNamesBtn').addEventListener('click', function () { openPapsNamesDialog(); });
+    if ($('m3cPapsGuideBtn')) $('m3cPapsGuideBtn').addEventListener('click', function () { openPapsGuide(1); });
     if ($('m3cPapsGrid')) $('m3cPapsGrid').addEventListener('click', function (e) {
       var go = e.target.closest('#m3cPapsGoTeacher');
       if (go) { setTab('teacher'); return; }
-      var ph = e.target.closest('[data-ph]');
-      if (ph) { openPapsNamesDialog(+ph.getAttribute('data-ph')); return; }
       var c = e.target.closest('.m3c-pcell');
       if (!c) return;
       padOpenPaps(+c.getAttribute('data-no'), c.getAttribute('data-f') || '', c.getAttribute('data-ix'));
