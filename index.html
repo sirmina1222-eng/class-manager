@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.2.1</title>
+<title>학급관리 v3.2.2</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -1166,6 +1166,7 @@ iframe.preview{position:absolute;top:0;left:0;border:0;background:#fff;box-shado
    v2.6 : 전달사항 · 학생 정보(입력양식) · 제출서류 시트 제외
    v2.7 : 입력양식 머리글(1행 안내 문구) 오인식 수정 · CSV/XLSX 첨부·양식 받기 버튼 제거
    v2.8 : 내보내기(PDF) 때 '자리 및 역할 기록' 시트 저장 · '누계' 시트 제거 · '생활지도 누계' 시트 추가
+   v3.2.2 : 시간표 머리글 교정 — 첫째 열 '요일' · 둘째 열 '교시'
    v3.2.1 : 평가 표 1차~8차 머리글 글자 가운데 정렬 · 조회 탭 제목 '담당역할' ·
             조회 탭 봉사활동4 칸 추가 · 시간표 요일 경계 굵은 선과 교시 칸 가독성
    v3.2.0 : 수업 과정 → PAPS 영역 수정(누르면 그 칸만 고침) · 도움자료 PDF 26쪽 그림 팝업 ·
@@ -2841,6 +2842,21 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   .m3c-tt .tt-c.dstart,.m3c-tt .tt-p.dstart,.m3c-tt .tt-day.dstart{border-top-width:2px}
 }
 
+
+/* ============================================================
+   v3.2.2 : 시간표 머리글 — `요일`(첫째 열) · `교시`(둘째 열)
+     두 글자 모두 칸 안에서 세로·가로 정확히 가운데, 같은 크기·색
+   ============================================================ */
+.m3c-tt .tt-h.lab{
+  display:flex; align-items:center; justify-content:center; text-align:center;
+  font-size:11.5px; font-weight:900; color:#5c6879; letter-spacing:-.2px; line-height:1;
+  /* 머리글 아래 1px 선만큼 글자가 위로 뜨지 않도록 위 여백으로 보정 → 글자가 칸의 참 가운데 */
+  padding:1px 2px 0; white-space:nowrap;
+}
+@media (max-width:960px){
+  .m3c-tt .tt-h.lab{font-size:10.5px}
+}
+
 /* PAPS 키패드는 숫자만 — 성공·실패 줄을 감춘다 */
 .m3c-padcard .oks[hidden]{display:none !important}
 
@@ -2971,7 +2987,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.2.1</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.2.2</span></h1>
       <p>쓸 모드를 고르세요. 어느 모드에서든 위쪽 <b>🏠</b> 버튼을 누르면 이 화면으로 돌아옵니다.</p>
     </div>
     <div class="m3-cards">
@@ -4654,7 +4670,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-06 v3.2.1';
+var APP_VERSION = '2026-12-06 v3.2.2';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
@@ -17935,7 +17951,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
   }
 
   window.M3 = {
-    version: '3.2.1',
+    version: '3.2.2',
     openModeSelect: openModeSelect,
     openSubject: goSubject,
     openCourse: openCourse,
@@ -20111,7 +20127,9 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     if ($('m3cTtEditTx')) $('m3cTtEditTx').textContent = T.edit ? '수정 ON' : '수정 OFF';
     var h = [];
     /* 머리글 : 교시 · 교사 6명 */
-    h.push('<div class="tt-h first" style="grid-column:1; grid-row:1">교시</div>');
+    /* v3.2.2 : 첫째 열(월~금 위) = 요일 · 둘째 열(1교시~7교시 위) = 교시 */
+    h.push('<div class="tt-h first lab" style="grid-column:1; grid-row:1">요일</div>');
+    h.push('<div class="tt-h lab" style="grid-column:2; grid-row:1">교시</div>');
     for (var t = 0; t < TT_TEACHERS; t++) {
       var nm = ttName(t), me = (T.me === t);
       h.push('<div class="tt-h tt-th t' + t + (me ? ' ttme' : '') + '" data-th="' + t + '"'
