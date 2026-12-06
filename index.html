@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.3.8</title>
+<title>학급관리 v3.3.9</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -1173,6 +1173,10 @@ iframe.preview{position:absolute;top:0;left:0;border:0;background:#fff;box-shado
 }
 
 /* ============================================================
+   v3.3.9 : 수업 과정 → 출결에 '복장위반 누적' 표시 (학생 줄 오른쪽 복장 배지 · 누르면 날짜별 내역)
+            · 복장위반누적 = 체육복·운동화·준비물 중 하나라도 미지참(O)인 저장된 수업 수
+            · 구글 시트에 '수업_출결_누계' 탭이 생겨 학생별 복장위반·미지참·출결 누계를 자동 계산 (Apps Script v1.7)
+            · '학급'(1-10 · 1-11)이 시트에서 날짜(2026-01-10)로 저장되던 버그 수정 — 글자 서식 + 기존 칸 복구
    v3.3.8 : 전달사항 칠판 '출결확인서류 미제출' 명단 팝업에 [확인] 열(X/O 토글) 추가 —
             칸을 눌러 O로 바꿔도 팝업 안에서만 바뀌고(실수 대비), 아래 [저장]을 눌러야
             누계·칠판 집계에 반영 · 저장하지 않고 닫으면(✕·바깥·ESC) 그대로 되돌아감
@@ -2084,6 +2088,21 @@ body.is-locked{overflow:hidden}
 }
 .m3c-gear:hover{background:#eef3ff}
 .m3c-gear.on{background:#e6f7f3; border-color:#8fd5c8; color:#0b625c; box-shadow:inset 0 0 0 1px #bfe8df}
+/* v3.3.9 : 복장위반 누적 배지 (누르면 날짜별 내역) */
+.m3c-gn{
+  flex:0 0 auto; min-width:34px; min-height:28px; padding:0 5px; border-radius:8px;
+  border:1px solid #f3c9c9; background:#fdeaea; color:#b3261e;
+  font-size:10px; font-weight:900; white-space:nowrap; letter-spacing:-.2px;
+}
+.m3c-gn:hover{background:#fbdcdc}
+.m3c-gnsum{display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 4px}
+.m3c-gnsum span{font-size:12px; font-weight:800; color:#0b625c; background:#eafaf5; border:1px solid #cdeee4; border-radius:8px; padding:4px 8px}
+.m3c-gnlist{margin:8px 0 4px; border:1px solid #e6ecf7; border-radius:10px; overflow:hidden}
+.m3c-gnlist .row{display:flex; gap:8px; align-items:center; padding:6px 9px; font-size:12px; font-weight:700; color:#39445c; background:#fff}
+.m3c-gnlist .row:nth-child(odd){background:#f9fbff}
+.m3c-gnlist .d{flex:0 0 auto; color:#1c2434}
+.m3c-gnlist .p{flex:0 0 auto; color:#8a94a8; font-size:11px}
+.m3c-gnlist .i{flex:1 1 auto; text-align:right; color:#b3261e}
 .m3c-helpbtn{
   flex:1 1 auto; min-height:28px; min-width:0; padding:0 4px; border-radius:8px; border:1px solid #e3e9f4;
   background:#fbfcfe; font-size:11px; font-weight:800; color:#7b8698; white-space:nowrap;
@@ -3286,7 +3305,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.3.8</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.3.9</span></h1>
       <p>쓸 모드를 고르세요. 어느 모드에서든 위쪽 <b>🏠</b> 버튼을 누르면 이 화면으로 돌아옵니다.</p>
     </div>
     <div class="m3-cards">
@@ -3325,7 +3344,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
       <button type="button" class="m3-big" id="m3SubjectClassBtn">
         <span class="m3-ic">🧑‍🏫</span>
         <span class="m3-tt">수업 과정</span>
-        <span class="m3-ds">시간표 · 출결 · 평가 · PAPS · 교사관리 — 주간 시간표, 학년·반 수업 출석과 미지참, 영역 평가와 생기부 가중치</span>
+        <span class="m3-ds">시간표 · 출결 · 평가 · PAPS · 교사관리 — 주간 시간표, 학년·반 수업 출석·미지참과 복장위반 누적, 영역 평가와 생기부 가중치</span>
         <span class="m3-go">열기 →</span>
       </button>
       <button type="button" class="m3-big" id="m3SubjectPerfBtn">
@@ -3692,7 +3711,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
                 <button type="button" class="m3c-btn" id="m3cSyncCode">🧩 Apps Script 코드 보기/복사</button>
               </div>
               <div class="m3c-help" id="m3cSyncMeta">아직 연결하지 않았습니다.</div>
-              <div class="m3c-help">시트 탭은 <b>수업_출결 · 수업_평가 · 수업_평가_요약 · 수업_학생분류</b> 4개와 학생 명렬을 적는 <b>수업_입력양식</b>, 교과세특 프롬프트가 들어 있는 <b>LLM_세특_프롬프트_안내</b>가 만들어집니다. 토큰은 이 기기 브라우저에만 저장되고 백업 파일에는 담기지 않습니다.</div>
+              <div class="m3c-help">시트 탭은 <b>수업_출결 · 수업_출결_누계 · 수업_평가 · 수업_평가_요약 · 수업_학생분류</b> 5개와 학생 명렬을 적는 <b>수업_입력양식</b>, 교과세특 프롬프트가 들어 있는 <b>LLM_세특_프롬프트_안내</b>가 만들어집니다. 토큰은 이 기기 브라우저에만 저장되고 백업 파일에는 담기지 않습니다.</div>
             </div>
           </div>
 
@@ -5032,7 +5051,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-06 v3.3.8';
+var APP_VERSION = '2026-12-07 v3.3.9';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
@@ -14698,6 +14717,20 @@ document.addEventListener('DOMContentLoaded', function(){
  *  → **수업 과정 전용 스프레드시트를 새로 하나 만들고**, 그 시트의 [확장 프로그램 → Apps Script]에
  *    이 코드를 넣으세요. (시트 이름 앞의 '수업_'은 담임모드와 헷갈리지 않게 붙인 것입니다)
  *
+ *  [v1.7 에서 달라진 점]
+ *   · '학급'(예: 1-10 · 1-11)이 구글 시트에서 날짜(2026-01-10 · 01-10-26)로 바뀌던 버그를 고쳤습니다.
+ *        setValues 가 '숫자-숫자' 글자를 날짜로 해석하기 때문입니다.
+ *        → 학급 열을 글자 서식(@)으로 맞춘 뒤 쓰고, 이미 날짜로 저장된 칸은 저장할 때 · setupAll() 때
+ *          '1-10' · '1-11' 글자로 되돌립니다. (수업_출결 · 수업_평가 · 수업_평가_요약)
+ *        → 영역 삭제의 2차 경로(학급 + 영역명)도 학급을 글자로 견주므로 이제 정상 동작합니다.
+ *   · 새 시트 '수업_출결_누계'가 생겼습니다. — 학생별 복장위반 누적 횟수
+ *        열 : 학급 · 학년 · 반 · 번호 · 성명 · 성별 · 수업일수 · 출석 · 결석 · 지각 · 조퇴 · 결과 ·
+ *             체육복 · 운동화 · 준비물 · 복장위반누적 · 도움 · 갱신시각
+ *        복장위반누적 = 체육복 · 운동화 · 준비물 중 하나라도 미지참(O)인 수업(날짜) 수
+ *        수업_출결을 저장할 때마다 수업_출결 줄을 모아 자동으로 다시 계산합니다. (손으로 고치지 마세요)
+ *   · 같은 키(예: 같은 날짜 · 학급 · 번호) 줄이 두 줄 이상이면 한 줄만 남기고 정리합니다.
+ *   · 앱이 v1.6 이하 스크립트를 그대로 써도 아무 오류 없이 동작합니다. (누계 시트만 생기지 않습니다)
+ *
  *  [v1.6 에서 달라진 점]
  *   · 앱에서 평가 **영역을 지우면 그 영역의 시트 줄이 모두** 사라집니다.
  *        예전에는 앱이 기억하는 줄(이 기기에서 올린 줄)만 지웠기 때문에,
@@ -14743,7 +14776,8 @@ document.addEventListener('DOMContentLoaded', function(){
  *        '수업_평가_이전자료' 시트로 옮겨 둡니다. (확인 뒤 직접 지우세요)
  *
  *  [만들어지는 시트]
- *    수업_출결 · 수업_평가 · 수업_평가_요약 · 수업_학생분류 · 수업_입력양식 · LLM_세특_프롬프트_안내
+ *    수업_출결 · 수업_출결_누계 · 수업_평가 · 수업_평가_요약 · 수업_학생분류 · 수업_입력양식 ·
+ *    LLM_세특_프롬프트_안내
  *
  *  [설치 5단계]
  *   1. 구글 스프레드시트를 **새로 하나** 만듭니다. (담임모드 '학급관리' 시트와 다른 파일)
@@ -14759,7 +14793,7 @@ document.addEventListener('DOMContentLoaded', function(){
  *
  *  [확인]
  *   · doGet?mode=students 는 1행 안내·2행 머리글을 건너뛰고 학년·반·번호·성명·성별·분류를 돌려줍니다.
- *   · 앱의 [연결 테스트] → '수업 과정 v1.6' 과 시트 목록이 나오면 정상입니다.
+ *   · 앱의 [연결 테스트] → '수업 과정 v1.7' 과 시트 목록이 나오면 정상입니다.
  *
  *  [동작]
  *   · 같은 '키' 값이 있으면 그 줄을 갱신(upsert), 없으면 새 줄로 추가합니다.
@@ -14777,14 +14811,16 @@ document.addEventListener('DOMContentLoaded', function(){
 var TOKEN = 'CHANGE-ME-COURSE-2026';
 
 var APP_NAME = '수업 과정';
-var APP_VERSION = '1.6';
+var APP_VERSION = '1.7';
 var SHEET_FILE_NAME = '';   /* 비우면 스프레드시트 이름을 바꾸지 않습니다 */
 
 var ROSTER_SHEET = '수업_입력양식';
 var LLM_SHEET = 'LLM_세특_프롬프트_안내';
 var EVAL_SUMMARY_SHEET = '수업_평가_요약';
 var EVAL_OLD_SHEET = '수업_평가_이전자료';
-var SHEET_ORDER = ['수업_출결', '수업_평가', EVAL_SUMMARY_SHEET, '수업_학생분류', ROSTER_SHEET, LLM_SHEET];
+/* v1.7 : 수업_출결 줄을 모아 만드는 학생별 누계(복장위반 누적 횟수) */
+var ATT_SUMMARY_SHEET = '수업_출결_누계';
+var SHEET_ORDER = ['수업_출결', ATT_SUMMARY_SHEET, '수업_평가', EVAL_SUMMARY_SHEET, '수업_학생분류', ROSTER_SHEET, LLM_SHEET];
 
 /* 입력양식 시트 : 1행 안내 · 2행 열 이름 · 3행 예시
    학년 · 반을 적어 두면 여러 반을 한 번에 읽습니다. 비우면 앱에서 고른 학급으로 들어갑니다.
@@ -14804,7 +14840,11 @@ var SHEETS = {
                 '항목명', '결과값', '생기부가중치', '가중치사유', '기록시각', '동기화시각', '만점'],
   '수업_평가_요약': ['학급', '학년', '반', '번호', '성명', '성별', '영역명', '회차',
                      '기록수', '성공', '실패', '숫자합계', '숫자평균', '생기부가중치', '가중치사유'],
-  '수업_학생분류': ['키', '학년', '반', '번호', '성명', '성별', '분류', '기록시각', '동기화시각']
+  '수업_학생분류': ['키', '학년', '반', '번호', '성명', '성별', '분류', '기록시각', '동기화시각'],
+  /* v1.7 : 학생별 출결 누계 — 복장위반누적 = 미지참(체육복·운동화·준비물)이 하나라도 있던 수업 수 */
+  '수업_출결_누계': ['학급', '학년', '반', '번호', '성명', '성별', '수업일수',
+                     '출석', '결석', '지각', '조퇴', '결과',
+                     '체육복', '운동화', '준비물', '복장위반누적', '도움', '갱신시각']
 };
 
 /* ------------------------------------------------------------
@@ -14826,7 +14866,9 @@ function stamp_() {
   return Utilities.formatDate(new Date(), tz_(), 'yyyy-MM-dd HH:mm:ss');
 }
 
-/* 앞이 = + - @ 로 시작하면 시트가 수식으로 읽으므로 글자로 고정 */
+/* 앞이 = + - @ 로 시작하면 시트가 수식으로 읽으므로 글자로 고정
+   v1.7 : '1-11' 같은 '숫자-숫자' 글자는 setValues 가 날짜로 바꾸므로, 학급 열은 글자 서식(@)을
+          먼저 맞춘 뒤 쓴다. (setTextCol_ · normalizeClassCol_ · format_) */
 function safe_(v) {
   if (v === null || v === undefined) return '';
   if (typeof v === 'number' || typeof v === 'boolean') return v;
@@ -14895,10 +14937,18 @@ function doPost(e) {
     var res = upsert_(sh, body.records || []);
     var sorted = sortSheet_(type);
 
+    /* v1.7 : 수업_출결을 받으면 학급을 글자로 되돌리고, 학생별 누계(복장위반)를 다시 계산한다 */
+    var attFixed = 0, attSum = 0;
+    if (type === '수업_출결') {
+      try { attFixed = normalizeClassCol_(sh, '학급'); } catch (e) {}
+      try { attSum = rebuildAttSummary_(); } catch (e) {}
+    }
+
     ensureOrder_(ss_());
     return out_({
       ok: true, type: type, sheet: sh.getName(), version: APP_VERSION,
       upserted: res.upserted, deleted: res.deleted, sorted: sorted,
+      dups: res.dups || 0, classFixed: attFixed, attSummary: attSum,
       rows: Math.max(0, sh.getLastRow() - 1), time: stamp_()
     });
   } catch (err) {
@@ -15047,18 +15097,28 @@ function format_(sh, type) {
     if (type === '수업_출결') {
       widths = { 1: 170, 2: 92, 3: 54, 4: 66, 5: 48, 6: 48, 7: 48, 8: 92, 9: 48, 10: 84, 11: 62, 12: 62, 13: 62, 14: 52, 15: 220, 16: 150, 17: 150 };
       sh.getRange(1, 1, sh.getMaxRows(), 1).setNumberFormat('@');
+      /* v1.7 : 학급(1-11)이 날짜로 바뀌지 않게 글자 서식 */
+      sh.getRange(1, 4, sh.getMaxRows(), 1).setNumberFormat('@');
       sh.getRange(1, 3, sh.getMaxRows(), 8).setHorizontalAlignment('center');
       sh.getRange(1, 11, sh.getMaxRows(), 5).setHorizontalAlignment('center');
     } else if (type === '수업_평가') {
       widths = { 1: 190, 2: 66, 3: 48, 4: 48, 5: 48, 6: 92, 7: 48, 8: 130, 9: 64, 10: 62, 11: 110, 12: 72, 13: 92, 14: 240, 15: 150, 16: 150, 17: 88 };
       sh.getRange(1, 1, sh.getMaxRows(), 1).setNumberFormat('@');
+      /* v1.7 : 학급(1-11)이 날짜로 바뀌지 않게 글자 서식 */
+      sh.getRange(1, 2, sh.getMaxRows(), 1).setNumberFormat('@');
       sh.getRange(1, 3, sh.getMaxRows(), 5).setHorizontalAlignment('center');
       sh.getRange(1, 9, sh.getMaxRows(), 2).setHorizontalAlignment('center');
       sh.getRange(1, 12, sh.getMaxRows(), 2).setHorizontalAlignment('center');
     } else if (type === EVAL_SUMMARY_SHEET) {
       widths = { 1: 66, 2: 48, 3: 48, 4: 48, 5: 92, 6: 48, 7: 130, 8: 64, 9: 62, 10: 58, 11: 58, 12: 76, 13: 76, 14: 92, 15: 240 };
+      /* v1.7 : 학급(1-11)이 날짜(01-10-26)로 바뀌지 않게 글자 서식 */
+      sh.getRange(1, 1, sh.getMaxRows(), 1).setNumberFormat('@');
       sh.getRange(1, 2, sh.getMaxRows(), 7).setHorizontalAlignment('center');
       sh.getRange(1, 9, sh.getMaxRows(), 7).setHorizontalAlignment('center');
+    } else if (type === ATT_SUMMARY_SHEET) {
+      widths = { 1: 66, 2: 48, 3: 48, 4: 48, 5: 92, 6: 48, 7: 62, 8: 52, 9: 52, 10: 52, 11: 52, 12: 52, 13: 56, 14: 56, 15: 56, 16: 84, 17: 52, 18: 150 };
+      sh.getRange(1, 1, sh.getMaxRows(), 1).setNumberFormat('@');
+      sh.getRange(1, 2, sh.getMaxRows(), 17).setHorizontalAlignment('center');
     } else if (type === '수업_학생분류') {
       widths = { 1: 92, 2: 48, 3: 48, 4: 48, 5: 92, 6: 48, 7: 110, 8: 150, 9: 150 };
       sh.getRange(1, 1, sh.getMaxRows(), 1).setNumberFormat('@');
@@ -15068,6 +15128,146 @@ function format_(sh, type) {
       try { sh.setColumnWidth(Number(k), widths[k]); } catch (e) {}
     });
   } catch (e) {}
+}
+
+/* ------------------------------------------------------------
+ *  v1.7 : '학급' 열 글자 지키기
+ *    · setValues 는 '1-11' 같은 '숫자-숫자' 글자를 날짜(2026-01-11)로 바꿔 저장한다.
+ *    · 그래서 ①그 열을 글자 서식(@)으로 맞추고 ②이미 날짜로 저장된 칸은 '1-11' 글자로 되돌린다.
+ * ---------------------------------------------------------- */
+function clsText_(v) {
+  if (v === null || v === undefined) return '';
+  if (Object.prototype.toString.call(v) === '[object Date]') {
+    try { return Utilities.formatDate(v, tz_(), 'M-d'); } catch (e) { return ''; }
+  }
+  if (typeof v === 'number' && v > 30000) {          /* 날짜 일련번호로 저장된 경우 */
+    try {
+      var d = new Date(Math.round((v - 25569) * 86400000));
+      return Utilities.formatDate(d, tz_(), 'M-d');
+    } catch (e2) { return String(v); }
+  }
+  return String(v).replace(/^\s+|\s+$/g, '');
+}
+
+/* 머리글 이름으로 그 열을 찾아 글자 서식(@)을 맞춘다. 못 찾으면 -1 */
+function setTextCol_(sh, name) {
+  try {
+    if (!sh) return -1;
+    var cols = Math.max(sh.getLastColumn(), 1);
+    var head = sh.getRange(1, 1, 1, cols).getValues()[0].map(function (h) { return String(h || '').trim(); });
+    var ix = head.indexOf(name);
+    if (ix < 0) return -1;
+    sh.getRange(2, ix + 1, Math.max(sh.getMaxRows() - 1, 1), 1).setNumberFormat('@');
+    return ix + 1;
+  } catch (e) { return -1; }
+}
+
+/* 이미 날짜로 저장된 학급 칸을 '1-10' · '1-11' 글자로 되돌린다. 되돌린 칸 수를 돌려준다. */
+function normalizeClassCol_(sh, name) {
+  try {
+    if (!sh || sh.getLastRow() < 2) return 0;
+    var cols = Math.max(sh.getLastColumn(), 1);
+    var head = sh.getRange(1, 1, 1, cols).getValues()[0].map(function (h) { return String(h || '').trim(); });
+    var ix = head.indexOf(name);
+    if (ix < 0) return 0;
+    var rng = sh.getRange(2, ix + 1, sh.getLastRow() - 1, 1);
+    var vals = rng.getValues(), out = [], fixed = 0;
+    vals.forEach(function (r) {
+      var v = r[0];
+      var isDate = Object.prototype.toString.call(v) === '[object Date]';
+      var isSerial = (typeof v === 'number' && v > 30000);
+      if (isDate || isSerial) { out.push([clsText_(v)]); fixed++; }
+      else out.push([v]);
+    });
+    if (fixed) {
+      rng.setNumberFormat('@');
+      rng.setValues(out);
+    }
+    return fixed;
+  } catch (e) { return -1; }
+}
+
+/* 출결 칸 'O' 판정 (O · o · TRUE · 1) */
+function isO_(v) {
+  if (v === true) return true;
+  var s = String(v === null || v === undefined ? '' : v).replace(/\s+/g, '').toUpperCase();
+  return s === 'O' || s === 'Y' || s === 'TRUE' || s === '1' || s === '○' || s === 'O표';
+}
+
+/* 수업_출결_누계 — 수업_출결 줄을 모아 학생별로 다시 계산한다.
+   복장위반누적 = 체육복·운동화·준비물 중 하나라도 미지참(O)인 수업(날짜) 수 */
+function rebuildAttSummary_() {
+  var ss = ss_();
+  var src = ss.getSheetByName('수업_출결');
+  var sh = sheet_(ATT_SUMMARY_SHEET, SHEETS[ATT_SUMMARY_SHEET]);
+  if (!src) {
+    sh.getRange(2, 1, Math.max(sh.getMaxRows() - 1, 1), SHEETS[ATT_SUMMARY_SHEET].length).clearContent();
+    return 0;
+  }
+  var last = src.getLastRow(), cols = src.getLastColumn();
+  if (last < 2) {
+    sh.getRange(2, 1, Math.max(sh.getMaxRows() - 1, 1), SHEETS[ATT_SUMMARY_SHEET].length).clearContent();
+    return 0;
+  }
+  var head = src.getRange(1, 1, 1, cols).getValues()[0].map(function (h) { return String(h || '').trim(); });
+  function ix(n) { return head.indexOf(n); }
+  var iC = ix('학급'), iG = ix('학년'), iB = ix('반'), iN = ix('번호'), iNm = ix('성명'), iS = ix('성별'),
+      iST = ix('출결상태'), iU = ix('체육복'), iSh = ix('운동화'), iPre = ix('준비물'), iH = ix('도움');
+  var rows = src.getRange(2, 1, last - 1, cols).getValues();
+
+  var map = {}, order = [];
+  rows.forEach(function (r) {
+    var no = String(r[iN] === null || r[iN] === undefined ? '' : r[iN]).replace(/^\s+|\s+$/g, '');
+    var nm = String(r[iNm] === null || r[iNm] === undefined ? '' : r[iNm]).replace(/^\s+|\s+$/g, '');
+    if (!no && !nm) return;
+    var cls = clsText_(iC >= 0 ? r[iC] : '');
+    var k = cls + '|' + no;
+    if (!map[k]) {
+      map[k] = {
+        '학급': cls, '학년': r[iG], '반': r[iB], '번호': r[iN], '성명': r[iNm], '성별': r[iS],
+        '수업일수': 0, '출석': 0, '결석': 0, '지각': 0, '조퇴': 0, '결과': 0,
+        '체육복': 0, '운동화': 0, '준비물': 0, '복장위반누적': 0, '도움': 0
+      };
+      order.push(k);
+    }
+    var o = map[k];
+    o['수업일수']++;
+    var st = String(r[iST] === null || r[iST] === undefined ? '' : r[iST]).replace(/^\s+|\s+$/g, '');
+    if (st === '출석') o['출석']++;
+    else if (st === '결석') o['결석']++;
+    else if (st === '지각') o['지각']++;
+    else if (st === '조퇴') o['조퇴']++;
+    else if (st === '결과') o['결과']++;
+    var g1 = isO_(iU >= 0 ? r[iU] : ''), g2 = isO_(iSh >= 0 ? r[iSh] : ''), g3 = isO_(iPre >= 0 ? r[iPre] : '');
+    if (g1) o['체육복']++;
+    if (g2) o['운동화']++;
+    if (g3) o['준비물']++;
+    if (g1 || g2 || g3) o['복장위반누적']++;
+    if (isO_(iH >= 0 ? r[iH] : '')) o['도움']++;
+  });
+
+  function nk(v) { var n = parseFloat(String(v === null || v === undefined ? '' : v).replace(/[^0-9.\-]/g, '')); return isNaN(n) ? 9999 : n; }
+  var list = order.map(function (k) { return map[k]; });
+  list.sort(function (a, b) {
+    return (nk(a['학년']) - nk(b['학년'])) || (nk(a['반']) - nk(b['반'])) || (nk(a['번호']) - nk(b['번호']))
+      || (String(a['학급']) < String(b['학급']) ? -1 : String(a['학급']) > String(b['학급']) ? 1 : 0);
+  });
+
+  var now = stamp_();
+  var out = list.map(function (o) {
+    return [o['학급'], o['학년'], o['반'], o['번호'], o['성명'], o['성별'], o['수업일수'],
+      o['출석'], o['결석'], o['지각'], o['조퇴'], o['결과'],
+      o['체육복'], o['운동화'], o['준비물'], o['복장위반누적'], o['도움'], now];
+  });
+
+  sh.getRange(2, 1, Math.max(sh.getMaxRows() - 1, 1), SHEETS[ATT_SUMMARY_SHEET].length).clearContent();
+  if (out.length) {
+    var rng = sh.getRange(2, 1, out.length, SHEETS[ATT_SUMMARY_SHEET].length);
+    rng.setNumberFormat('@');            /* 학급 글자 지키기 (숫자 열은 아래에서 숫자로 다시 씀) */
+    rng.setValues(out);
+    sh.getRange(2, 2, out.length, 16).setNumberFormat('0');   /* 학년~도움 = 숫자 */
+  }
+  return out.length;
 }
 
 /* 시트 탭을 SHEET_ORDER 순서로 정렬 (없는 시트는 만들지 않음, 다른 시트는 맨 뒤로) */
@@ -15100,11 +15300,17 @@ function upsert_(sh, records) {
   var ki = headers.indexOf('키');
   if (ki < 0) ki = 0;
 
+  /* v1.7 : 학급(1-11)이 날짜로 바뀌지 않게 글자 서식을 먼저 맞춘다 */
+  try { setTextCol_(sh, '학급'); } catch (e0) {}
+
   var data = last > 1 ? sh.getRange(2, 1, last - 1, cols).getValues() : [];
-  var rowOf = {};
+  var rowOf = {}, dups = [];
   for (var r = 0; r < data.length; r++) {
     var k0 = String(data[r][ki] || '');
-    if (k0) rowOf[k0] = r + 2;
+    if (!k0) continue;
+    /* v1.7 : 같은 키가 여러 줄이면 마지막 줄만 남기고 앞줄은 지운다 */
+    if (rowOf[k0]) dups.push(rowOf[k0]);
+    rowOf[k0] = r + 2;
   }
 
   var now = stamp_();
@@ -15133,8 +15339,9 @@ function upsert_(sh, records) {
   if (news.length) {
     sh.getRange(sh.getLastRow() + 1, 1, news.length, news[0].length).setValues(news);
   }
-  dels.sort(function (a, b) { return b - a; }).forEach(function (row) { sh.deleteRow(row); });
-  return { upserted: upserted, deleted: deleted };
+  /* 지울 줄은 아래에서부터 — 중복 키 줄(dups)과 지운 기록(dels)을 함께 */
+  dels.concat(dups).sort(function (a, b) { return b - a; }).forEach(function (row) { sh.deleteRow(row); });
+  return { upserted: upserted, deleted: deleted, dups: dups.length };
 }
 
 /* ------------------------------------------------------------
@@ -15221,10 +15428,12 @@ function postEval_(body) {
   var exp = expandEval_(body.records || []);
   var res = upsertEval_(sh, exp);
   sortSheet_('수업_평가');
+  var fixed = 0;
+  try { fixed = normalizeClassCol_(sh, '학급'); } catch (e) {}
   var sum = rebuildEvalSummary_();
   return {
     ok: true, type: '수업_평가', sheet: sh.getName(), version: APP_VERSION,
-    upserted: res.upserted, deleted: res.deleted, summary: sum,
+    upserted: res.upserted, deleted: res.deleted, summary: sum, classFixed: fixed,
     rows: Math.max(0, sh.getLastRow() - 1), time: stamp_()
   };
 }
@@ -15249,7 +15458,8 @@ function upsertEval_(sh, exp) {
   function hitDeletedArea_(k, row) {
     if (!delAreas.length) return false;
     var seg = String(k).split('|');
-    var rowClass = classIx >= 0 ? String(row[classIx] || '') : '';
+    /* v1.7 : 학급 열이 날짜로 저장돼 있어도 '1-11' 글자로 견준다 */
+    var rowClass = classIx >= 0 ? clsText_(row[classIx]) : '';
     var kClass = String(seg[0] || '');
     var kArea = String(seg.length > 2 ? seg[2] : '');
     for (var d = 0; d < delAreas.length; d++) {
@@ -15275,6 +15485,8 @@ function upsertEval_(sh, exp) {
   });
 
   var now = stamp_();
+  /* v1.7 : 학급(1-11)이 날짜로 바뀌지 않게 글자 서식 */
+  try { setTextCol_(sh, '학급'); } catch (e0) {}
   var add = exp.rows.map(function (rec) {
     return headers.map(function (h) {
       if (h === '동기화시각') return now;
@@ -15311,10 +15523,12 @@ function rebuildEvalSummary_() {
   var map = {}, order = [];
   rows.forEach(function (r) {
     if (!String(r[iN] || '').trim() && !String(r[iNm] || '').trim()) return;
-    var k = [r[iC], r[iN], r[iA], r[iR]].join('|');
+    /* v1.7 : 학급 열이 날짜로 저장돼 있어도 '1-11' 글자로 읽는다 */
+    var clsTx = clsText_(iC >= 0 ? r[iC] : '');
+    var k = [clsTx, r[iN], r[iA], r[iR]].join('|');
     if (!map[k]) {
       map[k] = {
-        '학급': r[iC], '학년': r[iG], '반': r[iB], '번호': r[iN], '성명': r[iNm], '성별': r[iS],
+        '학급': clsTx, '학년': r[iG], '반': r[iB], '번호': r[iN], '성명': r[iNm], '성별': r[iS],
         '영역명': r[iA], '회차': r[iR], '기록수': 0, '성공': 0, '실패': 0,
         '숫자합계': 0, '숫자수': 0, '생기부가중치': r[iW], '가중치사유': (iWR >= 0 ? r[iWR] : '')
       };
@@ -15351,7 +15565,14 @@ function rebuildEvalSummary_() {
   });
 
   sh.getRange(2, 1, Math.max(sh.getMaxRows() - 1, 1), SHEETS[EVAL_SUMMARY_SHEET].length).clearContent();
-  if (out.length) sh.getRange(2, 1, out.length, SHEETS[EVAL_SUMMARY_SHEET].length).setValues(out);
+  if (out.length) {
+    /* v1.7 : 학급(1-11)이 날짜(01-10-26)로 바뀌지 않게 글자 서식으로 쓴다 */
+    var rng2 = sh.getRange(2, 1, out.length, SHEETS[EVAL_SUMMARY_SHEET].length);
+    rng2.setNumberFormat('@');
+    rng2.setValues(out);
+    sh.getRange(2, 2, out.length, 7).setNumberFormat('0');
+    sh.getRange(2, 9, out.length, 5).setNumberFormat('0');
+  }
   return out.length;
 }
 
@@ -15569,7 +15790,9 @@ function buildLlmSheet_(ss) {
   sec('1. 시트별 열 설명');
   line('수업_입력양식', '학년 · 반 · 번호 · 성명 · 성별(남/여) · 분류(체육부장 등) · 비고 — 학생 명렬');
   line('수업_출결', '키 · 날짜 · 교시(1~7) · 학급(학년-반) · 학년 · 반 · 번호 · 성명 · 성별 · 출결상태(출석/결석/지각/조퇴/결과) · 체육복 · 운동화 · 준비물(미지참이면 O) · 도움(학생이 교사를 도운 수업이면 O) · 사유(도운 내용·출결 사유) · 기록시각 · 동기화시각');
-  line('', '→ 같은 날짜·학급은 앱에서 💾 저장할 때마다 덮어써서 하루 1건만 남습니다. 날짜·교시로 수업 흐름을 볼 수 있습니다.');
+  line('', '→ 같은 날짜·학급은 앱에서 💾 저장할 때마다 덮어써서 하루 1건만 남습니다. 날짜·교시로 수업 흐름을 볼 수 있습니다. (학급은 1-11 같은 글자로 저장됩니다)');
+  line('수업_출결_누계', '학급 · 학년 · 반 · 번호 · 성명 · 성별 · 수업일수 · 출석 · 결석 · 지각 · 조퇴 · 결과 · 체육복 · 운동화 · 준비물 · 복장위반누적 · 도움 · 갱신시각');
+  line('', '→ 학생별 전체 기간 출결 누계입니다. 복장위반누적은 체육복·운동화·준비물 중 하나라도 미지참(O)인 수업(날짜) 수입니다. 처음 볼 때 이 표로 경향을 잡으세요.');
   line('수업_평가', '키 · 학급 · 학년 · 반 · 번호 · 성명 · 성별 · 영역명 · 회차 · 차시번호 · 항목명 · 결과값 · 생기부가중치 · 가중치사유 · 기록시각 · 동기화시각 · 만점');
   line('', '→ 한 줄 = 학생 1명의 한 영역(예: 축구 롱킥) · 한 회차(1회차) · 한 칸(차시번호, 항목명 예: 1차)의 결과입니다.');
   line('', '→ 결과값은 ① 성공/실패(예: 성공, 실패) 또는 ② 숫자(예: 8.5)입니다. 영역·회차·항목명을 함께 읽으면 무엇을 몇 번 했는지 알 수 있습니다.');
@@ -15600,6 +15823,7 @@ function buildLlmSheet_(ss) {
     '3) 생기부 가중치는 교사가 최상·상·중·하·최하로 남긴 관찰 강도다. 최상·상은 더 구체적으로 쓸 학생이다.',
     '3-1) 가중치사유는 교사가 평가 중 추가로 관찰해 적은 내용이다. 그 장면을 문장의 근거로 쓰고, 없는 내용은 만들지 마라.',
     '4) 수업_출결의 체육복·운동화·준비물은 미지참이면 O, 도움은 학생이 교사를 도운 수업이면 O이며 사유에 무엇을 도왔는지 적혀 있다.',
+    '4-1) 수업_출결_누계의 복장위반누적은 미지참이 하나라도 있던 수업(날짜) 수다. 세특에서는 "체육복 미지참 2회"처럼 횟수로만 쓰고, 없는 사유를 만들지 마라.',
     '5) 빈칸은 "기록하지 않음"이다. 0이나 실패로 바꾸지 마라.',
     '',
     '[작성 규칙]',
@@ -15628,7 +15852,7 @@ function buildLlmSheet_(ss) {
   line('여러 과목', '과목별 시트를 각각 첨부하고 "과목별로 따로 쓰지 말고 한 학생 안에서 과목 간 공통점을 묶어라"라고 지시하면 종합의견이 됩니다.');
 
   sec('5. 참고');
-  line('다시 계산', '수업_평가_요약은 앱이 수업_평가를 보낼 때마다 자동으로 다시 계산됩니다. 직접 고치지 마세요.');
+  line('다시 계산', '수업_평가_요약 · 수업_출결_누계는 앱이 기록을 보낼 때마다 자동으로 다시 계산됩니다. 직접 고치지 마세요.');
   line('시트가 안 보이면', 'Apps Script 편집기에서 setupAll() 을 한 번 실행하면 이 안내 시트와 나머지 시트가 다시 만들어집니다.');
 
   sh.getRange(1, 1, rows.length, 2).setValues(rows);
@@ -15675,11 +15899,18 @@ function setupAll() {
     else sheet_(t, SHEETS[t]);
   });
   try { rebuildEvalSummary_(); } catch (e) {}
+  /* v1.7 : 예전에 날짜로 저장된 학급을 글자로 되돌리고, 수업_출결 누계를 다시 계산 */
+  var nFix = 0;
+  try { nFix += normalizeClassCol_(ss.getSheetByName('수업_출결'), '학급'); } catch (e) {}
+  try { nFix += normalizeClassCol_(ss.getSheetByName('수업_평가'), '학급'); } catch (e) {}
+  try { nFix += normalizeClassCol_(ss.getSheetByName(EVAL_SUMMARY_SHEET), '학급'); } catch (e) {}
+  try { rebuildAttSummary_(); } catch (e) {}
   ensureOrder_(ss);
   var nProt = 0;
   try { nProt = protectAllHeads_(ss); } catch (e) {}
   Logger.log('수업 과정 시트를 준비했습니다: ' + SHEET_ORDER.join(' → '));
   Logger.log('제목 행 보호(range protection · 경고만)를 ' + nProt + '개 시트에 걸었습니다.');
+  Logger.log('학급이 날짜로 저장돼 있던 칸 ' + (nFix > 0 ? nFix : 0) + '개를 글자(1-11)로 되돌렸습니다.');
   Logger.log('앱의 [교사관리 → 구글 시트 자동저장 → 연결 테스트]를 눌러 확인하세요.');
 }
 
@@ -18943,6 +19174,10 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
 </script>
 <script>
 /* ============================================================
+   v3.3.9 : 교과모드 → 수업 과정
+            · 출결 : 학생 줄 오른쪽 [복장 N] 배지 — 복장위반 누적 횟수 (누르면 날짜·교시·항목 내역)
+            · 출결 상단 합계 줄에 학급 전체 '복장위반 누적 N회'
+            · Apps Script v1.7 : 수업_출결_누계 시트 · 학급(1-11) 글자 저장/복구
    v3.1.0 : 교과모드 → 수업 과정
             · PAPS 탭 신설 (출결 · 평가 · PAPS · 교사관리)
                 - 번호 · 이름 · 성별(있으면) + 10칸 (앞 8칸은 이름 수정 가능 · 뒤 2칸 신장(cm)·체중(kg) 고정)
@@ -19201,6 +19436,45 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     var k = date + '|' + key + '|' + no;
     if (!C.att[k]) C.att[k] = { st: '출석', g: {}, helpOn: false, help: '' };
     return normAtt(C.att[k]);
+  }
+  /* v3.3.9 : 복장위반 누적 — 저장된 수업(날짜)마다 체육복·운동화·준비물 중 하나라도
+     미지참(O)이면 1회로 센다. (한 수업에서 두 가지를 빠뜨려도 1회, 항목별 횟수는 따로 센다)
+     아직 💾 저장하지 않은 날은 시트에 없으므로 세지 않는다 — 앱과 시트의 기준을 같게. */
+  function gearMapOf(key) {
+    var map = {};
+    var list = studentsOf(key);
+    list.forEach(function (st) {
+      var o = { n: 0, items: {}, list: [] };
+      GEAR.forEach(function (g) { o.items[g] = 0; });
+      map[st.no] = o;
+    });
+    Object.keys(C.att || {}).forEach(function (k) {
+      var p = String(k).split('|');
+      if (p.length < 3 || p[1] !== key) return;
+      var o = map[+p[2]];
+      if (!o) return;
+      var d = attDayOf(p[0], key);
+      if (!d) return;                       /* 저장된 수업만 */
+      var r = normAtt(C.att[k]);
+      if (!r || !r.g) return;
+      var hit = GEAR.filter(function (g) { return !!r.g[g]; });
+      if (!hit.length) return;
+      o.n++;
+      hit.forEach(function (g) { o.items[g]++; });
+      o.list.push({ date: p[0], pr: (r.pr || d.pr || ''), items: hit });
+    });
+    Object.keys(map).forEach(function (no) {
+      map[no].list.sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
+    });
+    return map;
+  }
+  function gearItemsText(g) {
+    return GEAR.map(function (x) { return x + ' ' + ((g.items && g.items[x]) || 0) + '회'; }).join(' · ');
+  }
+  function gearTotalOf(gm) {
+    var t = 0;
+    Object.keys(gm || {}).forEach(function (n) { t += (gm[n] && gm[n].n) || 0; });
+    return t;
   }
   /* v3.0.6 : 평가 기록 = { v: { '영역ID|회차|칸': '성공'|'실패'|'8.5' },
                       wt: { '영역ID|회차': { w: 0~5, wr: '관찰 사유' } }, rec: '기록시각' }
@@ -19494,6 +19768,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     var key = activeKey(), list = studentsOf(key);
     var date = C.active.date || today();
     var box = $('m3cAttRows'), emp = $('m3cAttEmpty');
+    var gm = key ? gearMapOf(key) : {};     /* v3.3.9 : 복장위반 누적 */
     fillPeriodSel();
     if (!list.length) {
       box.innerHTML = '';
@@ -19532,6 +19807,13 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
         html.push('<button type="button" class="m3c-gear' + (on ? ' on' : '') + '" data-gear="' + esc(g) +
           '" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + esc(g) + ' 미지참">' + esc(g) + '</button>');
       });
+      /* v3.3.9 : 복장위반 누적 배지 — 저장된 수업 기준 */
+      var gh = gm[st.no] || { n: 0, items: {}, list: [] };
+      if (gh.n) {
+        html.push('<button type="button" class="m3c-gn" data-act="gearhist" data-no="' + st.no +
+          '" aria-label="' + esc(st.name) + ' 복장위반 누적 ' + gh.n + '회" title="복장위반 누적 ' + gh.n +
+          '회 — ' + esc(gearItemsText(gh)) + ' (누르면 날짜별 내역)">복장 ' + gh.n + '</button>');
+      }
       html.push('</div></div>');
       html.push('<div class="m3c-grp help" role="group" aria-label="' + esc(st.name) + ' 도움">');
       html.push('<button type="button" class="m3c-helpbtn' + (helpOn ? ' on' : '') + '" data-act="help" data-no="' + st.no +
@@ -19543,11 +19825,11 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       html.push('</div>');
     });
     box.innerHTML = html.join('');
-    renderAttSum(key, list, date);
+    renderAttSum(key, list, date, gm);
     renderAttSaved(key, date);
   }
 
-  function renderAttSum(key, list, date) {
+  function renderAttSum(key, list, date, gm) {
     var cnt = {}, gearCnt = {}, helpN = 0;
     list.forEach(function (st) {
       var r = attGet(date, key, st.no);
@@ -19564,6 +19846,9 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     var gn = GEAR.map(function (g) { return gearCnt[g] ? (g + ' <b>' + gearCnt[g] + '</b>') : ''; }).filter(Boolean);
     if (gn.length) parts.push('<span>미지참 ' + gn.join(' · ') + '</span>');
     if (helpN) parts.push('<span>도움 <b>' + helpN + '</b></span>');
+    /* v3.3.9 : 학급 전체 복장위반 누적 (저장된 수업 기준) */
+    var gt = gearTotalOf(gm);
+    if (gt) parts.push('<span>복장위반 누적 <b>' + gt + '</b>회</span>');
     $('m3cSum').innerHTML = parts.join('');
   }
 
@@ -19739,6 +20024,33 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     renderAtt();
     if (TAB === 'eval') renderEval();
     toast(v ? ('분류를 ‘' + v + '’로 저장했습니다.') : '분류를 지웠습니다.');
+  }
+
+  /* v3.3.9 : 복장위반 누적 — 날짜별 내역 팝업 */
+  function openGearDialog(no) {
+    var key = activeKey();
+    var gm = gearMapOf(key);
+    var g = gm[no] || { n: 0, items: {}, list: [] };
+    var nm = studentName(key, no);
+    var html = '';
+    if (!g.n) {
+      html = '<p><b>' + esc(no + '. ' + nm) + '</b> 학생은 저장된 수업에 복장위반(체육복·운동화·준비물 미지참) 기록이 없습니다.</p>';
+    } else {
+      html = '<p><b>' + esc(no + '. ' + nm) + '</b> 학생의 복장위반 누적 <b>' + g.n + '회</b>입니다.</p>';
+      html += '<div class="m3c-gnsum">' + GEAR.map(function (x) {
+        return '<span>' + esc(x) + ' <b>' + ((g.items && g.items[x]) || 0) + '</b>회</span>';
+      }).join('') + '</div>';
+      html += '<div class="m3c-gnlist" role="list">';
+      g.list.forEach(function (d) {
+        html += '<div class="row" role="listitem"><span class="d">' + esc(d.date) + '</span>' +
+          '<span class="p">' + esc(d.pr ? d.pr + '교시' : '') + '</span>' +
+          '<span class="i">' + esc(d.items.join(' · ')) + '</span></div>';
+      });
+      html += '</div>';
+      html += '<div class="hint">체육복·운동화·준비물 중 하나라도 미지참(O)인 수업을 1회로 셉니다. (💾 저장한 수업만) ' +
+        '같은 내용이 구글 시트 <b>수업_출결_누계</b> 탭에 학생별로 정리됩니다.</div>';
+    }
+    dialog({ icon: '🧥', title: '복장위반 누적', body: html, buttons: [{ label: '닫기', cls: 'yes' }] });
   }
 
   /* ============================================================
@@ -22729,7 +23041,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     flushTimer = setTimeout(function () { flush(true); }, 700);
   }
   function post(type, records) {
-    var body = JSON.stringify({ app: 'class-course', version: '1.4', token: C.sync.token, type: type, headers: POST_HEADERS[type] || HEADERS[type], records: records });
+    var body = JSON.stringify({ app: 'class-course', version: '1.7', token: C.sync.token, type: type, headers: POST_HEADERS[type] || HEADERS[type], records: records });
     return fetch(C.sync.url, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -22873,7 +23185,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
         { label: '닫기' },
         {
           label: '⬇ 파일로 받기', onClick: function () {
-            downloadText('수업과정_구글시트_연동_AppsScript_v1.6.txt', code);
+            downloadText('수업과정_구글시트_연동_AppsScript_v1.7.txt', code);
             toast('스크립트 파일을 내려받았습니다.');
           }
         },
@@ -23015,6 +23327,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       var act = b.getAttribute('data-act');
       if (act === 'cls') { openClsDialog(no); return; }
       if (act === 'help') { openHelpDialog(no); return; }
+      if (act === 'gearhist') { openGearDialog(no); return; }   /* v3.3.9 */
       var st = b.getAttribute('data-st');
       if (st) { setStatus(no, st); return; }
       var g = b.getAttribute('data-gear');
