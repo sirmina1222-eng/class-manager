@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.3.7</title>
+<title>학급관리 v3.3.8</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -1173,6 +1173,9 @@ iframe.preview{position:absolute;top:0;left:0;border:0;background:#fff;box-shado
 }
 
 /* ============================================================
+   v3.3.8 : 전달사항 칠판 '출결확인서류 미제출' 명단 팝업에 [확인] 열(X/O 토글) 추가 —
+            칸을 눌러 O로 바꿔도 팝업 안에서만 바뀌고(실수 대비), 아래 [저장]을 눌러야
+            누계·칠판 집계에 반영 · 저장하지 않고 닫으면(✕·바깥·ESC) 그대로 되돌아감
    v3.3.7 : 내보내기(미리보기·PDF) 좌석 배치도 칸 왼쪽 위 번호를 7.6pt → 11pt 로 훨씬 크게
             (굵게 · 진한 색 #1f2937) · 번호 띠(4.6mm)를 비워 두고 배지·이름은 그 아래 가운데로
    v3.3.6 : 내보내기(미리보기·PDF) 명렬표에서 자치회장·자치부회장 세로 표기를 없앰 —
@@ -1449,12 +1452,34 @@ body.is-locked{overflow:hidden}
 .unsub-table .kind .adt.r-기타{background:#f2f4f8;color:#465061}
 .unsub-table .memo{color:#41506b}
 .unsub-table .memo .none{color:#c2c9d6}
+/* v3.3.8 : 사유 오른쪽 [확인] 열 — X(미제출) ↔ O(제출) 토글 · 저장을 눌러야 반영 */
+.unsub-table .ck{width:62px;text-align:center}
+.unsub-table th.ck{background:#e7eefc;color:#1b3f8f}
+.unsub-ck{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:46px;height:32px;border-radius:9px;
+  font-size:15px;font-weight:900;line-height:1;letter-spacing:0;
+  border:1.5px solid #d7e0f2;background:#f3f5fa;color:#8a94a8;
+  transition:background .12s,border-color .12s,color .12s,transform .06s;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;
+}
+.unsub-ck:hover{background:#e9edf6;border-color:#c2cde2}
+.unsub-ck:active{transform:scale(.94)}
+.unsub-ck.o{background:#e6f7ee;border-color:#8ed6b0;color:#15803d;box-shadow:0 1px 2px rgba(21,128,61,.16)}
+.unsub-ck.o:hover{background:#d9f2e5;border-color:#6fc99b}
 @media (max-width:520px){
   .unsub-table{font-size:11px}
   .unsub-table .nm{width:64px}
   .unsub-table .dt{width:78px}
   .unsub-table .kind{width:84px}
+  .unsub-table .ck{width:52px}
+  .unsub-ck{width:42px;height:30px;font-size:14px}
   .unsub-table th:nth-child(1),.unsub-table td:nth-child(1){display:none}
+}
+/* v3.3.8 : 좁은 화면에서는 안내를 한 줄로 비우고 [저장]을 누르기 쉽게 폭을 넓힌다 */
+@media (max-width:560px){
+  #unsubModal .sheet-foot .grow{flex:1 1 100%}
+  #unsubModal #unsubSaveBtn{flex:1 1 100%;min-height:44px}
 }
 .gitem .who[data-gopen]{cursor:pointer}
 .gitem .who[data-gopen]:hover{color:var(--brand-3);text-decoration:underline}
@@ -3261,7 +3286,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.3.7</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.3.8</span></h1>
       <p>쓸 모드를 고르세요. 어느 모드에서든 위쪽 <b>🏠</b> 버튼을 누르면 이 화면으로 돌아옵니다.</p>
     </div>
     <div class="m3-cards">
@@ -4683,7 +4708,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 </div>
 
 <!-- ============ 체험학습 팝업 ============ -->
-<!-- ============ 출결확인서류 미제출 명단 (v3.3.5) ============ -->
+<!-- ============ 출결확인서류 미제출 명단 (v3.3.5 · v3.3.8 확인 O/X + 저장) ============ -->
 <div class="modal" id="unsubModal" hidden>
   <div class="sheet">
     <div class="sheet-head">
@@ -4692,11 +4717,11 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
     </div>
     <div class="sheet-body">
       <div class="unsub-wrap" id="unsubList"></div>
-      <div class="help" style="margin-top:8px">저장된 <b>모든 날짜</b>의 출결에서 증빙서류를 <b>X(미제출)</b>로 둔 건을 모았습니다. <b>미인정</b> 결석·지각·조퇴·결과는 서류 대상이 아니므로 빼고 셉니다. 누계 탭에서 <b>O</b>로 바꾸면 이 명단에서 바로 사라집니다.</div>
+      <div class="help" style="margin-top:8px">저장된 <b>모든 날짜</b>의 출결에서 증빙서류를 <b>X(미제출)</b>로 둔 건을 모았습니다. <b>미인정</b> 결석·지각·조퇴·결과는 서류 대상이 아니므로 빼고 셉니다. 서류를 받은 학생은 오른쪽 <b>확인</b> 칸을 눌러 <b>X → O</b>로 바꾼 뒤 아래 <b>저장</b>을 누르세요. (<b>누계</b> 탭에도 <b>O</b>로 표시됩니다)</div>
     </div>
     <div class="sheet-foot">
-      <div class="grow"></div>
-      <button class="btn primary" id="unsubGoBtn">누계 탭에서 O/X 바꾸기</button>
+      <div class="grow help" id="unsubPendNote"></div>
+      <button class="btn primary" id="unsubSaveBtn">저장</button>
     </div>
   </div>
 </div>
@@ -5007,7 +5032,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-06 v3.3.7';
+var APP_VERSION = '2026-12-06 v3.3.8';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
@@ -5100,6 +5125,9 @@ var ui = {
   docPreview: null,
   tripNo: null,
   tripDraft: null,
+  /* v3.3.8 : 미제출 명단 팝업의 확인(O/X) 임시 상태 — 저장을 눌러야 반영 */
+  unsubItems: null,
+  unsubDraft: null,
   selectedSeat: -1,
   recDraft: {},
   recTimer: {},
@@ -12338,19 +12366,24 @@ function bindChalk(){
   el('chalkUnsub').addEventListener('click', function(e){
     if(e.target.closest('[data-unsubopen]')){ openUnsubModal(); }
   });
-  /* v3.3.5 : 미제출 명단 팝업 → 누계 탭에서 그 날짜의 O/X를 바로 바꾼다 */
-  var unsubGo = el('unsubGoBtn');
-  if(unsubGo) unsubGo.addEventListener('click', function(){
-    var items = unsubmittedList();
-    if(items.length){
-      var p = items[0].d.split('-');
-      ui.attY = +p[0]; ui.attM = +p[1]; ui.attD = +p[2];
-    }
-    closeModal('unsubModal');
-    ui.attSub = 'att';
-    switchTab('att');
-    renderAttTab();
+  /* v3.3.8 : 미제출 명단 팝업 — 확인 칸 X/O는 팝업 안 임시 상태 · [저장]을 눌러야 반영 */
+  var unsubBox = el('unsubList');
+  if(unsubBox) unsubBox.addEventListener('click', function(e){
+    var b = e.target.closest('[data-unsubck]');
+    if(!b) return;
+    var k = proofKey(b.dataset.ckd, +b.dataset.ckno);
+    if(!ui.unsubDraft) ui.unsubDraft = {};
+    var on = !ui.unsubDraft[k];
+    ui.unsubDraft[k] = on;
+    b.classList.toggle('o', on);
+    b.classList.toggle('x', !on);
+    b.textContent = on ? 'O' : 'X';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.title = '눌러서 서류 제출 여부 ' + (on ? 'X(미제출)' : 'O(제출)') + '로 바꾸기';
+    renderUnsubFoot();
   });
+  var unsubSave = el('unsubSaveBtn');
+  if(unsubSave) unsubSave.addEventListener('click', saveUnsubModal);
   el('chalkPrev').addEventListener('click', function(){ chalkStep(-1); });
   el('chalkNext').addEventListener('click', function(){ chalkStep(1); });
   el('chalkNewBtn').addEventListener('click', function(){ openBoardEditor(); });
@@ -14310,11 +14343,13 @@ function renderChalkUnsub(){
 function renderUnsubModal(){
   var box = el('unsubList');
   if(!box) return;
-  var items = unsubmittedList();
+  /* v3.3.8 : 팝업을 열 때의 명단을 그대로 쓴다. O로 바꾼 건도 저장 전까지 명단에 남는다. */
+  var items = ui.unsubItems || unsubmittedList();
   var s = unsubSummary(items);
   el('unsubSub').textContent = items.length ? (' · ' + s.who + '명 · ' + items.length + '건') : '';
   if(!items.length){
     box.innerHTML = '<div class="empty-note" style="padding:24px 12px;text-align:center">✅ 지금은 미제출 기록이 없습니다.</div>';
+    renderUnsubFoot();
     return;
   }
   var rows = items.map(function(x){
@@ -14324,15 +14359,71 @@ function renderUnsubModal(){
       '<td class="nm">' + esc(st.name) + '</td>' +
       '<td class="dt">' + esc(monthDayKo(x.d)) + '<span class="wd">(' + esc(weekdayKo(x.d)) + ')</span></td>' +
       '<td class="kind"><span class="adt r-' + esc(x.reason || x.type) + '">' + esc(x.label) + '</span></td>' +
-      '<td class="memo">' + (x.memo ? esc(x.memo) : '<span class="none">–</span>') + '</td></tr>';
+      '<td class="memo">' + (x.memo ? esc(x.memo) : '<span class="none">–</span>') + '</td>' +
+      '<td class="ck">' + unsubCkHtml(x.d, x.no) + '</td></tr>';
   }).join('');
   box.innerHTML = '<table class="unsub-table">' +
-    '<thead><tr><th>번</th><th>이름</th><th>날짜</th><th>구분</th><th>사유</th></tr></thead>' +
+    '<thead><tr><th>번</th><th>이름</th><th>날짜</th><th>구분</th><th>사유</th><th class="ck">확인</th></tr></thead>' +
     '<tbody>' + rows + '</tbody></table>';
+  renderUnsubFoot();
 }
+/* v3.3.8 : 확인 칸 버튼 (X = 미제출 · O = 제출) */
+function unsubCkHtml(d, no){
+  var on = !!(ui.unsubDraft && ui.unsubDraft[proofKey(d, no)]);
+  return '<button type="button" class="unsub-ck ' + (on ? 'o' : 'x') + '"' +
+    ' data-unsubck="1" data-ckd="' + esc(d) + '" data-ckno="' + no + '"' +
+    ' aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="서류 확인 ' + (on ? 'O(제출)' : 'X(미제출)') + ' — 눌러서 바꾸기"' +
+    ' title="눌러서 서류 제출 여부 ' + (on ? 'X(미제출)' : 'O(제출)') + '로 바꾸기">' + (on ? 'O' : 'X') + '</button>';
+}
+function unsubDraftCount(){
+  var n = 0;
+  if(ui.unsubDraft) Object.keys(ui.unsubDraft).forEach(function(k){ if(ui.unsubDraft[k]) n++; });
+  return n;
+}
+function renderUnsubFoot(){
+  var note = el('unsubPendNote');
+  if(!note) return;
+  var n = unsubDraftCount();
+  note.innerHTML = n
+    ? '<b>O</b>로 바꾼 <b>' + n + '건</b> · <b>저장</b>을 눌러야 반영됩니다. 그냥 닫으면 바뀐 것이 없어집니다.'
+    : '확인 칸을 눌러 <b>O</b>로 바꾼 뒤 <b>저장</b>을 눌러야 반영됩니다. 그냥 닫으면 바뀐 것이 없어집니다.';
+}
+/* v3.3.8 : 팝업을 열면 확인 칸은 모두 X에서 시작한다. (닫았다 다시 열면 X로 되돌아감) */
 function openUnsubModal(){
+  var items = unsubmittedList();
+  ui.unsubItems = items;
+  ui.unsubDraft = {};
+  items.forEach(function(x){ ui.unsubDraft[proofKey(x.d, x.no)] = false; });
   renderUnsubModal();
   el('unsubModal').hidden = false;
+}
+/* v3.3.8 : [저장] — O로 바꾼 건만 실제 state.proof 에 반영하고 기기 저장·구글 시트 동기화 */
+function saveUnsubModal(){
+  var items = ui.unsubItems || [];
+  if(!items.length){ closeModal('unsubModal'); return; }
+  if(!state.proof) state.proof = {};
+  var o = 0, changed = 0;
+  items.forEach(function(it){
+    var k = proofKey(it.d, it.no);
+    var want = !!(ui.unsubDraft && ui.unsubDraft[k]);
+    var had = !!state.proof[k];
+    if(want){ if(!had) changed++; state.proof[k] = true; o++; }
+    else if(had){ delete state.proof[k]; changed++; }
+  });
+  var total = items.length;
+  if(!changed){
+    /* 아무것도 바뀌지 않았으면 저장하지 않고 닫는다 (기록은 그대로) */
+    closeModal('unsubModal');
+    ui.unsubDraft = null; ui.unsubItems = null;
+    toast('O로 바꾼 항목이 없어 그대로 두었습니다.');
+    return;
+  }
+  save();                       /* 기기(localStorage) 저장 + 구글 시트 동기화 */
+  closeModal('unsubModal');
+  ui.unsubDraft = null; ui.unsubItems = null;
+  renderChalkUnsub();           /* 칠판 미제출 인원·건수 바로 줄어든다 */
+  renderAttTab();               /* 누계 탭에도 O로 표시 */
+  toast('출결확인서류 제출 O ' + o + '건 저장 · 미제출 ' + (total - o) + '건', 2400);
 }
 
 /* ---------- 교사관리 : 비밀번호 현재 상태 ---------- */
@@ -14351,6 +14442,8 @@ function renderPinCard(){
 function closeModal(id){
   var m = el(id);
   if(m) m.hidden = true;
+  /* v3.3.8 : 미제출 명단 팝업을 닫으면 저장하지 않은 확인(O/X) 상태는 버린다 */
+  if(id === 'unsubModal'){ ui.unsubDraft = null; ui.unsubItems = null; }
   /* v3.1.2 : 전달사항 팝업을 닫으면(✕ · 저장 · 삭제 · ESC · 바깥 누르기) 받아쓰기도 멈춘다 */
   if(id === 'boardEditModal' && typeof cbDictStop === 'function'){ try{ cbDictStop(true); }catch(e){} }
 }
