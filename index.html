@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.2.3</title>
+<title>학급관리 v3.3.0</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -3011,6 +3011,152 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   .cb-lrow .m3c-dict{padding:0 9px;font-size:11.5px}
 }
 
+
+/* ============================================================
+   v3.3.0 : 담임모드 조회 탭 — 전달사항 / 학급시간표 2분할
+     · 왼쪽 = 전달사항 칠판(콤팩트) · 오른쪽 = 학급시간표 판
+     · 두 칸 높이를 같게 늘리고, 아래 좌석배치도가 한 화면에 남게 한다
+   ============================================================ */
+.chalk-split{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:12px;align-items:stretch;margin-bottom:10px}
+.chalk-split>.card{margin-bottom:0;min-width:0}
+.chalk-split .chalk-card{display:flex;min-width:0}
+.chalk-split .chalk-board{width:100%;display:flex;flex-direction:column}
+.chalk-split .chalk-main{flex:0 0 auto}
+
+/* 내용 확인 줄 */
+.chalk-checkrow{display:flex;align-items:center;gap:8px;padding:6px 10px 0;position:relative;z-index:2}
+.chalk-checkrow .chk-hint{font-size:10.5px;font-weight:700;color:#b3c9a9;letter-spacing:-.1px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.chalk-btn.chk{background:#3f8f68;border-color:#63b98d;color:#fff;min-height:32px;padding:5px 12px;
+  box-shadow:0 1px 6px rgba(0,0,0,.18);flex:0 0 auto}
+.chalk-btn.chk:hover{background:#4aa176}
+/* 좁은 칠판 — 버튼 긴 이름은 짧은 이름으로 */
+.chalk-btn .sm{display:none}
+@media (max-width:1050px){
+  .chalk-btn .lg{display:none}
+  .chalk-btn .sm{display:inline}
+}
+.chalk-split .chalk-unsub{margin:6px 10px 0;max-width:none}
+
+/* ---------- 오른쪽 : 학급시간표 판 ---------- */
+.tt-card{padding:0;border:0;background:transparent;box-shadow:none;display:flex;min-width:0}
+.tt-board{
+  position:relative;width:100%;display:flex;flex-direction:column;border-radius:16px;
+  padding:0 0 10px;overflow:hidden;color:#f1f6e8;
+  background:
+    radial-gradient(120% 150% at 10% -10%, rgba(255,255,255,.08), transparent 58%),
+    radial-gradient(90% 120% at 100% 110%, rgba(0,0,0,.16), transparent 60%),
+    linear-gradient(158deg,#1d4d35 0%,#21543b 52%,#24593e 100%);
+  box-shadow:0 8px 22px rgba(16,42,30,.22), inset 0 1px 0 rgba(255,255,255,.07), inset 0 0 42px rgba(0,0,0,.18);
+}
+.tt-board::before{
+  content:'';position:absolute;inset:0;pointer-events:none;opacity:.45;
+  background-image:
+    repeating-linear-gradient(101deg, rgba(255,255,255,.04) 0 1px, transparent 1px 9px),
+    radial-gradient(55% 38% at 74% 88%, rgba(255,255,255,.09), transparent 72%);
+}
+.tt-board::after{
+  content:'';position:absolute;left:0;right:0;bottom:0;height:11px;
+  background:linear-gradient(180deg,#9a6534 0%,#7a4d24 45%,#5d3918 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 -1px 0 rgba(0,0,0,.3);
+}
+.tt-top{display:flex;align-items:center;gap:7px;padding:9px 11px 5px;flex-wrap:wrap;position:relative;z-index:2}
+.tt-name{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;letter-spacing:-.1px;color:#f5f9ec;white-space:nowrap}
+.tt-name .dot{width:8px;height:8px;border-radius:50%;background:#ffe08a;box-shadow:0 0 9px rgba(255,224,138,.85)}
+.tt-seg{display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16)}
+.tt-segbtn{padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;color:#dfeacf;background:transparent;white-space:nowrap}
+.tt-segbtn:hover{background:rgba(255,255,255,.12)}
+.tt-segbtn.on{background:#3f8f68;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.22)}
+.tt-stamp{font-size:10px;font-weight:800;color:#c3d6bd;white-space:nowrap;margin-left:auto;letter-spacing:-.2px}
+.tt-refresh{height:26px;min-width:26px;padding:0 7px;border-radius:8px;border:1px solid rgba(255,255,255,.24);
+  background:rgba(255,255,255,.06);color:#eaf3da;font-size:11px;font-weight:800;
+  display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;white-space:nowrap}
+.tt-refresh .rf-ic{font-size:12px;line-height:1}
+.tt-refresh:hover{background:rgba(255,255,255,.18)}
+.tt-refresh.loading{animation:ttSpin .9s linear infinite}
+@keyframes ttSpin{to{transform:rotate(360deg)}}
+
+.tt-main{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex;padding:0 8px 2px}
+.tt-tbl{width:100%;height:100%;border-collapse:collapse;table-layout:fixed;font-size:10.5px;line-height:1.1}
+.tt-tbl thead th{font-size:10.5px;font-weight:800;color:#e2edda;padding:0 0 3px;border-bottom:1px solid rgba(255,255,255,.26);white-space:nowrap}
+.tt-tbl thead th small{font-size:8.5px;font-weight:800;color:#a9c3a0;margin-left:1px;letter-spacing:0}
+.tt-tbl th.tt-hc{width:30px;font-size:9.5px;color:#b7cdb0;font-weight:800}
+.tt-tbl th.tt-pc{width:30px;font-size:10px;font-weight:800;color:#c8dcc0;
+  border:1px solid rgba(255,255,255,.10);border-left:0}
+.tt-tbl td.tt-cell{border:1px solid rgba(255,255,255,.13);padding:0 2px;text-align:center;
+  color:#f2f8ea;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;vertical-align:middle}
+.tt-tbl td.tt-cell b{font-weight:800;font-size:10.5px;letter-spacing:-.2px}
+.tt-tbl td.tt-cell span{font-size:9px;font-weight:700;color:#bdd3b4;margin-left:2px}
+.tt-tbl td.tt-cell .nil{color:rgba(255,255,255,.20);font-style:normal}
+.tt-tbl td.tt-cell.chg{background:#FEF08A;border-color:#EAB308;color:#3a2f05;cursor:pointer;
+  box-shadow:inset 0 0 0 1px #EAB308}
+.tt-tbl td.tt-cell.chg span{color:#7a5c00}
+.tt-tbl td.tt-cell.chg:hover{background:#fde96b}
+.tt-tbl tbody tr:hover td.tt-cell{background:rgba(255,255,255,.07)}
+.tt-tbl tbody tr:hover td.tt-cell.chg{background:#fde96b}
+
+.tt-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:5px;text-align:center;padding:2px 12px;color:#cfe0c6}
+.tt-empty .em{font-size:18px;line-height:1;opacity:.9}
+.tt-empty b{font-size:11.5px;font-weight:800;color:#f4f9ea;letter-spacing:-.2px}
+.tt-empty span{font-size:10px;font-weight:700;line-height:1.5;color:#b9cdb0}
+.tt-empty button{margin-top:3px;padding:3px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.3);
+  background:rgba(255,255,255,.1);color:#eef6e3;font-size:10.5px;font-weight:800}
+
+/* 칸 설명 (클릭) */
+.tt-tip{position:fixed;z-index:90;min-width:150px;max-width:240px;background:#fff;color:var(--ink);
+  border:1px solid var(--line-2);border-radius:11px;box-shadow:0 10px 26px rgba(20,30,50,.22);
+  padding:9px 11px;font-size:11.5px;line-height:1.55}
+.tt-tip b{display:block;font-size:12px;margin-bottom:3px;letter-spacing:-.2px}
+.tt-tip .row{display:flex;gap:6px}
+.tt-tip .k{color:var(--ink-3);font-weight:800;flex:0 0 auto}
+.tt-tip .chgv{color:#8a6100;font-weight:800}
+
+/* 내용 확인 팝업 */
+.cv-body{white-space:pre-wrap;word-break:break-word;font-size:13.5px;line-height:1.7;color:var(--ink-2);
+  background:#f7f9fd;border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+  min-height:110px;max-height:46vh;overflow:auto}
+.cv-body.is-empty{color:var(--ink-3);font-weight:700}
+.cv-files{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cv-file{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:12px;
+  padding:7px 10px;background:#fff;max-width:100%;min-width:170px;text-align:left}
+.cv-file:hover{border-color:var(--brand);background:#f6faff}
+.cv-file .ic{width:38px;height:38px;border-radius:9px;background:#eef2fa;display:grid;place-items:center;
+  font-size:17px;overflow:hidden;flex:0 0 auto;color:var(--ink-2)}
+.cv-file .ic img{width:100%;height:100%;object-fit:cover;display:block}
+.cv-file .tx{display:flex;flex-direction:column;gap:1px;min-width:0}
+.cv-file .tx b{font-size:12px;font-weight:800;color:var(--ink);max-width:180px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv-file .tx span{font-size:10.5px;font-weight:700;color:var(--ink-3)}
+.cv-file .go{font-size:10.5px;font-weight:900;color:var(--brand);margin-left:auto;flex:0 0 auto}
+.cv-nofile{font-size:11.5px;color:var(--ink-3);font-weight:700;padding:2px}
+
+@media (max-width:900px){
+  .chalk-split{gap:10px}
+  .tt-refresh .rf-tx{display:none}
+  .tt-refresh{padding:0 5px}
+  .tt-name{font-size:12.5px}
+  .tt-stamp{font-size:9.5px}
+  .tt-tbl{font-size:10px}
+  .tt-tbl td.tt-cell b{font-size:10px}
+  .tt-tbl td.tt-cell span{display:none}
+}
+@media (max-width:720px){
+  /* 휴대폰 : 시간표는 칠판 아래로 내린다 */
+  .chalk-split{grid-template-columns:minmax(0,1fr)}
+  .tt-board{min-height:240px}
+}
+
+/* ============================================================
+   v3.3.0 : 수업 과정 → 시간표 '이동 ON/OFF'
+   ============================================================ */
+.m3c-toggle.m3c-mv[aria-pressed="true"]{background:#e8efff;border-color:#bcd0ff;color:#2149a8}
+.m3c-toggle.m3c-mv[aria-pressed="true"] .sw{background:#2f5bd8}
+.m3c-ttwrap.move .m3c-tt .tt-c{cursor:pointer}
+.m3c-ttwrap.move .m3c-tt .tt-c:hover{background:#eaf1ff;box-shadow:inset 0 0 0 2px #7aa2ff}
+.m3c-tt .tt-c.tt-sel{position:relative;background:#dbe6ff;box-shadow:inset 0 0 0 2.5px #2f5bd8}
+.m3c-tt .tt-c.tt-sel::before{content:'1';position:absolute;top:1px;left:2px;font-size:8.5px;font-weight:900;
+  color:#2f5bd8;background:#fff;border-radius:3px;padding:0 2px;line-height:1.35}
 </style>
 </head>
 <body>
@@ -3024,7 +3170,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.2.3</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.3.0</span></h1>
       <p>쓸 모드를 고르세요. 어느 모드에서든 위쪽 <b>🏠</b> 버튼을 누르면 이 화면으로 돌아옵니다.</p>
     </div>
     <div class="m3-cards">
@@ -3301,6 +3447,9 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
         <button type="button" class="m3c-btn" id="m3cTtSubj" title="시간표 칸에 넣을 과목 이름 6개를 정합니다">📘 과목 추가</button>
         <button type="button" class="m3c-toggle" id="m3cTtEdit" aria-pressed="false">
           <span class="sw"></span><span id="m3cTtEditTx">수정 OFF</span>
+        </button>
+        <button type="button" class="m3c-toggle m3c-mv" id="m3cTtMove" aria-pressed="false" title="바꿀 두 칸을 차례로 눌러 과목·학급을 서로 바꿉니다">
+          <span class="sw"></span><span id="m3cTtMoveTx">이동 OFF</span>
         </button>
         <button type="button" class="m3c-btn danger" id="m3cTtClear" title="시간표에 적은 교사 이름과 칸 내용을 모두 지웁니다">전체 지우기</button>
       </div>
@@ -3625,13 +3774,13 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 <!-- ================= 탭 1 ================= -->
 <section class="panel on" id="panel-class">
 <!-- CHALK-BOARD-START -->
+  <div class="chalk-split" id="chalkSplit">
   <div class="card chalk-card" id="chalkCard">
     <div class="chalk-board" id="chalkBoard">
       <div class="chalk-top">
         <div class="chalk-name"><span class="dot" aria-hidden="true"></span>전달사항<small id="chalkClass"></small></div>
         <span class="chalk-spacer"></span>
         <button class="chalk-toggle help-btn chalk" data-help="chalk" title="전달사항 사용법" aria-label="전달사항 도움말">?</button>
-        <button class="chalk-toggle" id="chalkToggle" aria-expanded="true" title="칠판을 접거나 펼칩니다">접기 ▴</button>
       </div>
       <div class="chalk-main">
         <div class="chalk-content">
@@ -3646,6 +3795,10 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
         </div>
         <div class="chalk-side" id="chalkFiles" aria-label="첨부 파일"></div>
       </div>
+      <div class="chalk-checkrow" id="chalkCheckRow">
+        <button type="button" class="chalk-btn chk" id="chalkViewBtn" title="저장된 전달사항 본문과 첨부파일을 팝업으로 봅니다">📖 내용 확인</button>
+        <span class="chk-hint" id="chalkViewHint"></span>
+      </div>
       <div class="chalk-unsub" id="chalkUnsub" hidden></div>
       <div class="chalk-foot">
         <span class="chalk-spacer"></span>
@@ -3653,11 +3806,30 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
           <button class="chalk-btn ch-nav" id="chalkPrev" aria-label="이전 전달사항" title="이전 전달사항">◀</button>
           <button class="chalk-btn ch-nav" id="chalkNext" aria-label="다음 전달사항" title="다음 전달사항">▶</button>
         </span>
-        <button class="chalk-btn ch-yest" id="chalkYestBtn" title="어제(어제가 없으면 직전 날짜) 전달사항을 오늘로 가져옵니다">어제 전달사항</button>
+        <button class="chalk-btn ch-yest" id="chalkYestBtn" title="어제(어제가 없으면 직전 날짜) 전달사항을 오늘로 가져옵니다"><span class="lg">어제 전달사항</span><span class="sm">어제</span></button>
         <button class="chalk-btn primary ch-new" id="chalkNewBtn" title="오늘 전달사항을 적거나 고칩니다">새 전달사항</button>
         <button class="chalk-btn chalk-copy" id="chalkCopyBtn">📋 복사</button>
       </div>
     </div>
+  </div>
+  <!-- 오른쪽 : 학급시간표 -->
+  <div class="card tt-card" id="ttCard">
+    <div class="tt-board" id="ttBoard">
+      <div class="tt-top">
+        <div class="tt-name"><span class="dot" aria-hidden="true"></span>학급시간표</div>
+        <div class="tt-seg" role="group" aria-label="주차 고르기">
+          <button type="button" class="tt-segbtn on" id="ttWeekThis" data-ttweek="이번주" aria-pressed="true">이번 주</button>
+          <button type="button" class="tt-segbtn" id="ttWeekNext" data-ttweek="다음주" aria-pressed="false">다음 주</button>
+        </div>
+        <span class="tt-stamp" id="ttStamp" title="구글 시트에 적힌 마지막 수정 일시">-</span>
+        <button type="button" class="tt-refresh" id="ttRefresh" title="구글 시트에서 학급시간표를 새로 읽습니다" aria-label="새로고침"><span class="rf-ic" aria-hidden="true">🔄</span><span class="rf-tx">새로고침</span></button>
+      </div>
+      <div class="tt-main" id="ttMain">
+        <table class="tt-tbl" id="ttTbl" aria-label="학급시간표"><thead><tr><th class="tt-hc">교시</th></tr></thead><tbody></tbody></table>
+        <div class="tt-empty" id="ttEmpty" hidden></div>
+      </div>
+    </div>
+  </div>
   </div>
 <!-- CHALK-BOARD-END -->
   <div class="class-wrap">
@@ -4544,6 +4716,25 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   </div>
 </div>
 
+<!-- ============ v3.3.0 : 전달사항 내용 확인 (본문 + 첨부) ============ -->
+<div class="modal wide" id="chalkViewModal" hidden>
+  <div class="sheet" style="width:min(760px,100%)">
+    <div class="sheet-head">
+      <div class="t"><b id="cvHead">전달사항</b><span id="cvSub"></span></div>
+      <button class="x-btn" data-close="chalkViewModal" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="cv-body" id="cvBody"></div>
+      <div class="cv-files" id="cvFiles"></div>
+    </div>
+    <div class="sheet-foot">
+      <span class="grow help" id="cvFoot">첨부는 눌러서 크게 볼 수 있습니다.</span>
+      <button class="btn" data-close="chalkViewModal">닫기</button>
+      <button class="btn primary" id="cvEdit">✏️ 새 전달사항</button>
+    </div>
+  </div>
+</div>
+
 <!-- ============ 첨부 문서 보기 팝업 ============ -->
 <div class="modal wide" id="boardFileModal" hidden>
   <div class="sheet">
@@ -4708,7 +4899,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-06 v3.2.3';
+var APP_VERSION = '2026-12-06 v3.3.0';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
@@ -11457,12 +11648,11 @@ function renderChalk(){
   var prevId = ui.chalkItemId;
   ui.chalkItemId = it ? it.id : '';
   if(prevId !== ui.chalkItemId) ui.chalkExpanded = false;
-  wrap.classList.toggle('expanded', !!ui.chalkExpanded);
-  wrap.classList.toggle('collapsed', !!state.board.collapsed);
-  var tg = el('chalkToggle');
-  tg.textContent = state.board.collapsed ? '펼치기 ▾' : '접기 ▴';
-  tg.setAttribute('aria-expanded', state.board.collapsed ? 'false' : 'true');
-  tg.title = state.board.collapsed ? '칠판을 펼칩니다' : '칠판을 접습니다';
+  /* v3.3.0 : 펼치기·접기 토글을 없앴다. 칠판은 늘 콤팩트(머리줄·날짜·내용 확인·미제출·버튼)로 두고,
+     본문 전체와 첨부는 [📖 내용 확인] 팝업에서 본다. */
+  ui.chalkExpanded = false;
+  wrap.classList.remove('expanded');
+  wrap.classList.add('collapsed');
 
   var s = state.settings || {};
   /* 학급·담임은 하드코딩하지 않고 교사관리 설정값을 그대로 따라간다. (고치면 즉시 바뀜) */
@@ -11495,6 +11685,7 @@ function renderChalk(){
   el('chalkCopyBtn').disabled = !it;
   el('chalkYestBtn').disabled = !it && !prevBoardItem();
   renderChalkUnsub();
+  try{ if(window.CV && CV.sync) CV.sync(); }catch(e){}
 }
 function renderChalkJump(arr, cur){
   var sel = el('chalkJump');
@@ -12024,10 +12215,6 @@ function bindChalk(){
   el('cbDict').addEventListener('click', cbDictToggle);
   el('chalkYestBtn').addEventListener('click', chalkYesterday);
   el('chalkCopyBtn').addEventListener('click', chalkCopy);
-  el('chalkToggle').addEventListener('click', function(){
-    state.board.collapsed = !state.board.collapsed;
-    save(); renderChalk();
-  });
   el('chalkMore').addEventListener('click', function(){
     /* v2.8 : 반접힘에서 누르면 칠판을 크게 펼친다 */
     if(state.board.collapsed){ state.board.collapsed = false; ui.chalkExpanded = false; save(); renderChalk(); return; }
@@ -13709,8 +13896,9 @@ var HELP = {
       '<ul>' +
       '<li>조례·종례로 나누지 않고 <b>하루 하나</b>로 적습니다. 예전에 나뉘어 저장된 날은 한 번에 합쳐 보여 줍니다.</li>' +
       '<li><b>새 전달사항</b>을 누르면 <b>오늘 날짜</b>로 엽니다. 날짜·구분을 고르지 않고, 오늘 것을 이미 적어 두었으면 그 내용을 불러와 고칩니다.</li>' +
-      '<li>조회 탭을 열면 전달사항은 <b>접힌 채로</b> 시작합니다. 칠판 오른쪽 위 <b>펼치기 ▾</b>를 누르면 내용이 모두 나옵니다.</li>' +
-      '<li>내용은 칠판 모양 박스에 그대로 나오고, 길면 칸 안에서 내려 보거나 <b>⌄ 더 보기</b>로 펼칩니다.</li>' +
+      '<li>칠판은 늘 <b>콤팩트</b>합니다. 날짜와 미제출 명단만 보이고, 본문 전체는 <b>📖 내용 확인</b>을 눌러 팝업에서 봅니다.</li>' +
+      '<li><b>📖 내용 확인</b> 팝업에는 저장된 본문 전체와 <b>첨부파일</b>이 함께 나옵니다. 사진은 눌러서 크게 보고, PDF·한글은 <b>열기</b>로 확인합니다.</li>' +
+      '<li>칠판 오른쪽 <b>학급시간표</b>에는 이번 주·다음 주 시간표가 나옵니다. 변동(결·보강) 교시는 <b>노란색</b>이고, 누르면 원래 수업을 보여 줍니다.</li>' +
       '<li><b>🗣️ 받아쓰기</b>(내용 줄 맨 오른쪽)를 누르면 말한 내용이 내용 칸에 자동으로 적힙니다. 하는 동안 버튼이 <b>⏹️ 중지</b>로 바뀌고, 저장·삭제하거나 팝업을 닫으면 저절로 멈춥니다. 크롬(Chrome)에서 <b>https</b> 주소로 열 때 동작하고, 소리를 저장하지 않고 음성 인식 하나만 씁니다.</li>' +
       '<li><b>어제 전달사항</b>을 누르면 어제(어제가 없으면 직전 날짜) 내용을 오늘로 가져옵니다. 아직 끝나지 않은 전달은 그대로 이어 적으면 됩니다.</li>' +
       '<li>◀ ▶ 로 지난 전달사항을 넘겨 보고, 날짜 옆 목록에서 바로 고를 수도 있습니다.</li>' +
@@ -14111,7 +14299,7 @@ function bindGlobal(){
 
   document.addEventListener('keydown', function(e){
     if(e.key === 'Escape'){
-      ['stuModal','roleModal','reportModal','pickModal','tripModal','docPreviewModal','consultModal','boardEditModal','boardFileModal','gsCodeModal','scPasteModal','scPrevModal','scScanModal','scGuideModal','helpModal','confirmModal'].forEach(closeModal);
+      ['stuModal','roleModal','reportModal','pickModal','tripModal','docPreviewModal','consultModal','boardEditModal','chalkViewModal','boardFileModal','gsCodeModal','scPasteModal','scPrevModal','scScanModal','scGuideModal','helpModal','confirmModal'].forEach(closeModal);
       ui.roleTarget = null; ui.rolePending = null;
     }
   });
@@ -17989,7 +18177,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
   }
 
   window.M3 = {
-    version: '3.2.3',
+    version: '3.3.0',
     openModeSelect: openModeSelect,
     openSubject: goSubject,
     openCourse: openCourse,
@@ -20128,6 +20316,11 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     C.tt.subjects = C.tt.subjects.map(function (v) { return String(v == null ? '' : v); });
     C.tt.me = (typeof C.tt.me === 'number' && C.tt.me >= 0 && C.tt.me < TT_TEACHERS) ? C.tt.me : -1;
     C.tt.edit = !!C.tt.edit;
+    /* v3.3.0 : 이동(칸 맞바꾸기) — 수정 ON 과 하나만 켜진다 */
+    C.tt.move = !!C.tt.move;
+    C.tt.sel = (C.tt.sel && typeof C.tt.sel === 'object' && typeof C.tt.sel.d === 'number'
+      && typeof C.tt.sel.p === 'number' && typeof C.tt.sel.t === 'number') ? C.tt.sel : null;
+    if (!C.tt.move) C.tt.sel = null;
     return C.tt;
   }
   function ttKey(d, p, t) { return d + '|' + p + '|' + t; }
@@ -20142,8 +20335,53 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
   function ttSetEdit(on) {
     var T = ensureTt();
     T.edit = !!on;
+    /* v3.3.0 : 수정 ON 을 켜면 이동은 저절로 OFF */
+    if (T.edit) { T.move = false; T.sel = null; }
     save(true);
     renderTt();
+  }
+  /* v3.3.0 : 이동 ON/OFF — 수정 ON 과 하나만 켜진다.
+     첫 칸을 누르면 선택(강조), 다른 칸(빈칸 포함)을 누르면 두 칸의 과목·학급을 맞바꾼다.
+     같은 칸을 한 번 더 누르면 선택이 풀린다. */
+  function ttSetMove(on) {
+    var T = ensureTt();
+    T.move = !!on;
+    T.sel = null;
+    if (T.move) T.edit = false;
+    save(true);
+    renderTt();
+    toast(T.move ? '이동 ON — 바꿀 첫 칸을 누르세요.' : '이동 OFF', T.move ? 2600 : 1600);
+  }
+  function ttSwapCells(a, b) {
+    var T = ensureTt();
+    var ka = ttKey(a.d, a.p, a.t), kb = ttKey(b.d, b.p, b.t);
+    if (ka === kb) return;
+    var va = T.cells[ka] || '', vb = T.cells[kb] || '';
+    if (vb) T.cells[ka] = vb; else delete T.cells[ka];
+    if (va) T.cells[kb] = va; else delete T.cells[kb];
+    T.sel = null;
+    save(true);          /* 이동은 바로 기기에 저장한다 */
+    renderTt();
+  }
+  function ttTapMove(d, p, t) {
+    var T = ensureTt();
+    var s2 = T.sel;
+    if (!s2) {
+      T.sel = { d: d, p: p, t: t };
+      save(true);
+      renderTt();
+      toast('바꿀 두 번째 칸을 누르세요. (같은 칸을 한 번 더 누르면 취소)', 2800);
+      return;
+    }
+    if (s2.d === d && s2.p === p && s2.t === t) {
+      T.sel = null;
+      save(true);
+      renderTt();
+      toast('이동을 취소했습니다.', 1800);
+      return;
+    }
+    ttSwapCells(s2, { d: d, p: p, t: t });
+    toast('두 칸을 바꿨습니다.', 2000);
   }
   function ttSetMe(t) {
     var T = ensureTt();
@@ -20184,7 +20422,9 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     var pt = ttCellParts(v);
     if (pt.s) s += ' · 과목 ' + pt.s;
     if (pt.c) s += ' · 학급 ' + pt.c;
-    s += (ensureTt().edit ? ' — 눌러서 과목·학급을 고칩니다' : ' — 수정 ON 에서 고칩니다');
+    var T2 = ensureTt();
+    s += T2.move ? ' — 눌러서 이 칸을 고르거나 맞바꿉니다'
+      : (T2.edit ? ' — 눌러서 과목·학급을 고칩니다' : ' — 수정 ON 에서 고칩니다');
     return s;
   }
 
@@ -20200,6 +20440,12 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       $('m3cTtEdit').classList.toggle('on', !!T.edit);
     }
     if ($('m3cTtEditTx')) $('m3cTtEditTx').textContent = T.edit ? '수정 ON' : '수정 OFF';
+    if ($('m3cTtMove')) {
+      $('m3cTtMove').setAttribute('aria-pressed', T.move ? 'true' : 'false');
+      $('m3cTtMove').classList.toggle('on', !!T.move);
+    }
+    if ($('m3cTtMoveTx')) $('m3cTtMoveTx').textContent = T.move ? '이동 ON' : '이동 OFF';
+    if (wrap) wrap.classList.toggle('move', !!T.move);
     var h = [];
     /* 머리글 : 교시 · 교사 6명 */
     /* v3.2.2 : 첫째 열(월~금 위) = 요일 · 둘째 열(1교시~7교시 위) = 교시 */
@@ -20227,7 +20473,8 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
         for (var t2 = 0; t2 < TT_TEACHERS; t2++) {
           var v = ttVal(d, pd.p, t2);
           /* v3.2.2 : 칸은 직접 타이핑하지 않고, 눌러서 과목·학급을 넣는다 (두 줄로 보인다) */
-          h.push('<div class="tt-c d' + d + ((pd.p === 1 && d) ? ' dstart' : '') + (T.me === t2 ? ' ttme' : '') + '"'
+          h.push('<div class="tt-c d' + d + ((pd.p === 1 && d) ? ' dstart' : '') + (T.me === t2 ? ' ttme' : '')
+            + ((T.sel && T.sel.d === d && T.sel.p === pd.p && T.sel.t === t2) ? ' tt-sel' : '') + '"'
             + ' style="grid-column:' + (3 + t2) + '; grid-row:' + (row0 + pd.p - 1) + '"'
             + ' data-cell="1" data-d="' + d + '" data-p="' + pd.p + '" data-t="' + t2 + '"'
             + ' title="' + esc(ttCellTitle(dh, pd.p, t2, v)) + '">'
@@ -20249,7 +20496,9 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       var cell = e.target.closest('[data-cell]');
       if (!cell) return;
       e.preventDefault();
-      if (!ensureTt().edit) {
+      var T = ensureTt();
+      if (T.move) { ttTapMove(+cell.getAttribute('data-d'), +cell.getAttribute('data-p'), +cell.getAttribute('data-t')); return; }
+      if (!T.edit) {
         toast('수정 ON 을 누른 뒤 칸을 누르면 과목·학급을 넣을 수 있습니다.', 2800);
         return;
       }
@@ -20293,6 +20542,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     });
     if ($('m3cTtSubj')) $('m3cTtSubj').addEventListener('click', function () { openTtSubjects(); });
     if ($('m3cTtEdit')) $('m3cTtEdit').addEventListener('click', function () { ttSetEdit(!ensureTt().edit); });
+    if ($('m3cTtMove')) $('m3cTtMove').addEventListener('click', function () { ttSetMove(!ensureTt().move); });
     if ($('m3cTtClear')) $('m3cTtClear').addEventListener('click', function () {
       dialog({
         icon: '🧹', title: '시간표 전체 지우기',
@@ -20304,6 +20554,8 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
             T.cells = {};
             T.me = -1;
             T.edit = false;
+            T.move = false;
+            T.sel = null;
             save(true);
             renderTt();
             toast('시간표를 비웠습니다.', 2400);
@@ -22444,6 +22696,376 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
   }
 })();
 
+</script>
+
+<script>
+/* ============================================================
+   v3.3.0 : 담임모드 조회 탭
+     · 오른쪽 '학급시간표' 판 — 구글 시트 '학급시간표' 탭을
+       Apps Script(action=getClassTimetable)에서 읽어 이 기기에 캐시한다.
+     · [🔄] 로 다시 읽고, 이번 주/다음 주를 오간다. 변동 교시는 노란색.
+     · [📖 내용 확인] — 저장된 전달사항 본문과 첨부파일을 팝업으로 본다.
+   ============================================================ */
+(function () {
+  'use strict';
+  var TT_LS = 'class_timetable_v1';
+  var WK_LS = 'class_tt_week';
+  var DAYS = ['월', '화', '수', '목', '금'];
+  var PERIODS = [1, 2, 3, 4, 5, 6, 7];
+  var TIMES = { 1: '09:00', 2: '10:00', 3: '11:00', 4: '12:00', 5: '13:50', 6: '14:50', 7: '15:50' };
+  var cache = null;
+  var st = { week: '이번주', loading: false, err: '', tried: false };
+
+  function $(id) { return document.getElementById(id); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  function loadCache() {
+    try {
+      var raw = lsGet(TT_LS);
+      if (!raw) return null;
+      var j = JSON.parse(raw);
+      if (!j || !j.weeks) return null;
+      return j;
+    } catch (e) { return null; }
+  }
+
+  /* 주의 월요일 — 주말이면 '이번 주'는 다가오는 월요일부터 */
+  function mondayOf(week) {
+    var t = new Date();
+    t.setHours(12, 0, 0, 0);
+    var dow = t.getDay();
+    var add = (dow === 0) ? 1 : ((dow === 6) ? 2 : 1 - dow);
+    var mon = new Date(t.getTime() + add * 86400000);
+    if (week === '다음주') mon = new Date(mon.getTime() + 7 * 86400000);
+    return mon;
+  }
+
+  function cellsOf(week) {
+    var w = cache && cache.weeks && cache.weeks[week];
+    return (w && w.cells) || [];
+  }
+
+  function stampText(updated) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(updated || ''));
+    if (!m) return '-';
+    return (+m[2]) + '/' + (+m[3]) + ' 수정';
+  }
+
+  function esc2(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderTt() {
+    var tbl = $('ttTbl'), box = $('ttEmpty'), stamp = $('ttStamp');
+    if (!tbl || !box) return;
+
+    /* 주차 버튼 */
+    var b1 = $('ttWeekThis'), b2 = $('ttWeekNext');
+    [[b1, '이번주'], [b2, '다음주']].forEach(function (p) {
+      if (!p[0]) return;
+      var on = (st.week === p[1]);
+      p[0].classList.toggle('on', on);
+      p[0].setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (stamp) {
+      stamp.textContent = (cache && cache.updated) ? stampText(cache.updated) : '-';
+      stamp.title = (cache && cache.updated) ? ('시트 기준 ' + cache.updated) : '아직 시간표를 읽지 않았습니다';
+    }
+    var rf = $('ttRefresh');
+    if (rf) rf.classList.toggle('loading', !!st.loading);
+
+    var cells = cellsOf(st.week);
+    var map = {};
+    cells.forEach(function (c) { if (c && c.d && c.p) map[c.d + '|' + (+c.p)] = c; });
+
+    /* 표를 그린다 (자료가 없어도 뼈대는 유지해 높이를 지킨다) */
+    var mon = mondayOf(st.week);
+    var h = '<thead><tr><th class="tt-hc" scope="col">교시</th>';
+    DAYS.forEach(function (d, i) {
+      var dt = new Date(mon.getTime() + i * 86400000);
+      h += '<th scope="col">' + d + '<small>' + dt.getDate() + '</small></th>';
+    });
+    h += '</tr></thead><tbody>';
+    PERIODS.forEach(function (p) {
+      h += '<tr><th class="tt-pc" scope="row">' + p + '</th>';
+      DAYS.forEach(function (d) {
+        var c = map[d + '|' + p] || null;
+        var subj = c ? String(c.s || '') : '';
+        var teach = c ? String(c.t || '') : '';
+        var title = d + '요일 ' + p + '교시 (' + (TIMES[p] || '') + ') · ' + (subj || '수업 없음') +
+          (teach ? ' ' + teach : '');
+        if (c && c.ch) title += ' — 변동' + (c.o ? (' (원래 ' + c.o + ')') : '');
+        h += '<td class="tt-cell' + (c && c.ch ? ' chg' : '') + '" data-d="' + d + '" data-p="' + p + '"' +
+          (c && c.ch ? ' data-chg="1"' : '') + ' title="' + esc2(title) + '">' +
+          (subj ? '<b>' + esc2(subj) + '</b>' + (teach ? '<span>' + esc2(teach) + '</span>' : '')
+            : '<i class="nil">·</i>') +
+          '</td>';
+      });
+      h += '</tr>';
+    });
+    h += '</tbody>';
+    tbl.innerHTML = h;
+
+    /* 안내 문구 */
+    var msg = '';
+    if (!cache) {
+      if (!linked()) {
+        msg = '<div class="em">🔗</div><b>구글 시트를 연결하면 시간표가 나옵니다</b>' +
+          '<span>교사관리 → 구글 시트 자동 저장에서<br>웹앱 URL과 토큰을 넣고 연결 테스트</span>';
+      } else if (st.loading) {
+        msg = '<div class="em">⏳</div><b>시간표를 읽는 중…</b>';
+      } else if (st.err) {
+        msg = '<div class="em">⚠️</div><b>시간표를 읽지 못했습니다</b><span>' + esc2(st.err) + '</span>' +
+          '<button type="button" data-ttretry="1">다시 읽기</button>';
+      } else {
+        msg = '<div class="em">🗓</div><b>아직 시간표가 없습니다</b><span>[🔄] 를 눌러 읽어 보세요.</span>';
+      }
+    } else if (!cells.length) {
+      msg = '<div class="em">🗓</div><b>' + (st.week === '다음주' ? '다음 주' : '이번 주') +
+        ' 시간표가 시트에 없습니다</b><span>시트의 주차·요일·교시를 확인해 주세요.</span>';
+    }
+    box.innerHTML = msg;
+    box.hidden = !msg;
+    /* 안내 문구가 있으면 표 뼈대는 감춘다 (줄무늬가 글자 뒤로 비치지 않게) */
+    tbl.style.display = msg ? 'none' : '';
+  }
+
+  function linked() { return !!(window.sync && sync.url && sync.token); }
+
+  function fetchTimetable() {
+    var url = String(sync.url) + (String(sync.url).indexOf('?') >= 0 ? '&' : '?') +
+      'token=' + encodeURIComponent(sync.token) +
+      '&action=getClassTimetable&t=' + Date.now();
+    var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var tm = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 15000) : null;
+    return fetch(url, { method: 'GET', signal: ctl ? ctl.signal : undefined }).then(function (res) {
+      if (tm) clearTimeout(tm);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.text();
+    }, function (err) {
+      if (tm) clearTimeout(tm);
+      throw new Error((err && err.name === 'AbortError') ? '시간이 초과되었습니다.' : ((err && err.message) || '연결하지 못했습니다.'));
+    }).then(function (txt) {
+      var j;
+      try { j = JSON.parse(txt); } catch (e) {
+        throw new Error('응답을 해석하지 못했습니다. 웹앱 배포 주소(.../exec)인지 확인해 주세요.');
+      }
+      if (!j.ok) throw new Error(j.error || '시간표를 읽지 못했습니다.');
+      if (!j.weeks) throw new Error('Apps Script를 v3.0.4로 바꾸고 다시 배포해 주세요. (학급시간표 시트·getClassTimetable)');
+      return j;
+    });
+  }
+
+  function refresh(manual) {
+    if (!linked()) {
+      renderTt();
+      if (manual) toast('먼저 구글 시트를 연결해 주세요. (교사관리 → 구글 시트 자동 저장)', 3200);
+      return;
+    }
+    if (st.loading) return;
+    st.loading = true; st.err = ''; st.tried = true;
+    renderTt();
+    var fromFetch = null;
+    try { fromFetch = fetchTimetable(); } catch (e) { fromFetch = Promise.reject(e); }
+    fromFetch.then(function (j) {
+      cache = { at: Date.now(), updated: j.updated || '', weeks: j.weeks || {}, cells: j.cells || 0 };
+      lsSet(TT_LS, JSON.stringify(cache));
+      st.loading = false; st.err = '';
+      renderTt();
+      if (manual) {
+        var n = cellsOf(st.week).length;
+        toast(n ? ('학급시간표를 새로 읽었습니다 · ' + (st.week === '다음주' ? '다음 주' : '이번 주') + ' ' + n + '칸')
+          : '시트에 ' + (st.week === '다음주' ? '다음 주' : '이번 주') + ' 시간표가 없습니다.', 2800);
+      }
+    }).catch(function (e) {
+      st.loading = false;
+      st.err = (e && e.message) ? e.message : '시간표를 읽지 못했습니다.';
+      renderTt();
+      if (manual) toast('시간표를 읽지 못했습니다: ' + st.err, 4000);
+    });
+  }
+
+  function setWeek(w) {
+    if (w !== '이번주' && w !== '다음주') return;
+    st.week = w;
+    lsSet(WK_LS, w);
+    renderTt();
+    /* 캐시가 오래되었으면 조용히 새로 읽는다 */
+    if (linked() && (!cache || (Date.now() - (+cache.at || 0)) > 600000)) refresh(false);
+  }
+
+  /* ---------- 칸 설명 ---------- */
+  var tipEl = null;
+  function closeTip() { if (tipEl && tipEl.parentNode) tipEl.parentNode.removeChild(tipEl); tipEl = null; }
+  function showTip(td) {
+    closeTip();
+    var d = td.getAttribute('data-d'), p = +td.getAttribute('data-p');
+    var c = null;
+    cellsOf(st.week).forEach(function (x) { if (x && x.d === d && +x.p === p) c = x; });
+    if (!c) return;
+    var el2 = document.createElement('div');
+    el2.className = 'tt-tip';
+    var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(c.m || ''));
+    el2.innerHTML = '<b>' + esc2(d) + '요일 ' + p + '교시 (' + (TIMES[p] || '') + ')</b>' +
+      '<div class="row"><span class="k">지금</span><span class="chgv">' + esc2(c.s || '-') + (c.t ? ' ' : '') + esc2(c.t || '') + '</span></div>' +
+      (c.o ? '<div class="row"><span class="k">원래</span><span>' + esc2(c.o) + '</span></div>' : '') +
+      (m ? '<div class="row"><span class="k">수정</span><span>' + (+m[2]) + '/' + (+m[3]) + ' ' + m[4] + ':' + m[5] + '</span></div>' : '');
+    document.body.appendChild(el2);
+    var r = td.getBoundingClientRect();
+    var w = el2.offsetWidth, hh = el2.offsetHeight;
+    var left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
+    var top = r.bottom + 6;
+    if (top + hh > window.innerHeight - 8) top = Math.max(8, r.top - hh - 6);
+    el2.style.left = left + 'px';
+    el2.style.top = top + 'px';
+    tipEl = el2;
+  }
+
+  /* ---------- 내용 확인 ---------- */
+  var cvUrls = [];
+  function cvRevoke() {
+    cvUrls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+    cvUrls = [];
+  }
+  function fileIcon(f) {
+    if (f.kind === 'image') return '🖼️';
+    if (f.kind === 'pdf') return '📄';
+    if (f.kind === 'hwp') return '📝';
+    return '📎';
+  }
+  function renderCvFiles(it) {
+    var box = $('cvFiles');
+    if (!box) return;
+    cvRevoke();
+    box.innerHTML = '';
+    var fs = (it && it.files) || [];
+    if (!fs.length) {
+      box.innerHTML = '<div class="cv-nofile">첨부파일 없음</div>';
+      return;
+    }
+    fs.forEach(function (f) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cv-file';
+      b.setAttribute('data-cvfile', f.id);
+      b.innerHTML = '<span class="ic">' + fileIcon(f) + '</span>' +
+        '<span class="tx"><b>' + esc2(f.name) + '</b><span>' +
+        (f.kind === 'image' ? '이미지' : f.kind === 'pdf' ? 'PDF' : f.kind === 'hwp' ? '한글' : '파일') +
+        (f.size ? ' · ' + fmtSize(f.size) : '') + '</span></span><span class="go">열기</span>';
+      box.appendChild(b);
+      if (f.kind === 'image' && typeof idbGetStore === 'function') {
+        idbGetStore('files', 'board:' + f.id).then(function (blob) {
+          if (!blob) return;
+          var url = URL.createObjectURL(blob);
+          cvUrls.push(url);
+          var ic = b.querySelector('.ic');
+          if (ic) { ic.textContent = ''; var im = document.createElement('img'); im.alt = f.name; im.src = url; ic.appendChild(im); }
+        }).catch(function () {});
+      }
+    });
+  }
+  function openView() {
+    var it = (typeof currentBoardItem === 'function') ? currentBoardItem() : null;
+    var m = $('chalkViewModal');
+    if (!m) return;
+    var head = $('cvHead'), sub = $('cvSub'), body = $('cvBody'), foot = $('cvFoot'), edit = $('cvEdit');
+    if (!it) {
+      head.textContent = '전달사항';
+      sub.textContent = '아직 적어 둔 전달사항이 없습니다';
+      body.textContent = '아직 전달사항이 없습니다. [✏️ 새 전달사항]을 눌러 오늘 전달할 내용을 적어 두세요.';
+      body.classList.add('is-empty');
+      renderCvFiles(null);
+      if (foot) foot.textContent = '전달사항을 적으면 여기에서 본문과 첨부를 볼 수 있습니다.';
+    } else {
+      head.textContent = boardDateKo(it.date) + ' (' + weekdayKo(it.date) + ')';
+      var nf = (it.files || []).length;
+      sub.textContent = ((it.body || '').trim() ? '본문' : '본문 없음') + ' · 첨부 ' + nf + '개';
+      body.textContent = (it.body || '').trim() || '내용이 비어 있습니다. [✏️ 새 전달사항]에서 채워 주세요.';
+      body.classList.toggle('is-empty', !(it.body || '').trim());
+      renderCvFiles(it);
+      if (foot) foot.textContent = nf ? '첨부를 누르면 크게 볼 수 있습니다.' : '첨부파일이 없습니다.';
+    }
+    m.hidden = false;
+  }
+  function closeView() {
+    var m = $('chalkViewModal');
+    if (m) m.hidden = true;
+    cvRevoke();
+  }
+
+  var CV = {
+    sync: function () {
+      var b = $('chalkViewBtn'), hint = $('chalkViewHint');
+      if (!b) return;
+      var it = (typeof currentBoardItem === 'function') ? currentBoardItem() : null;
+      var nf = it ? (it.files || []).length : 0;
+      var lines = it ? String(it.body || '').split('\n').filter(function (x) { return x.trim(); }).length : 0;
+      if (hint) hint.textContent = it ? (lines + '줄 · 첨부 ' + nf + '개') : '저장된 전달사항 없음';
+      b.classList.toggle('empty', !it);
+    },
+    open: openView
+  };
+  window.CV = CV;
+
+  /* ---------- 연결 ---------- */
+  function init() {
+    var saved = lsGet(WK_LS);
+    if (saved === '다음주' || saved === '이번주') st.week = saved;
+    cache = loadCache();
+
+    var b1 = $('ttWeekThis'), b2 = $('ttWeekNext');
+    if (b1) b1.addEventListener('click', function () { setWeek('이번주'); });
+    if (b2) b2.addEventListener('click', function () { setWeek('다음주'); });
+    var rf = $('ttRefresh');
+    if (rf) rf.addEventListener('click', function () { refresh(true); });
+    var tbl = $('ttTbl');
+    if (tbl) tbl.addEventListener('click', function (e) {
+      var td = e.target.closest ? e.target.closest('td.tt-cell') : null;
+      if (!td) return;
+      if (td.getAttribute('data-chg') === '1') showTip(td);
+      else closeTip();
+    });
+    var box = $('ttEmpty');
+    if (box) box.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('[data-ttretry]')) refresh(true);
+    });
+    document.addEventListener('click', function (e) {
+      if (tipEl && !e.target.closest('.tt-tip') && !e.target.closest('td.tt-cell')) closeTip();
+    });
+    window.addEventListener('scroll', closeTip, true);
+    window.addEventListener('resize', closeTip);
+
+    /* 내용 확인 */
+    var vb = $('chalkViewBtn');
+    if (vb) vb.addEventListener('click', openView);
+    var m = $('chalkViewModal');
+    if (m) m.addEventListener('click', function (e) {
+      if (e.target === this || (e.target.closest && e.target.closest('[data-close="chalkViewModal"]'))) { closeView(); return; }
+      var card = e.target.closest ? e.target.closest('[data-cvfile]') : null;
+      if (card) {
+        var fid = card.getAttribute('data-cvfile');
+        if (typeof openBoardFile === 'function') openBoardFile(fid);
+      }
+    });
+    var ed = $('cvEdit');
+    if (ed) ed.addEventListener('click', function () {
+      closeView();
+      if (typeof openBoardEditor === 'function') openBoardEditor();
+    });
+
+    renderTt();
+    CV.sync();
+    /* 연결돼 있으면 조용히 새로 읽는다 (캐시는 이미 그려 두었다) */
+    if (linked()) setTimeout(function () { refresh(false); }, 600);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 0); });
+  else setTimeout(init, 0);
+})();
 </script>
 </body>
 </html>
