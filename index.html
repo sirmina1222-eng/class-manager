@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.3.6</title>
+<title>학급관리 v3.3.7</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -1173,6 +1173,8 @@ iframe.preview{position:absolute;top:0;left:0;border:0;background:#fff;box-shado
 }
 
 /* ============================================================
+   v3.3.7 : 내보내기(미리보기·PDF) 좌석 배치도 칸 왼쪽 위 번호를 7.6pt → 11pt 로 훨씬 크게
+            (굵게 · 진한 색 #1f2937) · 번호 띠(4.6mm)를 비워 두고 배지·이름은 그 아래 가운데로
    v3.3.6 : 내보내기(미리보기·PDF) 명렬표에서 자치회장·자치부회장 세로 표기를 없앰 —
             이름 색으로만 구분하고, 자치회장·부회장이어도 줄 높이가 다른 학생과 똑같다 ·
             명렬표 글자를 칸 가로·세로 가운데로 · 좌석 칸 이름·번호 크게(자간 넓힘) ·
@@ -3259,7 +3261,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.3.6</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.3.7</span></h1>
       <p>쓸 모드를 고르세요. 어느 모드에서든 위쪽 <b>🏠</b> 버튼을 누르면 이 화면으로 돌아옵니다.</p>
     </div>
     <div class="m3-cards">
@@ -5005,7 +5007,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-06 v3.3.6';
+var APP_VERSION = '2026-12-06 v3.3.7';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
@@ -6785,16 +6787,25 @@ function drawOverviewCanvas(){
           var rec = recOf(no);
           var hasAtt = !!(rec && typeCls(rec));
           var offTxt = off === 'officer-pres' ? '자치회장' : (off === 'officer-vice' ? '자치부회장' : '');
-          /* v3.3.6 : 번호는 칸 왼쪽 위에 크게, 이름은 칸 가운데에 크게 (자간을 조금 넓혀 시원하게) */
-          var numSize = Math.max(5.8, Math.min(7.8, cellH * 0.28));
-          pdfText(P, String(stx.no), x0 + 1.5, y + numSize * 0.3528 + 0.8, {size: numSize, bold: true, color: '#444'});
+          /* v3.3.7 : 번호를 훨씬 크게 (10.5~11.5pt · 굵게 · 진한 색) — 칸 왼쪽 위 */
+          var numSize = Math.max(10.5, Math.min(11.5, cellH * 0.42));
+          var numBottom = y + 0.5 + numSize * 0.3528;
+          pdfText(P, String(stx.no), x0 + 1.5, y + numSize * 0.3528 + 0.7, {size: numSize, bold: true, color: '#1f2937'});
           var nameSize = Math.max(8.2, Math.min(18, cellH * 0.62));
           /* 배지 + 이름( + 출결 ) 묶음을 칸의 가로·세로 가운데에 놓는다 */
-          var nameH = nameSize * 0.3528;
           var attH = hasAtt ? Math.min(7, cellH * 0.26) * 0.3528 : 0;
           var bh = offTxt ? Math.min(3.4, cellH * 0.2) : 0;
-          var grpH = nameH + (bh ? bh + 0.5 : 0) + (attH ? attH + 0.4 : 0);
-          var topY = y + Math.max(0.8, (cellH - grpH) / 2);
+          var fixedH = (bh ? bh + 0.5 : 0) + (attH ? attH + 0.4 : 0);
+          /* v3.3.7 : 번호 띠 아래 남은 높이에 배지·이름·출결이 들어가도록 이름 크기를 제한 */
+          var availH = (y + cellH - 0.3) - (numBottom + 0.4);
+          if(availH > 5.0 && nameSize * 0.3528 + fixedH > availH){
+            nameSize = Math.max(6.4, (availH - fixedH) / 0.3528);
+          }
+          var nameH = nameSize * 0.3528;
+          var grpH = nameH + fixedH;
+          /* v3.3.7 : 번호와 겹치면 번호 아래로 내린다 (배지가 있는 자리 특히) */
+          var topY = Math.max(numBottom + 0.4, y + Math.max(0.8, (cellH - grpH) / 2));
+          if(topY + grpH > y + cellH - 0.2) topY = Math.max(numBottom + 0.2, y + cellH - 0.2 - grpH);
           var nameY;
           if(offTxt){
             pdfBadge(P, offTxt, x0 + cw / 2, topY, {size: Math.min(6.6, bh * 1.9), h: bh, pad: 3.0, maxW: cw - 1.6,
@@ -6814,7 +6825,7 @@ function drawOverviewCanvas(){
           }
           pdfSpaced(P, nTxt, x0 + cw / 2, nameY, nGap, {size: ns, bold: true, color: nColor});
           if(hasAtt){
-            var attY = Math.min(y + cellH - 1.0, nameY + nameH * 0.42 + attH);
+            var attY = Math.min(y + cellH - 0.8, nameY + nameH * 0.42 + attH);
             pdfText(P, typeLabel(rec), x0 + cw / 2, attY, {size: Math.min(7, cellH * 0.26), align: 'center', color: '#444'});
           }
         }
@@ -10819,11 +10830,12 @@ function overviewDocHTML(){
   html += '.seatgrid{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:2.2mm}';
   html += '.brow{flex:1 1 0;min-height:0;display:flex;gap:8mm}';
   html += '.band{display:flex;gap:1.3mm;min-width:0}';
-  html += '.scell{position:relative;container-type:inline-size;flex:1 1 0;border:1px solid #333;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.2mm .8mm;text-align:center;overflow:hidden;box-sizing:border-box}';
+  /* v3.3.7 : 위쪽에 번호 띠(4.6mm)를 비워 두고 그 아래 남은 곳에 배지·이름을 가운데 놓는다 — 번호와 겹치지 않는다 */
+  html += '.scell{position:relative;container-type:inline-size;flex:1 1 0;border:1px solid #333;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4.6mm .8mm 1.0mm;text-align:center;overflow:hidden;box-sizing:border-box}';
   html += '.scell.e{border-style:dashed;border-color:#b4bdcb;color:#8a93a3}';
   html += '.scell.st-absent,.scell.st-accept{background:#f5f5f5}';
-  /* v3.3.6 : 칸 왼쪽 위 번호를 크게 */
-  html += '.scell .cno{position:absolute;top:.7mm;left:1.2mm;font-size:7.6pt;line-height:1;color:#333;font-weight:800}';
+  /* v3.3.7 : 칸 왼쪽 위 번호를 한눈에 들어오게 훨씬 크게 (7.6pt → 11pt · 굵게 · 진한 색) */
+  html += '.scell .cno{position:absolute;top:.5mm;left:1.1mm;font-size:11pt;line-height:1;color:#1f2937;font-weight:900}';
   /* v3.3.6 : 이름을 네모 크기에 맞춰 크게 · 자간을 살짝 넓혀 시원하게 (한 줄 유지, 칸을 넘지 않게 min()으로 맞춤) */
   html += '.sn{font-size:4.8mm;font-weight:800;letter-spacing:.02em;line-height:1.1;max-width:100%;white-space:nowrap;word-break:keep-all}';
   html += '.sn.e{font-weight:400;color:#8a93a3;font-size:3.4mm}';
