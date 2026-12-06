@@ -19888,7 +19888,8 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     if (!C.attDay || typeof C.attDay !== 'object') C.attDay = {};
     C.attDay[attDayKey(date, key)] = { pr: pr, at: now, n: list.length };
     save();
-    renderAttSaved(key, date);
+    /* v3.3.9 : 저장하면 복장위반 누적 배지·합계도 바로 갱신 (저장한 수업만 세므로) */
+    renderAtt();
     toast((C.active.grade + '학년 ' + C.active.cls + '반 · ' + date + ' · ' + pr + '교시 출결을 저장했습니다. (' + list.length + '명)'), 3200);
   }
 
