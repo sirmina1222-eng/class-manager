@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.2.2</title>
+<title>학급관리 v3.2.3</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -1166,6 +1166,8 @@ iframe.preview{position:absolute;top:0;left:0;border:0;background:#fff;box-shado
    v2.6 : 전달사항 · 학생 정보(입력양식) · 제출서류 시트 제외
    v2.7 : 입력양식 머리글(1행 안내 문구) 오인식 수정 · CSV/XLSX 첨부·양식 받기 버튼 제거
    v2.8 : 내보내기(PDF) 때 '자리 및 역할 기록' 시트 저장 · '누계' 시트 제거 · '생활지도 누계' 시트 추가
+   v3.2.3 : 시간표 `과목 추가` 아이콘 📘 (파란 책 한 권 — 📚 수업 과정과 구분) ·
+            과목 `저장`은 6칸 값으로 덮어쓰기(과목이 늘어나지 않음) · 칸 팝업 과목 버튼은 저장된 최대 6개만
    v3.2.2 : 시간표 머리글 교정('요일'·'교시') · 과목 추가(6개) · 칸을 눌러 과목·학급 넣기
    v3.2.1 : 평가 표 1차~8차 머리글 글자 가운데 정렬 · 조회 탭 제목 '담당역할' ·
             조회 탭 봉사활동4 칸 추가 · 시간표 요일 경계 굵은 선과 교시 칸 가독성
@@ -3022,7 +3024,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.2.2</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.2.3</span></h1>
       <p>쓸 모드를 고르세요. 어느 모드에서든 위쪽 <b>🏠</b> 버튼을 누르면 이 화면으로 돌아옵니다.</p>
     </div>
     <div class="m3-cards">
@@ -3296,7 +3298,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
         <span class="m3c-chip" id="m3cTtChip">🗓 시간표</span>
         <span class="m3c-help m3c-tthelp">교사 이름·칸은 <b>수정 ON</b> 일 때만 · 칸을 누르면 <b>과목·학급</b> · <b>★</b> = 본인 열 강조</span>
         <span class="m3c-spacer"></span>
-        <button type="button" class="m3c-btn" id="m3cTtSubj" title="시간표 칸에 넣을 과목 이름 6개를 정합니다">📚 과목 추가</button>
+        <button type="button" class="m3c-btn" id="m3cTtSubj" title="시간표 칸에 넣을 과목 이름 6개를 정합니다">📘 과목 추가</button>
         <button type="button" class="m3c-toggle" id="m3cTtEdit" aria-pressed="false">
           <span class="sw"></span><span id="m3cTtEditTx">수정 OFF</span>
         </button>
@@ -4706,7 +4708,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-06 v3.2.2';
+var APP_VERSION = '2026-12-06 v3.2.3';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
@@ -17987,7 +17989,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
   }
 
   window.M3 = {
-    version: '3.2.2',
+    version: '3.2.3',
     openModeSelect: openModeSelect,
     openSubject: goSubject,
     openCourse: openCourse,
@@ -20340,9 +20342,9 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
         + '</div>';
     }
     html += '</div>';
-    html += '<div class="hint" style="margin-top:9px">체크한 과목은 <b>삭제</b>로 비웁니다. 적은 이름은 <b>저장</b>을 눌러야 이 기기와 백업 파일에 남습니다.</div>';
+    html += '<div class="hint" style="margin-top:9px">체크한 과목은 <b>삭제</b>로 비웁니다. <b>저장</b>을 누르면 <b>이 6칸에 적힌 그대로</b> 목록이 바뀝니다(예전 이름은 남지 않습니다).</div>';
     dialog({
-      icon: '📚', title: '과목 추가', wide: true, body: html,
+      icon: '📘', title: '과목 추가', wide: true, body: html,   /* v3.2.3 : 📚(수업 과정)와 겹치지 않게 📘 */
       buttons: [
         { label: '삭제', cls: 'danger', id: 'm3cSubjDel', keep: true, onClick: delTtSubjects },
         { label: '저장', cls: 'yes', id: 'm3cSubjSave', onClick: saveTtSubjects }
@@ -20376,21 +20378,37 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     toast('과목 ' + n + '개를 지웠습니다.', 2600);
     return false;
   }
+  /* v3.2.3 : 과목 목록을 저장할 때 쓰는 모양 — 빈칸 빼고 · 같은 이름은 한 번만 · 최대 6개 */
+  function ttNormalizeSubjects(arr) {
+    var out = [], i, v;
+    for (i = 0; i < arr.length; i++) {
+      v = String(arr[i] == null ? '' : arr[i]).replace(/\s+/g, ' ').trim();
+      if (!v) continue;
+      if (out.indexOf(v) >= 0) continue;
+      if (out.length >= TT_SUBJECTS) break;
+      out.push(v);
+    }
+    while (out.length < TT_SUBJECTS) out.push('');
+    return out;
+  }
+  /* v3.2.3 : `저장`은 덮어쓰기 — 팝업의 6칸 값 그대로 목록을 통째로 바꾼다.
+     예전 목록에 이어 붙이지 않으므로 저장할 때마다 과목이 늘어나지 않는다. */
   function saveTtSubjects() {
     var T = ensureTt();
-    T.subjects = ttReadSubjectInputs();
+    T.subjects = ttNormalizeSubjects(ttReadSubjectInputs()).slice();
     save(true);
     if (TAB === 'tt') renderTt();
-    toast('과목 ' + ttSubjectList().length + '개를 저장했습니다.', 2600);
+    toast('과목 ' + ttSubjectList().length + '개를 저장했습니다. (이 6칸 값으로 목록을 바꿨습니다)', 3000);
     return true;
   }
 
   /* 칸 팝업 — 위: 과목 선택 · 아래: 학급 */
   function openTtCell(d, p, t) {
     var cur = ttVal(d, p, t), pt = ttCellParts(cur);
-    var subs = ttSubjectList();
-    /* 과목 목록에 없는 값(예전 기록·지운 과목)도 그대로 보이고 고를 수 있게 */
-    if (pt.s && subs.indexOf(pt.s) < 0) subs = [pt.s].concat(subs);
+    /* v3.2.3 : 선택 버튼은 저장된 과목 목록 그대로(최대 6개)만 보여 준다.
+       예전 이름을 이어 붙이지 않으므로 버튼이 늘어나지 않는다. */
+    var subs = ttSubjectList().slice(0, TT_SUBJECTS);
+    var orphan = (pt.s && subs.indexOf(pt.s) < 0) ? pt.s : '';
     TTC = { d: d, p: p, t: t, sub: pt.s };
     var html = '';
     html += '<p class="m3c-ttcellhd"><b>' + esc(TT_DAYS[d] + '요일 ' + p + '교시 · ' + (ttName(t) || ((t + 1) + '번 교사'))) + '</b></p>';
@@ -20404,7 +20422,11 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       });
       html += '</div>';
     } else {
-      html += '<div class="hint" id="m3cTtNoSubj" style="margin:2px 0 12px">아직 과목이 없습니다. 위 <b>📚 과목 추가</b>에서 과목 이름을 먼저 적어 주세요. (학급만 적어도 됩니다)</div>';
+      html += '<div class="hint" id="m3cTtNoSubj" style="margin:2px 0 12px">아직 과목이 없습니다. 위 <b>📘 과목 추가</b>에서 과목 이름을 먼저 적어 주세요. (학급만 적어도 됩니다)</div>';
+    }
+    if (orphan) {
+      html += '<div class="hint" id="m3cTtOrphan" style="margin:2px 0 10px">지금 이 칸의 과목은 <b>' + esc(orphan)
+        + '</b> 입니다. 과목 목록에 없는 이름이라 버튼에 없습니다 — 다른 과목을 누르면 바뀝니다.</div>';
     }
     html += '<div class="m3c-ttcls"><span class="m3c-label">학급</span>'
       + '<input class="m3c-input" id="m3cTtCls" maxlength="20" autocomplete="off" spellcheck="false"'
