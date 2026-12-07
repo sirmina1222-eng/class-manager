@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.3.23</title>
+<title>학급관리 v3.3.24</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -1199,6 +1199,16 @@ iframe.preview{position:absolute;top:0;left:0;border:0;background:#fff;box-shado
   .sync-badge{max-width:44vw}
   .cs-live{padding-left:4px}
 }
+
+/* ============================================================
+   v3.3.24 : 수업 과정 → 평가 → 📊 배점표 — 판정·연산자 이름을 쓰임에 맞게
+             · 판정 '성공 횟수' → '성공횟수/충족요건', '수치' → '수치/기록'
+               (저장되는 값 auto/count/value 는 그대로 — 기존 배점표·판정 로직 100% 호환)
+             · 수량 칸 앞 연산자 '회' → '회/가지' (저장값 '회' 그대로)
+             · 이름이 길어져도 800px 태블릿·휴대폰에서 버튼 글자가 이웃 버튼을 덮지 않게
+               (판정 버튼은 글자 폭만큼 자리를 잡고 모자라면 아랫줄로)
+             · ? 도움말·표 아래 배점표 요약도 바뀐 이름에 맞춤
+   ============================================================ */
 
 /* ============================================================
    v3.3.22 : 교사관리 정리 · 수업 과정 아이콘 통일 · 전달사항/상담 다듬기
@@ -2728,6 +2738,10 @@ body.is-locked{overflow:hidden}
 .m3c-seg button{flex:1 1 0; min-width:42px; min-height:34px; border-radius:9px; border:1px solid #dde3ee; background:#fff; color:#3d4657; font-size:12px; font-weight:900; padding:0 5px}
 .m3c-seg button.on{background:#3b5bdb; border-color:#3b5bdb; color:#fff}
 .m3c-seg.num button{min-width:28px; padding:0 2px}
+/* v3.3.24 : 판정 이름이 길어져(성공횟수/충족요건 · 수치/기록) 글자가 이웃 버튼을 덮지 않게 —
+   글자 폭만큼 자리를 잡고(자동 줄바꿈), 한 칸이 모자라면 다음 줄로 내려온다 */
+.m3c-scg[data-scgrp="judge"] .m3c-seg{flex-wrap:wrap}
+.m3c-scg[data-scgrp="judge"] .m3c-seg button{flex:1 1 auto; min-width:0; white-space:nowrap; padding:0 4px; letter-spacing:-.2px}
 .m3c-schint{font-size:10.8px; font-weight:700; color:#8a94a8; line-height:1.45}
 .m3c-scin2{display:flex; gap:6px}
 .m3c-scin2 label{flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:10.5px; font-weight:800; color:#59637a; white-space:nowrap}
@@ -3780,7 +3794,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.3.23</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.3.24</span></h1>
       <!-- v3.3.22 : 제목 아래 안내 문구('쓸 모드를 고르세요…') 삭제 — 첫 화면을 더 깔끔하게 (여백은 .m3-mode-inner gap:26px 그대로) -->
     </div>
     <div class="m3-cards">
@@ -5511,7 +5525,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-07 v3.3.23';
+var APP_VERSION = '2026-12-07 v3.3.24';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
@@ -20865,7 +20879,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
   }
 
   window.M3 = {
-    version: '3.3.23',
+    version: '3.3.24',
     openModeSelect: openModeSelect,
     openSubject: goSubject,
     openCourse: openCourse,
@@ -23339,7 +23353,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     var parts = [rub.gender === 'split' ? '남녀 분리' : '남녀 공통',
       rub.basis === 'qty' ? '수량' : '정량',
       rub.levels + '단계'];
-    var jt = rub.judge === 'count' ? '성공 횟수' : (rub.judge === 'value' ? '수치' : '자동');
+    var jt = rub.judge === 'count' ? '성공횟수/충족요건' : (rub.judge === 'value' ? '수치/기록' : '자동');
     if (rub.basis === 'qty') parts.push('판정 ' + jt);
     var mx = scMaxText(rub, '남');
     if (mx) parts.push('최고 ' + mx + scTrim(rub.unit));
@@ -23412,10 +23426,10 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
   function scHelpHtml() {
     return '<div class="m3c-schelp" id="m3cDlgHelp" hidden>'
       + '<p><b>성별</b> — 남녀 공통은 한 세트, 남녀 분리는 수량일 때 남자·여자 기준을 따로 적습니다. (정량은 한 세트)</p>'
-      + '<p><b>기준</b> — 수량은 숫자(성공 횟수·개수·시간)로, 정량은 수행수준을 글로 적습니다.</p>'
+      + '<p><b>기준</b> — 수량은 숫자(성공횟수·충족요건·기록·시간)로, 정량은 수행수준을 글로 적습니다.</p>'
       + '<p><b>배점</b> — 3~7단계입니다. 위에서부터 <b>높은 배점</b> 순서로 적으면 기록과 맞는 줄의 배점이 자동으로 붙습니다.</p>'
-      + '<p><b>판정</b> — <b>자동</b>은 성공·실패면 성공 횟수로, 숫자면 수치로 읽습니다. 성공 횟수·수치로 직접 정해도 됩니다.</p>'
-      + '<p><b>수량 칸</b> — 숫자 두 칸 중 <b>한쪽만</b> 써도 됩니다(예: 5' + '회 이상 / 7' + '회 미만). 앞칸에서 <b>회</b>를 고르면 뒤쪽 범위 칸이 닫히고 <b>그 횟수 하나</b>로 판정합니다(예: 6' + '회 → 20점).</p>'
+      + '<p><b>판정</b> — <b>자동</b>은 평가칸이 성공·실패면 성공횟수/충족요건으로, 숫자면 수치/기록으로 읽습니다. <b>성공횟수/충족요건</b>·<b>수치/기록</b>으로 직접 정해도 됩니다.</p>'
+      + '<p><b>수량 칸</b> — 숫자 두 칸 중 <b>한쪽만</b> 써도 됩니다(예: 5' + '회 이상 / 7' + '회 미만). 앞칸에서 <b>회/가지</b>를 고르면 뒤쪽 범위 칸이 닫히고 <b>그 횟수·가지 수 하나</b>로 판정합니다(예: 6' + '회 → 20점, 3' + '가지 → 15점).</p>'
       + '<p><b>정량 칸</b> — 수행수준 글에 <b>8.5초 이하</b> · <b>5회 이상</b>처럼 숫자 기준을 넣으면 그 숫자로 계산합니다.</p>'
       + '<p><b>배점</b>은 늘 <b>N점</b>으로 나옵니다. 배점 칸에 흐리게 보이는 숫자는 만점에서 <b>10%씩 줄인 예시</b>입니다.</p>'
       + '<p>두 줄의 수 범위가 겹치면(예: 3 이상~6 이하 ↔ 2 이상~3 이하) <b class="bad">빨간 경고</b>가 뜨고 <b>저장되지 않습니다</b>. 남녀 분리일 때는 남자·여자 기준을 따로 검사합니다.</p>'
@@ -23477,7 +23491,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
         return '<button type="button" data-v="' + n + '"' + (SDLG.levels === n ? ' class="on"' : '') + '>' + n + '</button>';
       }).join('') + '</div></div>'
       + '<div class="m3c-scg" data-scgrp="judge"><span class="lb">판정</span>'
-      + scSegHtml('judge', [['auto', '자동'], ['count', '성공 횟수'], ['value', '수치']], SDLG.judge) + '</div>'
+      + scSegHtml('judge', [['auto', '자동'], ['count', '성공횟수/충족요건'], ['value', '수치/기록']], SDLG.judge) + '</div>'
       + '</div>'
       + '<div class="m3c-sc2r" id="m3cScRight"></div>'
       + '</div>';
@@ -23625,7 +23639,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
             + '<select data-k="opA" aria-label="' + (i + 1) + '단계 하한 기준">'
             + '<option value="이상"' + (r.opA === '이상' ? ' selected' : '') + '>이상</option>'
             + '<option value="초과"' + (r.opA === '초과' ? ' selected' : '') + '>초과</option>'
-            + '<option value="회"' + (r.opA === '회' ? ' selected' : '') + '>회</option></select>'
+            + '<option value="회"' + (r.opA === '회' ? ' selected' : '') + '>회/가지</option></select>'
             + '<span class="tilde">~</span>'
             + '<input type="text" inputmode="decimal" data-k="b" value="' + esc(r.b) + '" placeholder="숫자" aria-label="' + (i + 1) + '단계 상한">'
             + '<select data-k="opB" aria-label="' + (i + 1) + '단계 상한 기준">'
