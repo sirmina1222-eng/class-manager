@@ -14278,7 +14278,8 @@ function dictOnce(r, ev){
     if(t.indexOf(prev) === 0){                            /* 같은 칸의 문장이 길어짐 — 늘어난 부분만 */
       var add = t.slice(prev.length).replace(/^\s+/, '');
       r._srSeen[i] = t;
-      if(add) out.push(add);
+      /* 마침표·쉼표만 더 붙은 경우는 적지 않는다 ("." 한 글자만 늘어나는 일 방지) */
+      if(add && !/^[\s.,!?~·…'”’\)\]]+$/.test(add)) out.push(add);
       continue;
     }
     r._srSeen[i] = t; out.push(t);                        /* 다른 문장으로 바뀜 — 그대로 적는다 */
