@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.3.19</title>
+<title>학급관리 v3.3.20</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -1183,6 +1183,18 @@ iframe.preview{position:absolute;top:0;left:0;border:0;background:#fff;box-shado
 }
 
 /* ============================================================
+   v3.3.20 : 화면 정리 + 전달사항 통합 + 생활규정 PDF 검색 수정
+             · 담임모드 조회 — [새 전달사항]+[내용 확인]을 [📖 내용 확인] 하나로,
+               팝업 제목 '오늘의 전달사항'·날짜 없음, 내용·첨부·받아쓰기를 한 팝업에서,
+               날짜가 지나도 지우기 전까지 유지, 바깥 버튼은 [내용 확인]·[복사]만
+             · 누계 — 출석 누계/생활지도 전환·? 도움말을 한 줄로, 중복 제목 제거
+             · 제출서류·상담 — 중복 제목 제거, 요약 1줄 + ? 도움말
+             · 교사관리(담임·교과) — 백업·복원·초기화를 맨 아래 빨간 구역 하나로,
+               카드마다 길던 설명은 오른쪽 위 ? 도움말로 이동
+             · 수업 과정 — 시간표·진도표 중복 제목 제거, 학년·반 선택 글자 가운데,
+               평가 탭에 학년·반 선택(다른 반 확인), PAPS 앞 고정 학급 글씨 제거
+             · 생활규정 PDF 검색 — 조가 장·절보다 먼저 나오면 파싱이 실패/한 조만 남던 버그,
+               범위·PDF를 바꿔도 옛 색인이 남던 버그, 낱말 사이 공백·줄바꿈 때문에 못 찾던 문제 수정
    v3.3.19 : 평가 탭 상단 바 폭 조정 — 800px 안팎 태블릿에서도 '1학년 11반 ~ 📊 배점표'가 한 줄
              · 영역·회차 칸 너비를 화면 폭에 맞춰 줄임(clamp) — 영역 186→150→126px, 회차 92→84→70px
              · 다섯 버튼의 좌우 여백·글자·간격도 화면 폭에 맞춰 조임 — 900px 이하 한 줄 유지
@@ -3624,6 +3636,50 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 .m3c-tt .tt-c.tt-sel{position:relative;background:#dbe6ff;box-shadow:inset 0 0 0 2.5px #2f5bd8}
 .m3c-tt .tt-c.tt-sel::before{content:'1';position:absolute;top:1px;left:2px;font-size:8.5px;font-weight:900;
   color:#2f5bd8;background:#fff;border-radius:3px;padding:0 2px;line-height:1.35}
+#helpModal{z-index:9950}
+/* 빈 상태 안내칸은 자리만 차지하지 않게 */
+#m3cRestoreMeta:empty,#restoreSheetMeta:empty{display:none}
+/* ============================================================
+   v3.3.20 : 화면 정리(전달사항 통합 · 누계/제출서류/상담 머리줄 · 교사관리 ? · 학년·반 선택)
+   ============================================================ */
+/* 전달사항 칠판 — 머리줄 오른쪽 [📋 복사] */
+.chalk-top #chalkCopyBtn{min-height:28px;padding:3px 10px;font-size:11.5px;font-weight:800;border-radius:8px;align-self:center}
+/* [📖 내용 확인] — 아래 미제출 명단과 같은 폭으로 길게 */
+.chalk-checkrow{padding:7px 10px 0}
+.chalk-checkrow .chk-hint{display:none}
+.chalk-btn.chk{flex:1 1 auto;width:100%;min-height:38px;justify-content:center;
+  font-size:13.5px;font-weight:800;letter-spacing:-.2px;padding:6px 12px}
+.chalk-split .chalk-checkrow{padding:7px 10px 0}
+.chalk-btn.chk.empty{background:rgba(63,143,104,.55);border-color:rgba(120,205,160,.55)}
+
+/* 누계 — [출석 누계]·[생활지도] 선택과 ? 도움말을 한 줄에 */
+.att-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);
+  border-radius:14px;padding:7px 10px;margin-bottom:10px;box-shadow:var(--shadow)}
+.att-head .sub-tabs{padding:0;gap:6px;flex:0 0 auto}
+.att-head .sub-tab{padding:6px 13px;font-size:12px}
+.att-head-sub{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.att-head-sub .sub{font-size:11.5px;color:var(--ink-3);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.att-head .help-btn{flex:0 0 auto}
+
+/* 제출서류 · 상담 — 중복 제목 대신 요약 한 줄 + ? */
+.pane-head.docs-head{flex-wrap:nowrap;gap:8px;padding:8px 13px}
+.pane-head .hint-inline{font-size:11.5px;line-height:1.45;color:var(--ink-3);min-width:0;flex:1 1 auto}
+.pane-head .hint-inline b{color:var(--ink-2);font-weight:800}
+@media (max-width:720px){
+  .pane-head.docs-head{flex-wrap:wrap}
+  .pane-head .hint-inline{flex:1 1 100%}
+}
+
+/* 전달사항 첨부 목록 — 이름을 누르면 바로 보기 */
+.cb-fileitem .op{display:flex;align-items:center;gap:9px;flex:1 1 auto;min-width:0;text-align:left;
+  background:transparent;border:0;padding:0;color:inherit;font:inherit}
+.cb-fileitem .op .go{font-size:10.5px;font-weight:900;color:var(--brand);flex:0 0 auto}
+.cb-fileitem .op:hover .nm{color:var(--brand-3);text-decoration:underline}
+
+/* 학년·반 선택 칸 글자를 가운데로 (진도표 · PAPS · 평가) */
+#m3cProgGrade,#m3cProgClass,#m3cPapsGrade,#m3cPapsClass,#m3cEvalGrade,#m3cEvalClass{
+  text-align:center;text-align-last:center;padding-left:4px;padding-right:4px;
+}
 </style>
 </head>
 <body>
@@ -3637,7 +3693,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.3.19</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.3.20</span></h1>
       <p>쓸 모드를 고르세요. 어느 모드에서든 위쪽 <b>🏠</b> 버튼을 누르면 이 화면으로 돌아옵니다.</p>
     </div>
     <div class="m3-cards">
@@ -3947,8 +4003,6 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
     <!-- ---------- 시간표 (v3.2.0) ---------- -->
     <section class="m3c-panel" id="m3cPanelTt">
       <div class="m3c-bar m3c-ttbar">
-        <span class="m3c-chip" id="m3cTtChip" title="교사 이름·칸은 수정 ON 일 때만 · 칸을 누르면 과목·학급 · ★ = 본인 열 강조 · ★ 열의 수업 칸을 누르면 그 학급 출결로 이동">🗓 시간표</span>
-        <span class="m3c-spacer"></span>
         <button type="button" class="m3c-btn" id="m3cTtSubj" title="시간표 칸에 넣을 과목 이름 6개를 정합니다">📘 과목 추가</button>
         <button type="button" class="m3c-toggle" id="m3cTtEdit" aria-pressed="false">
           <span class="sw"></span><span id="m3cTtEditTx">수정 OFF</span>
@@ -3989,7 +4043,6 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
     <!-- ---------- 진도표 (v3.3.16) ---------- -->
     <section class="m3c-panel" id="m3cPanelProg" hidden>
       <div class="m3c-bar m3c-progbar">
-        <span class="m3c-chip" id="m3cProgChip" title="출결 탭에서 💾 저장한 수업이 날짜순으로 1차시·2차시… 가 됩니다. 차시·날짜를 누르면 그 수업의 출결로 갑니다.">📘 진도표</span>
         <label class="m3c-field">학년<select id="m3cProgGrade" aria-label="학년"></select></label>
         <label class="m3c-field">반<select id="m3cProgClass" aria-label="반"></select></label>
         <span class="m3c-spacer"></span>
@@ -4010,7 +4063,8 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
     <!-- ---------- 평가 ---------- -->
     <section class="m3c-panel" id="m3cPanelEval" hidden>
       <div class="m3c-bar m3c-evalbar">
-        <span class="m3c-chip" id="m3cEvalClassChip">-</span>
+        <label class="m3c-field">학년<select id="m3cEvalGrade" aria-label="평가 학년"></select></label>
+        <label class="m3c-field">반<select id="m3cEvalClass" aria-label="평가 반"></select></label>
         <label class="m3c-field">영역<select id="m3cAreaSel" aria-label="평가 영역"></select></label>
         <label class="m3c-field">회차<select id="m3cRoundSel" aria-label="회차"></select></label>
         <span class="m3c-spacer"></span>
@@ -4037,7 +4091,6 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
     <!-- ---------- PAPS (v3.1.0) ---------- -->
     <section class="m3c-panel" id="m3cPanelPaps" hidden>
       <div class="m3c-bar m3c-papsbar">
-        <span class="m3c-chip" id="m3cPapsChip">-</span>
         <label class="m3c-field">학년<select id="m3cPapsGrade" aria-label="학년"></select></label>
         <label class="m3c-field">반<select id="m3cPapsClass" aria-label="반"></select></label>
         <span class="m3c-spacer"></span>
@@ -4068,9 +4121,9 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
           <!-- ① 학급관리 비밀번호 -->
           <div class="m3c-card" id="m3cPinCard">
             <div class="hd"><h3>🔐 학급관리 비밀번호</h3><span class="sub">수업 과정 잠금</span>
-              <span class="m3c-pill" id="m3cPinState" style="margin-left:auto">잠금 없음</span></div>
+              <span class="m3c-pill" id="m3cPinState" style="margin-left:auto">잠금 없음</span>
+              <button type="button" class="help-btn" data-help="c-pin" title="학급관리 비밀번호 설명" aria-label="학급관리 비밀번호 도움말">?</button></div>
             <div class="bd">
-              <div class="m3c-help">수업 과정을 열 때 넣는 <b>숫자 6자리</b>입니다. 담임모드 비밀번호와 따로 저장됩니다. 비워 두면(000000) 잠그지 않습니다.</div>
               <div class="m3c-row">
                 <div style="flex:1 1 130px"><span class="m3c-label">새 비밀번호 (6자리)</span><input class="m3c-input pin" id="m3cPinNew" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000"></div>
                 <div style="flex:1 1 130px"><span class="m3c-label">한 번 더</span><input class="m3c-input pin" id="m3cPinNew2" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="같은 번호"></div>
@@ -4080,15 +4133,14 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
                 <button type="button" class="m3c-btn" id="m3cPinLock">🔒 지금 잠그기</button>
                 <button type="button" class="m3c-btn danger" id="m3cPinClear">잠금 해제</button>
               </div>
-              <div class="m3c-help" style="margin:0">화면을 가리는 잠금입니다. 기기 안의 기록을 암호화하지는 않으니 태블릿 화면 잠금도 함께 켜 두세요.</div>
             </div>
           </div>
 
           <!-- ② 구글 시트 자동저장 -->
           <div class="m3c-card" id="m3cSyncCard">
-            <div class="hd"><h3>☁️ 구글 시트 자동저장</h3><span class="m3c-pill" id="m3cSyncPill" style="margin-left:auto">연결 안 됨</span></div>
+            <div class="hd"><h3>☁️ 구글 시트 자동저장</h3><span class="m3c-pill" id="m3cSyncPill" style="margin-left:auto">연결 안 됨</span>
+              <button type="button" class="help-btn" data-help="c-sync" title="구글 시트 자동저장 설명" aria-label="구글 시트 자동저장 도움말">?</button></div>
             <div class="bd">
-              <div class="m3c-help">출결·평가·학생분류가 바뀌면 <b>이 기기에 먼저 저장</b>한 뒤 구글 시트로도 보냅니다. 신호가 없으면 <b>대기열</b>에 쌓아 두었다가 연결되면 다시 보냅니다. 담임모드와 섞이지 않도록 <b>수업 과정 전용 스프레드시트</b>의 <b>수업_</b> 시트에만 씁니다.</div>
               <div><span class="m3c-label">Apps Script 웹앱 URL (수업 과정 전용)</span>
                 <input class="m3c-input" id="m3cSyncUrl" style="width:100%" placeholder="https://script.google.com/macros/s/AKfy.../exec" autocomplete="off" spellcheck="false" inputmode="url"></div>
               <div><span class="m3c-label">보안 토큰 (Apps Script 의 TOKEN 값)</span>
@@ -4098,7 +4150,6 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
                 </div></div>
               <div class="m3c-row">
                 <button type="button" class="m3c-toggle" id="m3cSyncAuto" aria-pressed="true"><span class="sw"></span><span id="m3cSyncAutoTx">자동 동기화 ON</span></button>
-                <span class="m3c-help" style="flex:1 1 160px;margin:0">켜 두면 바뀔 때마다 조용히 보냅니다. 1시간마다 한 번씩 전체를 다시 맞춥니다.</span>
               </div>
               <div class="m3c-row">
                 <button type="button" class="m3c-btn" id="m3cSyncTest">🔌 연결 테스트</button>
@@ -4106,14 +4157,14 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
                 <button type="button" class="m3c-btn" id="m3cSyncCode">🧩 Apps Script 코드 보기/복사</button>
               </div>
               <div class="m3c-help" id="m3cSyncMeta">아직 연결하지 않았습니다.</div>
-              <div class="m3c-help">시트 탭은 <b>수업_출결 · 수업_출결_누계 · 수업_평가 · 수업_평가_요약 · 수업_학생분류</b> 5개와 학생 명렬을 적는 <b>수업_입력양식</b>, 교과세특 프롬프트가 들어 있는 <b>LLM_세특_프롬프트_안내</b>가 만들어집니다. 토큰은 이 기기 브라우저에만 저장되고 백업 파일에는 담기지 않습니다.</div>
             </div>
           </div>
 
           <!-- ③ 학생정보관리 (담임모드 교사관리 → 학생정보관리와 같은 흐름) -->
           <div class="m3c-card wide" id="m3cRosterCard">
             <div class="hd"><h3>👥 학생정보관리</h3><span class="sub">여러 학년·반 명렬표</span>
-              <span class="m3c-pill" id="m3cRosterCount" style="margin-left:auto">0개 학급 · 0명</span></div>
+              <span class="m3c-pill" id="m3cRosterCount" style="margin-left:auto">0개 학급 · 0명</span>
+              <button type="button" class="help-btn" data-help="c-roster" title="학생정보관리 설명" aria-label="학생정보관리 도움말">?</button></div>
             <div class="bd">
               <div class="m3c-row">
                 <button type="button" class="m3c-btn primary" id="m3cRosterUpload">📄 PDF 명렬표 올리기</button>
@@ -4121,22 +4172,11 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
                 <button type="button" class="m3c-btn" id="m3cRosterClear">학생 정보 비우기</button>
               </div>
               <input type="file" id="m3cRosterFile" accept=".pdf,.csv,.tsv,.txt,.xlsx,application/pdf" hidden>
-              <div class="m3c-help" id="m3cRosterPdfHint">
-                PDF 파일명을 <b>"00학년 00반"</b> 형식으로 지정해 주세요 (예: <b>1학년 11반.pdf</b>). 파일명에 없으면 PDF 본문의 <b>1학년 11반</b>을 찾아 읽습니다. CSV·XLSX도 그대로 올릴 수 있습니다.
-              </div>
               <div class="m3c-rosterin" id="m3cRosterImported" hidden></div>
               <div class="m3c-row" style="align-items:center">
                 <button type="button" class="m3c-toggle" id="m3cRosterAuto" aria-pressed="false"><span class="sw"></span><span id="m3cRosterAutoTx">시트 '수업_입력양식' 자동 반영 OFF</span></button>
-                <span class="m3c-help" style="flex:1 1 220px;margin:0">켜 두면 <b>연결 테스트 · 전체 동기화 · 수업 과정을 열 때</b>마다 구글 시트 <b>수업_입력양식</b>을 확인해 학년·반·번호·성명·성별·분류를 맞춥니다. (명단이 달라지면 기록 보호를 위해 자동으로 바꾸지 않습니다)</span>
               </div>
-              <div class="m3c-help" id="m3cRosterSheetInfo">
-                구글 시트 <b>수업_입력양식</b>에 학생 명렬을 적어 두면 앱에서 그대로 불러옵니다.
-                (열: <b>학년 · 반 · 번호 · 성명 · 성별</b>[선택] · <b>분류</b>[선택] · 비고[선택])
-              </div>
-              <div class="m3c-help">
-                CSV·XLSX는 <b>학년·반·번호·성명</b> 열이 있으면 여러 학급을 한 번에 읽고(성별 열은 있으면 함께), 없으면 지금 고른 학급에 넣습니다. 예: <b>1,11,3,홍길동,여</b> · 머리글(<b>학년 반 번호 이름</b>)이 있으면 자동으로 건너뜁니다.
-                PDF는 파일명(또는 본문)의 학년·반과 <b>번호·이름</b> 표를 읽어 그 학급 명렬표로 넣습니다.
-              </div>
+              <div class="m3c-help" id="m3cRosterSheetInfo"></div>
               <div class="m3c-hr"></div>
               <div class="m3c-row" style="align-items:center">
                 <span class="m3c-label" style="margin:0">학급 선택</span>
@@ -4156,40 +4196,19 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
             </div>
           </div>
 
-          <!-- ④ 전체 기록 백업 -->
-          <div class="m3c-card wide" id="m3cBackupCard">
-            <div class="hd"><h3>💾 전체 기록 백업</h3><span class="sub">이 기기에만 저장됩니다</span></div>
+          <!-- ④ v3.3.20 : 백업 · 복원(파일/시트) · 전체 초기화를 맨 아래 빨간 구역 하나로 -->
+          <div class="m3c-card wide m3c-dangerzone" id="m3cBackupCard">
+            <div class="hd"><h3>💾 백업 · 복원 · 초기화</h3><span class="sub">수업 과정 기록</span>
+              <button type="button" class="help-btn" data-help="c-backup" title="백업·복원·초기화 설명" aria-label="백업·복원·초기화 도움말">?</button></div>
             <div class="bd">
               <div class="m3c-row">
-                <button type="button" class="m3c-btn" id="m3cBackup">⬇ 백업 내보내기</button>
-                <button type="button" class="m3c-btn" id="m3cRestore">⬆ 백업 불러오기</button>
+                <button type="button" class="m3c-btn" id="m3cBackup">⬇ 백업</button>
+                <button type="button" class="m3c-btn" id="m3cRestore">⬆ 파일에서 복원</button>
                 <input type="file" id="m3cRestoreFile" accept=".json,application/json" hidden>
-                <span class="m3c-help" style="flex:1 1 220px;margin:0">출결·평가(영역·회차·칸)·학생분류·명렬표를 한 파일(JSON)로 받습니다. 기기를 바꾸기 전에 꼭 받아 두세요.</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="m3c-card wide" id="m3cRestoreCard">
-            <div class="hd"><h3>☁️ 시트에서 기록 복원</h3><span class="sub">새 기기 · 두 기기 충돌 방지</span></div>
-            <div class="bd">
-              <div class="m3c-row">
-                <button type="button" class="m3c-btn primary" id="m3cRestoreSheet">☁️ 시트에서 기록 복원</button>
-                <span class="m3c-help" style="flex:1 1 280px;margin:0">
-                  <b>새 기기</b>에서 위 URL·토큰을 입력한 뒤 누르면 구글 시트의 기록(출결·평가·분류)을 불러와 복원합니다.
-                  기존 기기와 병합할 때는 <b>더 최근 기록시각을 우선</b>해 덮어쓰지 않습니다.
-                </span>
+                <button type="button" class="m3c-btn primary" id="m3cRestoreSheet">☁️ 시트에서 복원</button>
+                <button type="button" class="m3c-btn danger" id="m3cResetAll">⚠️ 전체 초기화</button>
               </div>
               <div class="m3c-help" id="m3cRestoreMeta"></div>
-            </div>
-          </div>
-
-          <div class="m3c-card wide m3c-dangerzone">
-            <div class="hd"><h3>⚠️ 전체 초기화</h3><span class="sub">수업 과정 기록만 지웁니다</span></div>
-            <div class="bd">
-              <div class="m3c-row">
-                <button type="button" class="m3c-btn danger" id="m3cResetAll">전체 초기화 (수업 과정 기록 삭제)</button>
-                <span class="m3c-help" style="flex:1 1 240px;margin:0">수업 과정의 명렬표·출결·평가·분류·PAPS를 처음 빈 상태로 되돌립니다. 누르면 <b>먼저 백업 파일로 저장할지</b> 묻고, 구글 시트가 연결돼 있으면 <b>시트의 기록 행(2~)</b>도 함께 비웁니다. <b>담임모드 기록은 지우지 않습니다. 입력양식·안내 시트·머리글은 그대로</b> 남습니다.</span>
-              </div>
             </div>
           </div>
 
@@ -4324,36 +4343,13 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
       <div class="chalk-top">
         <div class="chalk-name"><span class="dot" aria-hidden="true"></span>전달사항<small id="chalkClass"></small></div>
         <span class="chalk-spacer"></span>
+        <button class="chalk-btn chalk-copy" id="chalkCopyBtn" title="지금 전달사항을 글자로 복사해 학급 단톡방에 붙여넣습니다">📋 복사</button>
         <button class="chalk-toggle help-btn chalk" data-help="chalk" title="전달사항 사용법" aria-label="전달사항 도움말">?</button>
       </div>
-      <div class="chalk-main">
-        <div class="chalk-content">
-          <div class="chalk-meta">
-            <span class="chalk-date" id="chalkDate">전달사항 없음</span>
-            <span class="chalk-today" id="chalkToday" hidden>오늘</span>
-            <select class="chalk-jump" id="chalkJump" aria-label="지난 전달사항 목록" hidden></select>
-            <span class="chalk-pos" id="chalkPos">0/0</span>
-          </div>
-          <div class="chalk-body" id="chalkBody"></div>
-          <button type="button" class="chalk-more" id="chalkMore" hidden>⌄ 더 보기</button>
-        </div>
-        <div class="chalk-side" id="chalkFiles" aria-label="첨부 파일"></div>
-      </div>
       <div class="chalk-checkrow" id="chalkCheckRow">
-        <button type="button" class="chalk-btn chk" id="chalkViewBtn" title="저장된 전달사항 본문과 첨부파일을 팝업으로 봅니다">📖 내용 확인</button>
-        <span class="chk-hint" id="chalkViewHint"></span>
+        <button type="button" class="chalk-btn chk" id="chalkViewBtn" title="전달사항을 쓰고 고치고, 첨부파일도 보고 붙이고 지웁니다">📖 내용 확인</button>
       </div>
       <div class="chalk-unsub" id="chalkUnsub" hidden></div>
-      <div class="chalk-foot">
-        <span class="chalk-spacer"></span>
-        <span class="chalk-navgrp" role="group" aria-label="지난 전달사항 넘기기">
-          <button class="chalk-btn ch-nav" id="chalkPrev" aria-label="이전 전달사항" title="이전 전달사항">◀</button>
-          <button class="chalk-btn ch-nav" id="chalkNext" aria-label="다음 전달사항" title="다음 전달사항">▶</button>
-        </span>
-        <button class="chalk-btn ch-yest" id="chalkYestBtn" title="어제(어제가 없으면 직전 날짜) 전달사항을 오늘로 가져옵니다"><span class="lg">어제 전달사항</span><span class="sm">어제</span></button>
-        <button class="chalk-btn primary ch-new" id="chalkNewBtn" title="오늘 전달사항을 적거나 고칩니다">새 전달사항</button>
-        <button class="chalk-btn chalk-copy" id="chalkCopyBtn">📋 복사</button>
-      </div>
     </div>
   </div>
   <!-- 오른쪽 : 학급시간표 -->
@@ -4454,20 +4450,17 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 
 <!-- ================= 탭 2 ================= -->
 <section class="panel" id="panel-att">
-  <!-- v2.8 : 누계 탭 안에 [출석 누계] · [생활지도 누계] 하위 탭 -->
-  <div class="sub-tabs" id="attSubTabs" role="tablist" aria-label="누계 종류">
-    <button class="sub-tab on" data-attsub="att" role="tab" aria-selected="true">📋 출석 누계</button>
-    <button class="sub-tab" data-attsub="guide" role="tab" aria-selected="false">🧭 생활지도 누계</button>
+  <!-- v3.3.20 : [출석 누계] · [생활지도] 전환과 ? 도움말을 한 줄에 둔다 -->
+  <div class="att-head">
+    <div class="sub-tabs" id="attSubTabs" role="tablist" aria-label="누계 종류">
+      <button class="sub-tab on" data-attsub="att" role="tab" aria-selected="true">📋 출석 누계</button>
+      <button class="sub-tab" data-attsub="guide" role="tab" aria-selected="false">🧭 생활지도</button>
+    </div>
+    <span class="att-head-sub"><span class="sub" id="attSub"></span><span class="sub" id="guideSub" hidden></span></span>
+    <button class="help-btn" id="attHelpBtn" data-help="att" title="누계 사용법" aria-label="누계 도움말">?</button>
   </div>
   <div class="att-sub" id="attSubAtt" role="tabpanel">
   <div class="card">
-    <div class="pane-head">
-      <h2>📋 출석 누계</h2>
-      <div class="hdr-tools">
-        <span class="sub" id="attSub"></span>
-        <button class="help-btn" data-help="att" title="누계 사용법" aria-label="누계 도움말">?</button>
-      </div>
-    </div>
     <div class="toolbar">
       <div class="field"><label>년</label><select class="inp" id="attYear"></select></div>
       <div class="field"><label>월</label><select class="inp" id="attMonth"></select></div>
@@ -4505,13 +4498,6 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   </div></div>
   <div class="att-sub" id="attSubGuide" role="tabpanel" hidden>
   <div class="card">
-    <div class="pane-head">
-      <h2>🧭 생활지도</h2>
-      <div class="hdr-tools">
-        <span class="sub" id="guideSub"></span>
-        <button class="help-btn" data-help="guide" title="생활지도 사용법" aria-label="생활지도 도움말">?</button>
-      </div>
-    </div>
     <div class="toolbar">
       <div class="field"><label>년</label><select class="inp" id="guideYear"></select></div>
       <div class="field"><label>월</label><select class="inp" id="guideMonth"></select></div>
@@ -4573,14 +4559,13 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 <!-- ================= 제출서류 탭 ================= -->
 <section class="panel" id="panel-docs">
   <div class="card">
-    <div class="pane-head">
-      <h2>📑 제출서류</h2>
+    <div class="pane-head docs-head">
+      <span class="hint-inline">서류 이름을 적고 학생 칸을 누르면 <b>제출(초록) · 미제출(빨강)</b>이 바뀝니다 · <b>↺</b>는 그 서류만 초기화</span>
       <div class="hdr-tools">
         <span class="sub" id="docsSub"></span>
         <button class="help-btn" data-help="docs" title="제출서류 사용법" aria-label="제출서류 도움말">?</button>
       </div>
     </div>
-    <div class="hint">맨 위 칸에 받을 서류 이름을 적어 두고, 학생별 칸을 누르면 <b>제출(초록)</b>과 <b>미제출(빨강)</b>이 바뀝니다. 서류 이름 칸 오른쪽 <b>↺</b>를 누르면 <b>2단계 확인</b> 뒤 그 서류만 초기화됩니다. (서류 이름은 남습니다)</div>
     <div class="doc-scroll">
       <div class="doc-row doc-head" id="docHead"></div>
       <div id="docList"></div>
@@ -4710,18 +4695,13 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 <!-- ================= 상담 탭 ================= -->
 <section class="panel" id="panel-consult">
   <div class="card">
-    <div class="pane-head">
-      <h2>💬 상담 기록</h2>
-      <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-left:auto">
+    <div class="pane-head docs-head">
+      <span class="hint-inline">분류와 내용을 적고 <b>저장</b>하면 그 학생의 상담 기록으로 쌓입니다 · <b>🗣️ 받아쓰기</b>로 말한 내용을 적을 수 있습니다.</span>
+      <div class="hdr-tools">
         <span class="sub" id="consultSub"></span>
         <button class="btn sm" id="consultExportBtn" title="모든 학생의 상담 내용을 학생별·날짜별로 A4 PDF로 저장">⬇ 내보내기</button>
         <button class="help-btn" data-help="consult" title="상담 사용법" aria-label="상담 도움말">?</button>
       </div>
-    </div>
-    <div class="hint">
-      분류를 고르고 내용을 적은 뒤 <b>저장</b>을 누르면 그 학생의 상담 기록으로 쌓입니다.
-      <b>🗣️ 받아쓰기</b>를 누르면 말한 내용이 <b>상담 내용 칸에 자동으로 적힙니다</b>. <b>⏹️ 중지</b>를 누르면 듣고 있던 문장까지 칸에 확정되고, 잘못 적힌 글자만 고치고 <b>저장</b>을 누르면 기록이 됩니다. 구글 시트를 연결해 두었으면 <b>상담기록</b> 시트에도 함께 저장됩니다. (학생 이름을 누르면 지금까지의 상담 내역이 열립니다)<br>
-      · <b>🕒 상담 일시</b>는 기본이 <b>오늘 현재 시각</b>입니다. 지난 상담을 적을 때는 날짜·시각을 바꿔 저장하세요. 목록은 일시 순서로 정렬됩니다.<br>· 받아쓰기는 소리를 저장하지 않고 마이크를 음성 인식 하나만 씁니다. 음성 인식은 브라우저의 음성 인식 서비스(구글 등)를 거치므로 민감한 내용은 직접 적어 주세요. 크롬에서 <b>https</b> 주소로 열 때 동작합니다.
     </div>
     <div class="cs-sr-note" id="csSrNote" role="status" aria-live="polite" hidden></div>
     <div class="cs-list" id="consultList"></div>
@@ -4735,14 +4715,11 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
     <div class="pane-head">
       <h2>🔐 학급관리 비밀번호</h2>
       <div class="hdr-tools">
-        <span class="sub">첫 화면 잠금</span>
-        <button class="help-btn" data-help="teacher" title="교사관리 사용법" aria-label="교사관리 도움말">?</button>
+        <span class="sub">첫 화면 잠금 · <b class="pin-now" id="pinNow">기본값 000000</b></span>
+        <button class="help-btn" data-help="pin" title="학급관리 비밀번호 설명" aria-label="학급관리 비밀번호 도움말">?</button>
       </div>
     </div>
     <div class="sec">
-      <div class="help" style="margin:0 0 9px">
-        프로그램을 열 때 첫 화면에서 넣는 <b>숫자 6자리</b>입니다. 현재 상태: <b class="pin-now" id="pinNow">기본값 000000</b>
-      </div>
       <div class="form-grid">
         <div class="field"><label>새 비밀번호 (숫자 6자리)</label><input class="inp" id="pinNew" inputmode="numeric" maxlength="6" autocomplete="off" spellcheck="false" placeholder="예: 271828"></div>
         <div class="field"><label>한 번 더</label><input class="inp" id="pinNew2" inputmode="numeric" maxlength="6" autocomplete="off" spellcheck="false" placeholder="같은 번호"></div>
@@ -4752,7 +4729,6 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
         <button class="btn sm" id="pinLockBtn">🔒 지금 잠그기</button>
         <span class="help" id="pinMsg" style="margin:0"></span>
       </div>
-      <div class="help" style="margin-top:7px">이 잠금은 화면을 가리는 잠금입니다. 기기 안의 기록 파일 자체를 암호화하지는 않으므로 태블릿 화면 잠금도 함께 켜 두세요.</div>
     </div>
   </div>
 
@@ -4762,13 +4738,10 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
       <h2>☁️ 구글 시트 자동 저장</h2>
       <div class="hdr-tools">
         <span class="sync-pill" id="syncPill">연결 안 됨</span>
+        <button class="help-btn" data-help="sync" title="구글 시트 자동 저장 설명" aria-label="구글 시트 자동 저장 도움말">?</button>
       </div>
     </div>
     <div class="sec">
-      <div class="help" style="margin:0 0 9px">
-        출결 · 생활지도 · 성적 · 상담이 바뀌면 <b>이 기기에 먼저 저장</b>한 뒤 구글 시트로도 보냅니다.
-        신호가 없거나 잠깐 실패하면 <b>대기열</b>에 쌓아 두었다가 연결되면 자동으로 다시 보냅니다.
-      </div>
       <div class="form-grid">
         <div class="field full">
           <label>Apps Script 웹앱 URL</label>
@@ -4786,7 +4759,6 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
         <button class="move-toggle" id="syncAutoBtn" aria-pressed="false">
           <span class="knob"></span><span id="syncAutoTxt">자동 동기화 OFF</span>
         </button>
-        <span class="help" style="flex:1 1 180px;margin:0">켜 두면 바뀔 때마다 조용히 보냅니다. 1시간마다 한 번씩 전체를 다시 맞춥니다.</span>
       </div>
       <div class="sync-actions">
         <button class="btn sm" id="syncTestBtn">🔌 연결 테스트</button>
@@ -4797,19 +4769,18 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
         <span id="syncMeta">아직 연결하지 않았습니다.</span>
         <span class="sync-queue-note" id="syncQueueNote" hidden></span>
       </div>
-      <div class="help" style="margin-top:7px">
-        시트 탭은 <b>출결 · 생활지도 · 생활지도 누계 · 자리 및 역할 기록 · 성적_모의고사 · 성적_내신 · 상담기록</b> 7개와 학생 정보를 적는 <b>입력양식</b>이 앱 탭 순서대로 만들어집니다.
-        (<b>생활지도 누계</b>는 앱이 계산해 보내는 학생별 전체 누계입니다. 예전에 쓰던 <b>누계</b> 시트는 지우지 않고 맨 뒤로만 옮겨 둡니다)
-        <b>제출서류</b>는 이 기기에만 저장되고 시트로 보내지 않습니다.
-        토큰은 이 기기 브라우저에만 저장되고 백업 JSON 에는 담기지 않습니다.
-      </div>
     </div>
   </div>
 
   <div class="teacher-grid">
     <div>
       <div class="card" style="margin-bottom:12px">
-        <div class="pane-head"><h2>👥 학생 정보 관리</h2></div>
+        <div class="pane-head">
+          <h2>👥 학생 정보 관리</h2>
+          <div class="hdr-tools">
+            <button class="help-btn" data-help="roster" title="학생 정보 관리 설명" aria-label="학생 정보 관리 도움말">?</button>
+          </div>
+        </div>
         <div class="sec">
           <div class="row-flex">
             <button class="btn primary sm" id="rosterSheetBtn">☁️ 구글 시트(입력양식)에서 불러오기</button>
@@ -4819,12 +4790,8 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
             <button class="move-toggle" id="autoRosterBtn" aria-pressed="false">
               <span class="knob"></span><span id="autoRosterTxt">입력양식 자동 반영 OFF</span>
             </button>
-            <span class="help" style="flex:1 1 200px;margin:0">켜 두면 연결 테스트·앱을 열 때마다 구글 시트 <b>입력양식</b>을 확인해 연락처·역할을 맞춥니다. (명단이 달라지면 기록 보호를 위해 자동 반영하지 않습니다)</span>
           </div>
-          <div class="help" id="rosterSheetInfo" style="margin-top:7px">
-            구글 시트 <b>입력양식</b> 시트에 학생 정보를 적어 두면 앱에서 그대로 불러옵니다.
-            (열: 번호 · 성명 · 학생 연락처 · 학부모 연락처 · 학급역할1 · 학급역할2 · 학급역할3 · 어머니 연락처[선택] · 비고[선택])
-          </div>
+          <div class="help" id="rosterSheetInfo" style="margin-top:7px"></div>
           <div class="divider"></div>
           <div class="stu-edit-scroll">
             <table class="stu-edit" id="stuEditTable"></table>
@@ -4834,24 +4801,31 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 
 <!-- CHALK-TEACHER-START -->
       <div class="card" style="margin-bottom:12px">
-        <div class="pane-head"><h2>🔗 대상 학년·반</h2><span class="sub">전달사항에 표시</span></div>
+        <div class="pane-head">
+          <h2>🔗 대상 학년·반</h2>
+          <div class="hdr-tools">
+            <span class="sub">전달사항에 표시</span>
+            <button class="help-btn" data-help="linkcls" title="대상 학년·반 설명" aria-label="대상 학년·반 도움말">?</button>
+          </div>
+        </div>
         <div class="sec">
           <div class="form-grid">
             <div class="field"><label>학년</label><input class="inp" id="linkGrade" inputmode="numeric" placeholder="1"></div>
             <div class="field"><label>반</label><input class="inp" id="linkClass" inputmode="numeric" placeholder="11"></div>
           </div>
-          <div class="help" style="margin-top:6px">학년·반은 출결신고서 설정과 같은 값으로 함께 저장되고, 전달사항 이름 옆에 표시됩니다.</div>
         </div>
       </div>
 
 <!-- CHALK-TEACHER-END -->
       <div class="card">
-        <div class="pane-head"><h2>🏫 학급 기본 정보</h2><span class="sub">학교 · 학년 · 반 · 담임</span></div>
-        <div class="sec">
-          <div class="help" style="margin:0 0 10px">
-            여기 값이 첫 화면 <b>전달사항 제목</b>(학급·담임)과 <b>내보내기(PDF)</b>, <b>출결신고서</b>에 그대로 쓰입니다.
-            <b>고치면 바로 저장</b>되고 화면도 그 자리에서 바뀝니다. 기본값에 매이지 않고 학기·학년이 바뀔 때마다 고쳐 쓰세요.
+        <div class="pane-head">
+          <h2>🏫 학급 기본 정보</h2>
+          <div class="hdr-tools">
+            <span class="sub">학교 · 학년 · 반 · 담임</span>
+            <button class="help-btn" data-help="classinfo" title="학급 기본 정보 설명" aria-label="학급 기본 정보 도움말">?</button>
           </div>
+        </div>
+        <div class="sec">
           <div class="form-grid">
             <div class="field"><label>학교명</label><input class="inp" id="setSchool" placeholder="예: ○○고등학교"></div>
             <div class="field"><label>담임명</label><input class="inp" id="setTeacher" placeholder="예: 홍길동"></div>
@@ -4866,27 +4840,12 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
             <button class="btn sm ghost" id="formAttachClear" hidden>삭제</button>
           </div>
           <input type="file" id="formFile" accept="image/*,.pdf,.html,.htm" hidden>
-          <div class="help" style="margin-top:7px">기본 신고서는 첨부해 주신 출결신고서 서식을 그대로 재현했습니다. 다른 서식을 쓰시면 참고용 파일을 첨부해 두고 미리보기와 함께 확인할 수 있습니다.</div>
         </div>
       </div>
     </div>
 
     <div>
       <div class="card">
-        <div class="pane-head">
-          <h2>💾 전체 기록 백업</h2>
-        </div>
-        <div class="sec">
-          <div class="row-flex">
-            <button class="btn sm" id="backupBtn">⬇ 백업</button>
-            <button class="btn sm" id="restoreBtn">⬆ 복원</button>
-          </div>
-          <input type="file" id="restoreFile" accept=".json" hidden>
-          <div class="help" style="margin-top:7px">모든 변경은 이 태블릿 브라우저에 자동 저장됩니다. 브라우저 데이터를 지우면 사라지므로 학기 말·기기 변경 전에 백업해 두세요.<br>예전에 저장한 상담 녹음 파일은 이 기기의 IndexedDB에만 있어 백업 파일에는 포함되지 않습니다.</div>
-        </div>
-      </div>
-
-      <div class="card" style="margin-top:12px">
         <div class="pane-head">
           <h2>🗂️ 작성된 출결신고서</h2>
           <span class="sub" id="reportCount"></span>
@@ -4899,15 +4858,22 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
     </div>
   </div>
 
+  <!-- v3.3.20 : 백업·복원·초기화를 맨 아래 빨간 구역 하나로 모은다 -->
   <div class="card danger-zone">
+    <div class="sec">
+      <h3>💾 백업 · 복원</h3>
+      <div class="row-flex">
+        <button class="btn" id="backupBtn">⬇ 백업</button>
+        <button class="btn" id="restoreBtn">⬆ 파일에서 복원</button>
+        <input type="file" id="restoreFile" accept=".json" hidden>
+        <button class="help-btn" data-help="backup" title="백업·복원 설명" aria-label="백업·복원 도움말">?</button>
+      </div>
+    </div>
     <div class="sec">
       <h3>☁️ 시트에서 기록 복원</h3>
       <div class="row-flex">
         <button class="btn" id="restoreSheetBtn">☁️ 시트에서 기록 복원</button>
-        <span class="help" style="flex:1 1 280px;margin:0">
-          <b>새 기기</b>에서 URL·토큰을 입력한 뒤 누르면 구글 시트의 기록을 불러와 복원합니다.
-          기존 기기와 병합할 때는 <b>더 최근 기록시각을 우선</b>해 덮어쓰지 않습니다.
-        </span>
+        <button class="help-btn" data-help="backup" title="시트에서 복원 설명" aria-label="시트에서 복원 도움말">?</button>
       </div>
       <div class="help" id="restoreSheetMeta" style="margin-top:7px"></div>
     </div>
@@ -4915,7 +4881,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
       <h3>⚠️ 전체 초기화</h3>
       <div class="row-flex">
         <button class="btn danger" id="resetAllBtn">전체 초기화 (모든 기록 삭제)</button>
-        <span class="help">학생 정보·좌석·역할·출결·체험학습·성적·신고서 설정·전달사항까지 처음 빈 상태로 되돌립니다. 누르면 <b>먼저 백업 파일로 저장할지</b> 묻고, 구글 시트가 연결돼 있으면 <b>시트의 기록 행(2행~)도 함께</b> 비웁니다. (입력양식·시간표·안내 시트와 머리글은 그대로)</span>
+        <button class="help-btn" data-help="reset" title="전체 초기화 설명" aria-label="전체 초기화 도움말">?</button>
       </div>
     </div>
   </div>
@@ -5209,12 +5175,11 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 <div class="modal mid" id="boardEditModal" hidden>
   <div class="sheet" tabindex="-1">
     <div class="sheet-head">
-      <div class="t"><b id="cbHead">새 전달사항</b><span id="cbSub">오늘 전달사항입니다. 이미 적어 두었으면 불러와 고칠 수 있습니다.</span></div>
+      <div class="t"><b id="cbHead">오늘의 전달사항</b><span id="cbSub">적어 둔 내용과 첨부는 지우기 전까지 계속 남습니다.</span></div>
       <button class="x-btn" data-close="boardEditModal" aria-label="닫기">✕</button>
     </div>
     <div class="sheet-body">
       <div class="cb-form">
-        <div class="cb-daybar"><span class="lab">날짜</span><b id="cbTodayText"></b></div>
         <div class="field">
           <div class="cb-lrow">
             <label>내용</label>
@@ -5226,7 +5191,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
         <div class="cb-drop">
           <div class="row-flex">
             <button class="btn sm" id="cbFileBtn" aria-haspopup="dialog">📎 첨부</button>
-            <span class="help" style="margin:0">카메라로 찍거나, 앨범의 사진·PDF를 붙일 수 있습니다. 칠판에는 하나씩 아이콘 버튼으로 나옵니다.</span>
+            <span class="help" style="margin:0">카메라로 찍거나 앨범의 사진·PDF를 붙입니다. 붙인 파일은 지우기 전까지 남고, 이름을 누르면 크게 볼 수 있습니다.</span>
           </div>
           <input type="file" id="cbCamInput" accept="image/*" capture="environment" hidden>
           <input type="file" id="cbGalInput" accept="image/*" multiple hidden>
@@ -5282,25 +5247,6 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
     </div>
     <div class="sheet-foot cb-del-foot">
       <button class="btn danger" id="cbDelOk">삭제</button>
-    </div>
-  </div>
-</div>
-
-<!-- ============ v3.3.0 : 전달사항 내용 확인 (본문 + 첨부) ============ -->
-<div class="modal wide" id="chalkViewModal" hidden>
-  <div class="sheet" style="width:min(760px,100%)">
-    <div class="sheet-head">
-      <div class="t"><b id="cvHead">전달사항</b><span id="cvSub"></span></div>
-      <button class="x-btn" data-close="chalkViewModal" aria-label="닫기">✕</button>
-    </div>
-    <div class="sheet-body">
-      <div class="cv-body" id="cvBody"></div>
-      <div class="cv-files" id="cvFiles"></div>
-    </div>
-    <div class="sheet-foot">
-      <span class="grow help" id="cvFoot">첨부는 눌러서 크게 볼 수 있습니다.</span>
-      <button class="btn" data-close="chalkViewModal">닫기</button>
-      <button class="btn primary" id="cvEdit">✏️ 새 전달사항</button>
     </div>
   </div>
 </div>
@@ -5489,7 +5435,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-07 v3.3.19';
+var APP_VERSION = '2026-12-07 v3.3.20';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
@@ -12395,6 +12341,7 @@ function ensureBoardShape(){
     it.files = it.files.filter(function(f){ return f && f.id && f.name; });
   });
   mergeBoardDays();
+  collapseBoardToLive();
   if(b.seq < b.items.length) b.seq = b.items.length;
   /* v2.6 : 바로가기 주소(리로스쿨·시트·홈페이지)는 쓰지 않는다. 예전 백업의 값은 그대로 둔다. */
 }
@@ -12434,20 +12381,69 @@ function mergeBoardDays(){
 /* 화면에 쓰는 날짜 — 0 을 붙이지 않는다 (12월 06일 → 12월 6일) */
 function boardDateKo(d){ return dstrToKo(d).replace(/(년|월) 0(\d)/g, '$1 $2'); }
 
-/* 오늘 전달사항 · 직전(어제) 전달사항 */
-function todayBoardItem(){
-  var t = todayStr();
-  var items = (state.board && state.board.items) || [];
-  for(var i = 0; i < items.length; i++){ if(items[i].date === t) return items[i]; }
-  return null;
-}
-function prevBoardItem(){
-  var t = todayStr(), arr = boardItems(), prev = null;
-  for(var i = 0; i < arr.length; i++){ if(arr[i].date < t) prev = arr[i]; }
-  return prev;
+/* ============================================================
+   v3.3.20 : 전달사항은 '날짜별 기록'이 아니라 '지우기 전까지 계속 남는 한 건'이다.
+     · 예전에 날짜별로 저장해 둔 기록은 버리지 않는다 — 날짜 순서로 한 건에 이어 붙이고
+       (겹친 글은 한 번만), 원래 값은 b.archive 에 남겨 둔다.
+     · 화면·팝업은 늘 이 한 건(liveBoardItem)만 다룬다.
+   ============================================================ */
+function collapseBoardToLive(){
+  var b = state.board;
+  if(!b || !Array.isArray(b.items)) return false;
+  if(b.items.length <= 1){
+    if(b.items.length === 1) b.selId = b.items[0].id;
+    return false;
+  }
+  var arr = boardItems();   /* 날짜·순서대로 */
+  var pick = arr[0];
+  arr.forEach(function(it){
+    var t = String(it.updatedAt || it.createdAt || it.date || '');
+    var pt = String(pick.updatedAt || pick.createdAt || pick.date || '');
+    if(t > pt) pick = it;
+  });
+  /* 날짜별로 저장해 둔 내용은 버리지 않고 날짜 순서로 이어 붙인다.
+     (어제 가져오기로 겹친 글은 한 번만 남긴다) */
+  var bodies = [];
+  arr.forEach(function(it){
+    var tx = String(it.body || '').trim();
+    if(!tx) return;
+    if(bodies.some(function(x){ return x.b.indexOf(tx) >= 0; })) return;
+    bodies = bodies.filter(function(x){ return tx.indexOf(x.b) < 0; });
+    bodies.push({ d: it.date, b: tx });
+  });
+  if(bodies.length) pick.body = bodies.map(function(x){ return x.b; }).join('\n\n');
+
+  /* 첨부는 모두 모은다 (많아도 8개까지) */
+  var files = [], ids = {};
+  arr.forEach(function(it){
+    (it.files || []).forEach(function(f){
+      if(!f || !f.id || ids[f.id]) return;
+      ids[f.id] = 1;
+      files.push(f);
+    });
+  });
+  if(files.length) pick.files = files.slice(0, 8);
+
+  if(!Array.isArray(b.archive)) b.archive = [];
+  arr.forEach(function(it){
+    if(it.id === pick.id) return;
+    b.archive.push({date: it.date, body: it.body || '', files: (it.files || []).length,
+                    at: it.updatedAt || it.createdAt || ''});
+  });
+  b.items = [pick];
+  b.selId = pick.id;
+  BOARD_MIGRATED = true;
+  return true;
 }
 
-/* ---------- 정렬 · 현재 항목 ---------- */
+/* 지금 칠판에 걸려 있는 전달사항 (한 건) */
+function liveBoardItem(){
+  var items = (state.board && state.board.items) || [];
+  return items.length ? items[0] : null;
+}
+function currentBoardItem(){ return liveBoardItem(); }
+
+/* ---------- 정렬 ---------- */
 function boardItems(){
   var arr = (state.board.items || []).slice();
   arr.sort(function(a, b){
@@ -12455,28 +12451,6 @@ function boardItems(){
     return (a.seq || 0) - (b.seq || 0);
   });
   return arr;
-}
-function chalkIndex(){
-  var arr = boardItems();
-  if(!arr.length) return -1;
-  var id = state.board.selId, i = -1;
-  if(id){
-    for(var k = 0; k < arr.length; k++){ if(arr[k].id === id){ i = k; break; } }
-  }
-  return i < 0 ? arr.length - 1 : i;
-}
-function currentBoardItem(){
-  var arr = boardItems();
-  var i = chalkIndex();
-  return i < 0 ? null : arr[i];
-}
-function chalkStep(delta){
-  var arr = boardItems();
-  if(!arr.length) return;
-  var i = chalkIndex() + delta;
-  if(i < 0 || i >= arr.length) return;
-  state.board.selId = arr[i].id;
-  save(); renderChalk();
 }
 
 /* ---------- 화면 ---------- */
@@ -12493,111 +12467,30 @@ function renderChalk(){
   if(!state.board) ensureBoardShape();
   var wrap = el('chalkBoard');
   if(!wrap) return;
-  var arr = boardItems();
-  var i = chalkIndex();
-  var it = i < 0 ? null : arr[i];
+  var it = liveBoardItem();
   state.board.selId = it ? it.id : '';
-
-  var prevId = ui.chalkItemId;
-  ui.chalkItemId = it ? it.id : '';
-  if(prevId !== ui.chalkItemId) ui.chalkExpanded = false;
-  /* v3.3.0 : 펼치기·접기 토글을 없앴다. 칠판은 늘 콤팩트(머리줄·날짜·내용 확인·미제출·버튼)로 두고,
-     본문 전체와 첨부는 [📖 내용 확인] 팝업에서 본다. */
-  ui.chalkExpanded = false;
+  /* v3.3.20 : 칠판은 머리줄 + [내용 확인] 바 + 미제출 명단만 남긴다.
+     본문·첨부·날짜는 [내용 확인] 팝업에서 한 번에 본다. */
   wrap.classList.remove('expanded');
   wrap.classList.add('collapsed');
 
   var s = state.settings || {};
-  /* 학급·담임은 하드코딩하지 않고 교사관리 설정값을 그대로 따라간다. (고치면 즉시 바뀜) */
   el('chalkClass').textContent = classLine(s);
 
-  if(!it){
-    el('chalkDate').textContent = '전달사항 없음';
-    el('chalkToday').hidden = true;
-    el('chalkPos').textContent = '0/0';
-    el('chalkBody').innerHTML = '';
-    el('chalkBody').appendChild(chalkEmptyNode());
-    el('chalkFiles').innerHTML = '';
-    el('chalkJump').hidden = true;
-    el('chalkJump').innerHTML = '';
-  } else {
-    el('chalkDate').textContent = it.date + ' (' + weekdayKo(it.date) + ')';
-    el('chalkToday').hidden = (it.date !== todayStr());
-    el('chalkPos').textContent = (i + 1) + '/' + arr.length;
-    renderChalkJump(arr, it);
-    el('chalkBody').textContent = it.body || '';
-    el('chalkBody').classList.toggle('is-empty', !it.body);
-    if(!it.body){ el('chalkBody').innerHTML = ''; el('chalkBody').appendChild(chalkNoBodyNode()); }
-    renderChalkFiles(it);
+  var vb = el('chalkViewBtn');
+  if(vb){
+    var nb = it ? String(it.body || '').split('\n').filter(function(x){ return x.trim(); }).length : 0;
+    var nf = it ? (it.files || []).length : 0;
+    vb.title = it
+      ? ('내용 ' + nb + '줄 · 첨부 ' + nf + '개 — 눌러서 쓰고 고치고 첨부파일을 봅니다')
+      : '눌러서 전달사항을 적습니다 (지우기 전까지 계속 남습니다)';
+    vb.classList.toggle('empty', !it);
   }
+  var cb = el('chalkCopyBtn');
+  if(cb) cb.disabled = !it || (!String(it.body || '').trim() && !(it.files || []).length);
 
-  updateChalkMore();
-
-  el('chalkPrev').disabled = !(it && i > 0);
-  el('chalkNext').disabled = !(it && i < arr.length - 1);
-  el('chalkCopyBtn').disabled = !it;
-  el('chalkYestBtn').disabled = !it && !prevBoardItem();
   renderChalkUnsub();
   try{ if(window.CV && CV.sync) CV.sync(); }catch(e){}
-}
-function renderChalkJump(arr, cur){
-  var sel = el('chalkJump');
-  if(!sel) return;
-  if(!arr || arr.length <= 6){
-    sel.hidden = true;
-    sel.innerHTML = '';
-    return;
-  }
-  sel.hidden = false;
-  sel.innerHTML = arr.map(function(it, k){
-    var t = it.date.slice(5) + (it.body ? ' · ' + it.body.split('\n')[0].slice(0, 26) : '');
-    return '<option value="' + esc(it.id) + '"' + (cur && it.id === cur.id ? ' selected' : '') + '>' + esc(t) + '</option>';
-  }).join('');
-}
-function updateChalkMore(){
-  var b = el('chalkBody'), btn = el('chalkMore');
-  if(!b || !btn) return;
-  /* v2.8 : 반접힘 상태에서는 4줄을 넘는 내용이 있으면 '펼쳐서 모두 보기'를 보여 준다 */
-  if(state.board && state.board.collapsed && !ui.chalkExpanded){
-    var lh = 0;
-    try{ lh = parseFloat(getComputedStyle(b).lineHeight) || 0; }catch(e){}
-    var totalLines = lh ? Math.round(b.scrollHeight / lh) : 0;
-    var shownLines = lh ? Math.max(1, Math.round((b.clientHeight + 2) / lh)) : 4;
-    var more0 = b.scrollHeight > b.clientHeight + 2;
-    btn.hidden = !more0;
-    btn.textContent = more0 ? ('⌄ 펼쳐서 모두 보기' + (totalLines > shownLines ? ' (' + (totalLines - shownLines) + '줄 더)' : '')) : '';
-    return;
-  }
-  if(ui.chalkExpanded){ btn.hidden = false; btn.textContent = '⌃ 접기'; return; }
-  var more = b.scrollHeight > b.clientHeight + 2;
-  btn.hidden = !more;
-  btn.textContent = '⌄ 더 보기';
-}
-function chalkEmptyNode(){
-  var d = document.createElement('div');
-  d.className = 'chalk-empty';
-  d.innerHTML = '아직 전달사항이 없습니다. <b>새 전달사항</b>을 눌러 오늘 전달할 내용을 적어 두세요.';
-  return d;
-}
-function chalkNoBodyNode(){
-  var d = document.createElement('div');
-  d.className = 'chalk-empty';
-  d.textContent = '내용이 비어 있습니다. 새 전달사항을 눌러 채워 주세요.';
-  return d;
-}
-function renderChalkFiles(it){
-  var box = el('chalkFiles');
-  var fs = it.files || [];
-  /* v3.1.1 : 첨부는 하나당 아이콘 버튼 하나. 화면에는 아이콘(🖼️·📄)만 두고
-     파일 이름은 title(툴팁)·aria-label 에만 적는다. 누르면 바로 팝업으로 연다. */
-  box.innerHTML = fs.map(function(f){
-    var ic = f.kind === 'image' ? '🖼️' : (f.kind === 'pdf' ? '📄' : chalkFileIcon(f));
-    var lab = f.kind === 'image' ? '이미지' : (f.kind === 'pdf' ? 'PDF' : '첨부 파일');
-    var cls = 'chalk-chip chal-ifile' + (f.kind === 'image' ? ' img' : (f.kind === 'pdf' ? ' pdf' : ''));
-    return '<button type="button" class="' + cls + '" data-file="' + esc(f.id) + '"' +
-      ' title="' + esc(f.name) + '" aria-label="' + lab + ' · ' + esc(f.name) + '">' +
-      '<span class="ic" aria-hidden="true">' + ic + '</span></button>';
-  }).join('');
 }
 function chalkFileIcon(f){
   if(f.kind === 'image') return '🖼';
@@ -12754,18 +12647,17 @@ try{
   });
 }catch(e){}
 
-/* ---------- 입력 · 수정 (v3.1.1 : 하루 하나 · 날짜는 늘 오늘) ---------- */
+/* ---------- 입력 · 수정 (v3.3.20 : 한 건 · 날짜 없음 · 지우기 전까지 유지) ---------- */
 function openBoardEditor(){
-  if(!state.board) ensureBoardShape(); else mergeBoardDays();
-  var it = todayBoardItem();
+  if(!state.board) ensureBoardShape(); else { mergeBoardDays(); collapseBoardToLive(); }
+  var it = liveBoardItem();
   var d = it
-    ? {id:it.id, date:todayStr(), body:it.body || '',
+    ? {id:it.id, body:it.body || '',
        files:(it.files || []).map(function(f){ return {id:f.id, name:f.name, mime:f.mime, size:f.size, kind:f.kind}; }), added:[]}
-    : {id:'', date:todayStr(), body:'', files:[], added:[]};
+    : {id:'', body:'', files:[], added:[]};
   ui.boardDraft = d;
-  el('cbHead').textContent = '새 전달사항';
-  el('cbSub').textContent = '오늘 전달사항입니다. 이미 적어 두었으면 불러와 고칠 수 있습니다.';
-  el('cbTodayText').textContent = boardDateKo(d.date) + ' (' + weekdayKo(d.date) + ')';
+  el('cbHead').textContent = '오늘의 전달사항';
+  el('cbSub').textContent = '적어 둔 내용과 첨부는 지우기 전까지 계속 남습니다.';
   el('cbBody').value = d.body || '';
   el('cbDel').disabled = !d.id;
   renderCbFiles();
@@ -12784,9 +12676,11 @@ function renderCbFiles(){
   if(!d.files.length){ box.innerHTML = '<div class="cb-none">첨부한 파일이 없습니다.</div>'; return; }
   box.innerHTML = d.files.map(function(f){
     return '<div class="cb-fileitem" data-fid="' + esc(f.id) + '">' +
+      '<button type="button" class="op" data-viewfile="' + esc(f.id) + '" title="' + esc(f.name) + ' — 눌러서 크게 보기">' +
       '<span class="ic">' + chalkFileIcon(f) + '</span>' +
       '<span class="nm">' + esc(f.name) + '</span>' +
       '<span class="sz">' + (f.size ? fmtSize(f.size) : '이름만') + '</span>' +
+      '<span class="go">보기</span></button>' +
       '<button type="button" class="x" data-delfile="' + esc(f.id) + '" aria-label="첨부 삭제">✕</button>' +
       '</div>';
   }).join('');
@@ -12796,31 +12690,23 @@ function saveBoardDraft(){
   if(!d) return;
   /* v3.1.2 : 저장하는 순간 받아쓰기가 이어 적지 않게 먼저 멈춘다 */
   try{ cbDictStop(true); }catch(e){}
-  var date = todayStr();   /* v3.1.1 : 날짜는 늘 오늘 — 고르지 않는다 */
   var body = el('cbBody').value.replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
   if(!body && !(d.files || []).length){ toast('전달할 내용을 적어 주세요.'); return; }
   var items = state.board.items;
-  var at = -1;
-  for(var i = 0; i < items.length; i++){ if(items[i].id === d.id){ at = i; break; } }
-  if(at < 0){
-    /* 새로 쓰는 경우에도 오늘 것이 이미 있으면 그 하루 것을 고친다 (같은 날 두 벌이 생기지 않게) */
-    for(var k = 0; k < items.length; k++){ if(items[k].date === date){ at = k; break; } }
-  }
-  var isEdit = at >= 0;
-  var rec;
-  if(isEdit){
-    rec = items[at];
+  var rec = liveBoardItem();
+  if(rec){
     var gone = (rec.files || []).filter(function(f){
       return !d.files.some(function(g){ return g.id === f.id; });
     });
     gone.forEach(function(f){ idbDelQuiet('board:' + f.id); });
-    rec.date = date; rec.title = ''; rec.body = body;
+    rec.title = ''; rec.body = body;
     rec.files = d.files.slice();
     delete rec.slot;
     rec.updatedAt = new Date().toISOString();
   } else {
-    rec = {id:d.id || uid(), date:date, title:'', body:body, files:d.files.slice(),
-           seq:(state.board.seq = (state.board.seq || 0) + 1), createdAt:new Date().toISOString()};
+    rec = {id:d.id || uid(), date:todayStr(), title:'', body:body, files:d.files.slice(),
+           seq:(state.board.seq = (state.board.seq || 0) + 1),
+           createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()};
     items.push(rec);
   }
   state.board.selId = rec.id;
@@ -12843,7 +12729,7 @@ function askBoardDelete(){
   var it = null;
   (state.board.items || []).forEach(function(x){ if(x.id === d.id) it = x; });
   if(!it) return;
-  el('cbDelWhen').textContent = boardDateKo(it.date) + ' (' + weekdayKo(it.date) + ')';
+  el('cbDelWhen').textContent = '지금 칠판의 전달사항';
   el('cbDelBody').textContent = it.body ? it.body.split('\n')[0].slice(0, 80) : '내용이 비어 있습니다.';
   el('cbDelModal').hidden = false;
 }
@@ -12861,57 +12747,6 @@ function doBoardDelete(){
   save(); renderChalk();
   closeModal('boardEditModal');
   toast('전달사항을 삭제했습니다.');
-}
-
-/* v3.1.1 : 어제(어제가 없으면 직전 날짜) 전달사항을 오늘로 가져온다.
-   · 오늘 것이 없으면 오늘 전달사항을 새로 만들어 저장한다.
-   · 오늘 것이 이미 있으면 지우지 않고 아래에 덧붙인다. (같은 내용을 두 번 넣지는 않는다) */
-function chalkYesterday(){
-  if(!state.board) ensureBoardShape(); else mergeBoardDays();
-  var src = prevBoardItem();
-  if(!src){ toast('가져올 지난 전달사항이 없습니다. 이 기록이 첫 전달사항입니다.'); return; }
-  var srcBody = String(src.body || '').replace(/\s+$/, '');
-  if(!srcBody && !(src.files || []).length){ toast(boardDateKo(src.date) + ' 전달사항이 비어 있습니다.'); return; }
-  var cur = todayBoardItem();
-  if(!cur){
-    cur = {id:uid(), date:todayStr(), title:'', body:srcBody, files:[],
-           seq:(state.board.seq = (state.board.seq || 0) + 1),
-           createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()};
-    state.board.items.push(cur);
-    copyBoardFiles(src, cur);
-    state.board.selId = cur.id;
-    state.board.collapsed = false;
-    save(); renderChalk();
-    toast(boardDateKo(src.date) + ' 전달사항을 오늘로 가져왔습니다.');
-    return;
-  }
-  if(srcBody && String(cur.body || '').indexOf(srcBody) >= 0){
-    toast('이미 오늘 전달사항에 들어 있습니다.');
-    return;
-  }
-  var base = String(cur.body || '').replace(/\s+$/, '');
-  cur.body = srcBody ? (base ? base + '\n\n' + srcBody : srcBody) : base;
-  copyBoardFiles(src, cur);
-  delete cur.slot;
-  cur.updatedAt = new Date().toISOString();
-  state.board.selId = cur.id;
-  state.board.collapsed = false;
-  save(); renderChalk();
-  toast(boardDateKo(src.date) + ' 전달사항을 오늘에 덧붙였습니다.');
-}
-/* 첨부 원본(IndexedDB)까지 새 id 로 복사한다. 원본이 없으면 이름만 남는다. */
-function copyBoardFiles(src, dst){
-  if(!Array.isArray(dst.files)) dst.files = [];
-  (src.files || []).forEach(function(f){
-    if(!f || !f.id) return;
-    var nid = uid();
-    dst.files.push({id:nid, name:f.name, mime:f.mime, size:f.size, kind:f.kind});
-    try{
-      idbGetStore('files', 'board:' + f.id).then(function(blob){
-        if(blob) idbPutStore('files', blob, 'board:' + nid).catch(function(){});
-      }).catch(function(){});
-    }catch(e){}
-  });
 }
 
 /* ---------- 첨부 ---------- */
@@ -12960,10 +12795,14 @@ function addBoardFile(f){
   });
 }
 function openBoardFile(fid){
-  var it = currentBoardItem();
-  if(!it) return;
+  /* v3.3.20 : 팝업에서 붙인(아직 저장 전인) 파일도 바로 열 수 있게 초안을 먼저 본다 */
   var f = null;
-  (it.files || []).forEach(function(x){ if(x.id === fid) f = x; });
+  var d = ui.boardDraft;
+  if(d) (d.files || []).forEach(function(x){ if(x.id === fid) f = x; });
+  if(!f){
+    var it = liveBoardItem();
+    if(it) (it.files || []).forEach(function(x){ if(x.id === fid) f = x; });
+  }
   if(!f) return;
   revokeBoardFile();
   el('bfTitle').textContent = f.name;
@@ -13018,15 +12857,14 @@ function revokeBoardFile(){
 
 /* ---------- 복사 ---------- */
 function chalkCopyText(it){
-  var out = [];
-  out.push('[' + dstrToKo(it.date) + ' (' + weekdayKo(it.date) + ')]');
-  if(it.body) out.push(it.body);
-  return out.join('\n');
+  /* v3.3.20 : 한 건이 계속 유지되므로 날짜 머리글 없이 본문만 복사한다 */
+  return String((it && it.body) || '').trim();
 }
 function chalkCopy(){
-  var it = currentBoardItem();
-  if(!it) return;
+  var it = liveBoardItem();
+  if(!it){ toast('복사할 전달사항이 없습니다.'); return; }
   var text = chalkCopyText(it);
+  if(!text){ toast('복사할 내용이 없습니다. [내용 확인]에서 내용을 적어 주세요.'); return; }
   function done(ok){ toast(ok ? '복사되었습니다' : '복사하지 못했습니다. 내용을 직접 선택해 복사해 주세요.'); }
   function fallback(){
     var ok = false;
@@ -13075,27 +12913,10 @@ function bindChalk(){
   });
   var unsubSave = el('unsubSaveBtn');
   if(unsubSave) unsubSave.addEventListener('click', saveUnsubModal);
-  el('chalkPrev').addEventListener('click', function(){ chalkStep(-1); });
-  el('chalkNext').addEventListener('click', function(){ chalkStep(1); });
-  el('chalkNewBtn').addEventListener('click', function(){ openBoardEditor(); });
+  /* v3.3.20 : 바깥 버튼은 [내용 확인] · [📋 복사] 둘뿐이다. */
+  el('chalkViewBtn').addEventListener('click', openBoardEditor);
   el('cbDict').addEventListener('click', cbDictToggle);
-  el('chalkYestBtn').addEventListener('click', chalkYesterday);
   el('chalkCopyBtn').addEventListener('click', chalkCopy);
-  el('chalkMore').addEventListener('click', function(){
-    /* v2.8 : 반접힘에서 누르면 칠판을 크게 펼친다 */
-    if(state.board.collapsed){ state.board.collapsed = false; ui.chalkExpanded = false; save(); renderChalk(); return; }
-    ui.chalkExpanded = !ui.chalkExpanded;
-    renderChalk();
-  });
-  el('chalkJump').addEventListener('change', function(){
-    if(!this.value) return;
-    state.board.selId = this.value;
-    save(); renderChalk();
-  });
-  el('chalkFiles').addEventListener('click', function(e){
-    var c = e.target.closest('.chalk-chip');
-    if(c) openBoardFile(c.dataset.file);
-  });
 
   /* v3.1.1 : 📎 첨부 → 카메라 촬영 / 갤러리 / PDF 중 고르기 */
   el('cbFileBtn').addEventListener('click', function(){ el('cbAttachModal').hidden = false; });
@@ -13119,13 +12940,18 @@ function bindChalk(){
   });
   el('cbFileList').addEventListener('click', function(e){
     var b = e.target.closest('[data-delfile]');
-    if(!b || !ui.boardDraft) return;
-    var id = b.dataset.delfile;
-    var wasNew = ui.boardDraft.added.indexOf(id) >= 0;
-    ui.boardDraft.files = ui.boardDraft.files.filter(function(f){ return f.id !== id; });
-    ui.boardDraft.added = ui.boardDraft.added.filter(function(x){ return x !== id; });
-    if(wasNew) idbDelQuiet('board:' + id);
-    renderCbFiles();
+    if(b && ui.boardDraft){
+      var id = b.dataset.delfile;
+      var wasNew = ui.boardDraft.added.indexOf(id) >= 0;
+      ui.boardDraft.files = ui.boardDraft.files.filter(function(f){ return f.id !== id; });
+      ui.boardDraft.added = ui.boardDraft.added.filter(function(x){ return x !== id; });
+      if(wasNew) idbDelQuiet('board:' + id);
+      renderCbFiles();
+      return;
+    }
+    /* v3.3.20 : 붙인 파일을 눌러 그 자리에서 크게 본다 */
+    var v = e.target.closest('[data-viewfile]');
+    if(v) openBoardFile(v.dataset.viewfile);
   });
   el('cbSave').addEventListener('click', saveBoardDraft);
   el('cbDel').addEventListener('click', askBoardDelete);
@@ -15503,17 +15329,14 @@ var HELP = {
     body: '' +
       '<h3>전달사항</h3>' +
       '<ul>' +
-      '<li>조례·종례로 나누지 않고 <b>하루 하나</b>로 적습니다. 예전에 나뉘어 저장된 날은 한 번에 합쳐 보여 줍니다.</li>' +
-      '<li><b>새 전달사항</b>을 누르면 <b>오늘 날짜</b>로 엽니다. 날짜·구분을 고르지 않고, 오늘 것을 이미 적어 두었으면 그 내용을 불러와 고칩니다.</li>' +
-      '<li>칠판은 늘 <b>콤팩트</b>합니다. 날짜와 미제출 명단만 보이고, 본문 전체는 <b>📖 내용 확인</b>을 눌러 팝업에서 봅니다.</li>' +
-      '<li><b>📖 내용 확인</b> 팝업에는 저장된 본문 전체와 <b>첨부파일</b>이 함께 나옵니다. 사진은 눌러서 크게 보고, PDF·한글은 <b>열기</b>로 확인합니다.</li>' +
-      '<li>칠판 오른쪽 <b>학급시간표</b>에는 이번 주·다음 주 시간표가 나옵니다. 변동(결·보강) 교시는 <b>노란색</b>이고, 누르면 원래 수업을 보여 줍니다.</li>' +
+      '<li>전달사항은 <b>한 건</b>입니다. 날짜가 지나도 <b>내가 지우거나 고치기 전까지 그대로 남습니다</b>. 어제·그제 적은 내용도 다음 날 그대로 이어집니다.</li>' +
+      '<li><b>📖 내용 확인</b>을 누르면 <b>오늘의 전달사항</b> 팝업이 열립니다. 여기서 내용을 쓰고 고치고 <b>저장</b>하면 바로 칠판에 걸립니다. (따로 새로 쓰는 버튼은 없습니다)</li>' +
+      '<li>팝업 위쪽에는 날짜를 두지 않았습니다. 언제 적었는지보다 <b>지금 전달할 내용</b>이 중요하기 때문입니다.</li>' +
+      '<li>📎 첨부에서 <b>카메라 촬영 · 갤러리 · PDF</b>를 고를 수 있습니다. 붙인 파일은 <b>지우기 전까지 계속 남고</b>, 목록에서 이름을 누르면 크게 열립니다. <b>✕</b>로 하나씩 지웁니다.</li>' +
       '<li><b>🗣️ 받아쓰기</b>(내용 줄 맨 오른쪽)를 누르면 말한 내용이 내용 칸에 자동으로 적힙니다. 하는 동안 버튼이 <b>⏹️ 중지</b>로 바뀌고, 저장·삭제하거나 팝업을 닫으면 저절로 멈춥니다. 크롬(Chrome)에서 <b>https</b> 주소로 열 때 동작하고, 소리를 저장하지 않고 음성 인식 하나만 씁니다.</li>' +
-      '<li><b>어제 전달사항</b>을 누르면 어제(어제가 없으면 직전 날짜) 내용을 오늘로 가져옵니다. 아직 끝나지 않은 전달은 그대로 이어 적으면 됩니다.</li>' +
-      '<li>◀ ▶ 로 지난 전달사항을 넘겨 보고, 날짜 옆 목록에서 바로 고를 수도 있습니다.</li>' +
-      '<li><b>📋 복사</b>를 누르면 오늘 전달사항이 글자로 복사되어 학급 단톡방에 붙여넣을 수 있습니다.</li>' +
-      '<li>📎 첨부에서 <b>카메라 촬영 · 갤러리 · PDF</b>를 고를 수 있습니다. 붙인 사진은 <b>🖼️ 1</b>, PDF는 <b>📄 1</b>처럼 칠판에 하나씩 버튼으로 나오고, 누르면 바로 크게 열립니다.</li>' +
-      '<li>지우려면 팝업 맨 왼쪽 <b>삭제</b> → 한 번 더 확인. 지운 전달사항은 되돌릴 수 없습니다.</li>' +
+      '<li>칠판 머리줄 오른쪽 <b>📋 복사</b>를 누르면 지금 전달사항이 글자로 복사되어 학급 단톡방에 붙여넣을 수 있습니다.</li>' +
+      '<li>지우려면 팝업 맨 왼쪽 <b>삭제</b> → 한 번 더 확인. 지운 전달사항은 되돌릴 수 없습니다. (지우면 칠판이 빈 상태가 됩니다)</li>' +
+      '<li>칠판 오른쪽 <b>학급시간표</b>에는 이번 주·다음 주 시간표가 나옵니다. 변동(결·보강) 교시는 <b>노란색</b>이고, 누르면 원래 수업을 보여 줍니다.</li>' +
       '</ul>' +
       '<h3>출결확인서류 미제출 명단</h3>' +
       '<p>전달사항 내용 <b>아래쪽</b>에 나오는 칸입니다. 저장된 <b>모든 날짜</b>의 출결에서 증빙서류를 <b>X(미제출)</b>로 둔 건을 <b>미제출 3명 · 결석 2 · 지각 1</b>처럼 한 줄로 보여 줍니다.</p>' +
@@ -15559,6 +15382,99 @@ var HELP = {
       '<div class="warn">자동 기록을 지워도 <b>출결 기록은 남습니다.</b> 출결은 누계 탭에서 고치세요.</div>' +
       '<div class="tip">저장된 기록은 구글 시트 <b>생활지도</b> 탭으로도 함께 전송됩니다.</div>'
   },
+  pin: {
+    title: '🔐 학급관리 비밀번호',
+    sub: '첫 화면 6자리 잠금',
+    body: '' +
+      '<p>프로그램을 열 때 첫 화면에서 넣는 <b>숫자 6자리</b>입니다. 처음에는 <b>000000</b>이고, 여기서 새 6자리로 바꾸면 다음부터 그 번호로 들어갑니다. <b>지금 상태</b>는 카드 안에 표시됩니다.</p>' +
+      '<p><b>🔒 지금 잠그기</b>를 누르면 바로 잠깁니다. <b>비밀번호 저장</b>은 두 칸이 같아야 저장됩니다.</p>' +
+      '<div class="warn">이 잠금은 화면을 가리는 잠금입니다. 기기 안의 기록 파일 자체를 암호화하지는 않으므로 태블릿 화면 잠금도 함께 켜 두세요.</div>' +
+      '<div class="tip">비밀번호를 잊으면 이 브라우저의 기록을 지우지 않고는 풀 수 없습니다. 잊지 않게 적어 두고, 학기 초·기기 변경 전 <b>⬇ 백업</b>을 받아 두세요. 백업 파일로 복원하면 그때의 비밀번호로 돌아갑니다.</div>'
+  },
+  sync: {
+    title: '☁️ 구글 시트 자동 저장',
+    sub: '연결 · 대기열 · 시트 구성',
+    body: '' +
+      '<p>출결 · 생활지도 · 성적 · 상담이 바뀌면 <b>이 기기에 먼저 저장</b>한 뒤 구글 시트로도 보냅니다. 신호가 없거나 잠깐 실패하면 <b>대기열</b>에 쌓아 두었다가 연결되면 자동으로 다시 보냅니다.</p>' +
+      '<p>Apps Script 웹앱 URL과 보안 토큰을 넣고 <b>연결 테스트</b>를 누르면 연결됩니다. <b>자동 동기화</b>를 켜 두면 바뀔 때마다 조용히 보내고, 1시간마다 한 번씩 전체를 다시 맞춥니다.</p>' +
+      '<p>시트 탭은 <b>출결 · 생활지도 · 생활지도 누계 · 자리 및 역할 기록 · 성적_모의고사 · 성적_내신 · 상담기록</b> 7개와 학생 정보를 적는 <b>입력양식</b>이 앱 탭 순서대로 만들어집니다. (<b>생활지도 누계</b>는 앱이 계산해 보내는 학생별 전체 누계입니다. 예전에 쓰던 <b>누계</b> 시트는 지우지 않고 맨 뒤로만 옮겨 둡니다)</p>' +
+      '<div class="tip"><b>제출서류</b>는 이 기기에만 저장되고 시트로 보내지 않습니다. 토큰은 이 기기 브라우저에만 저장되고 백업 JSON 에는 담기지 않습니다.</div>'
+  },
+  roster: {
+    title: '👥 학생 정보 관리',
+    sub: '명렬 · 연락처 · 역할',
+    body: '' +
+      '<p><b>☁️ 구글 시트(입력양식)에서 불러오기</b>를 누르면 연동된 시트의 <b>입력양식</b> 시트에 적어 둔 학생 정보를 그대로 받아옵니다. 아래 표에서 이름·연락처를 한 칸씩 고칠 수도 있습니다.</p>' +
+      '<p>입력양식 시트의 열은 <b>번호 · 성명 · 학생 연락처 · 학부모 연락처 · 학급역할1 · 학급역할2 · 학급역할3</b>이고, <b>어머니 연락처</b>·<b>비고</b> 열을 더 두어도 읽습니다. 1행은 안내, 2행은 열 이름이므로 지우지 마세요.</p>' +
+      '<p><b>입력양식 자동 반영</b>을 켜 두면 연결 테스트·앱을 열 때마다 구글 시트 <b>입력양식</b>을 확인해 연락처·역할을 맞춥니다. 명단(번호·이름)이 달라지면 기록 보호를 위해 자동으로 바꾸지 않고 알림만 보냅니다.</p>'
+  },
+  linkcls: {
+    title: '🔗 대상 학년·반',
+    sub: '전달사항 이름 옆에 표시',
+    body: '' +
+      '<p>학년·반은 출결신고서 설정과 <b>같은 값</b>으로 함께 저장되고, 전달사항 이름 옆에 표시됩니다.</p>' +
+      '<p>여기서 고치면 <b>학급 기본 정보</b>의 학년·반도 함께 바뀝니다.</p>'
+  },
+  classinfo: {
+    title: '🏫 학급 기본 정보',
+    sub: '학교 · 담임 · 학년 · 반',
+    body: '' +
+      '<p>여기 값이 첫 화면 <b>전달사항 제목</b>(학급·담임)과 <b>내보내기(PDF)</b>, <b>출결신고서</b>에 그대로 쓰입니다. <b>고치면 바로 저장</b>되고 화면도 그 자리에서 바뀝니다. 기본값에 매이지 않고 학기·학년이 바뀔 때마다 고쳐 쓰세요.</p>' +
+      '<p><b>결재란 표기</b>는 출결신고서 아래 결재 칸에 그대로 인쇄됩니다.</p>' +
+      '<h3>참고 양식 파일</h3>' +
+      '<p>기본 신고서는 첨부해 주신 출결신고서 서식을 그대로 재현했습니다. 다른 서식을 쓰시면 <b>📎 참고 양식 파일 첨부</b>로 이미지·PDF·HTML을 붙여 두고 미리보기와 함께 확인할 수 있습니다.</p>'
+  },
+  backup: {
+    title: '💾 백업 · 복원',
+    sub: '파일 · 시트에서 되살리기',
+    body: '' +
+      '<p><b>⬇ 백업</b>은 모든 기록을 JSON 파일로 저장합니다. 모든 변경은 이 태블릿 브라우저에 자동 저장되지만, 브라우저 데이터를 지우면 사라지므로 학기 말·기기 변경 전에 꼭 백업해 두세요.</p>' +
+      '<p><b>⬆ 파일에서 복원</b>은 받아 둔 JSON 파일로 되돌립니다. <b>☁️ 시트에서 기록 복원</b>은 <b>새 기기</b>에서 URL·토큰을 입력한 뒤 누르면 구글 시트의 기록을 불러와 복원합니다. 기존 기기와 병합할 때는 <b>더 최근 기록시각을 우선</b>해 덮어쓰지 않습니다.</p>' +
+      '<div class="tip">예전에 저장한 상담 녹음 파일은 이 기기의 IndexedDB에만 있어 백업 파일에는 포함되지 않습니다.</div>'
+  },
+  reset: {
+    title: '⚠️ 전체 초기화',
+    sub: '모든 기록을 빈 상태로',
+    body: '' +
+      '<p>학생 정보·좌석·역할·출결·체험학습·성적·신고서 설정·전달사항까지 처음 빈 상태로 되돌립니다.</p>' +
+      '<p>누르면 <b>먼저 백업 파일로 저장할지</b> 묻고, 구글 시트가 연결돼 있으면 <b>시트의 기록 행(2행~)도 함께</b> 비웁니다. (입력양식·시간표·안내 시트와 머리글은 그대로)</p>' +
+      '<div class="warn">되돌릴 수 없습니다. 먼저 <b>⬇ 백업</b>을 받아 두세요.</div>'
+  },
+  'c-pin': {
+    title: '🔐 학급관리 비밀번호 (수업 과정)',
+    sub: '수업 과정 잠금',
+    body: '' +
+      '<p>수업 과정을 열 때 넣는 <b>숫자 6자리</b>입니다. 담임모드 비밀번호와 <b>따로</b> 저장됩니다. 비워 두면(000000) 잠그지 않습니다.</p>' +
+      '<p><b>🔒 지금 잠그기</b>로 바로 잠그고, <b>잠금 해제</b>로 6자리 잠금을 없앱니다.</p>' +
+      '<div class="warn">화면을 가리는 잠금입니다. 기기 안의 기록을 암호화하지는 않으니 태블릿 화면 잠금도 함께 켜 두세요.</div>'
+  },
+  'c-sync': {
+    title: '☁️ 구글 시트 자동저장 (수업 과정)',
+    sub: '수업 과정 전용 스프레드시트',
+    body: '' +
+      '<p>출결·평가·학생분류가 바뀌면 <b>이 기기에 먼저 저장</b>한 뒤 구글 시트로도 보냅니다. 신호가 없으면 <b>대기열</b>에 쌓아 두었다가 연결되면 다시 보냅니다. 담임모드와 섞이지 않도록 <b>수업 과정 전용 스프레드시트</b>의 <b>수업_</b> 시트에만 씁니다.</p>' +
+      '<p><b>자동 동기화</b>를 켜 두면 바뀔 때마다 조용히 보내고, 1시간마다 한 번씩 전체를 다시 맞춥니다.</p>' +
+      '<p>시트 탭은 <b>수업_출결 · 수업_출결_누계 · 수업_평가 · 수업_평가_요약 · 수업_학생분류</b> 5개와 학생 명렬을 적는 <b>수업_입력양식</b>, 교과세특 프롬프트가 들어 있는 <b>LLM_세특_프롬프트_안내</b>가 만들어집니다.</p>' +
+      '<div class="tip">토큰은 이 기기 브라우저에만 저장되고 백업 파일에는 담기지 않습니다.</div>'
+  },
+  'c-roster': {
+    title: '👥 학생정보관리 (수업 과정)',
+    sub: '여러 학년·반 명렬표',
+    body: '' +
+      '<p><b>📄 PDF 명렬표 올리기</b> — PDF 파일명을 <b>"00학년 00반"</b> 형식으로 지정해 주세요 (예: <b>1학년 11반.pdf</b>). 파일명에 없으면 PDF 본문의 <b>1학년 11반</b>을 찾아 읽습니다. CSV·XLSX도 그대로 올릴 수 있습니다.</p>' +
+      '<p>CSV·XLSX는 <b>학년·반·번호·성명</b> 열이 있으면 여러 학급을 한 번에 읽고(성별 열은 있으면 함께), 없으면 지금 고른 학급에 넣습니다. 예: <b>1,11,3,홍길동,여</b> · 머리글(<b>학년 반 번호 이름</b>)이 있으면 자동으로 건너뜁니다. PDF는 파일명(또는 본문)의 학년·반과 <b>번호·이름</b> 표를 읽어 그 학급 명렬표로 넣습니다.</p>' +
+      '<p><b>시트 &apos;수업_입력양식&apos;에서 불러오기</b> — 구글 시트 <b>수업_입력양식</b>에 학생 명렬을 적어 두면 앱에서 그대로 불러옵니다. (열: <b>학년 · 반 · 번호 · 성명 · 성별</b>[선택] · <b>분류</b>[선택] · 비고[선택])</p>' +
+      '<p><b>자동 반영</b>을 켜 두면 <b>연결 테스트 · 전체 동기화 · 수업 과정을 열 때</b>마다 구글 시트 <b>수업_입력양식</b>을 확인해 학년·반·번호·성명·성별·분류를 맞춥니다. (명단이 달라지면 기록 보호를 위해 자동으로 바꾸지 않습니다)</p>'
+  },
+  'c-backup': {
+    title: '💾 백업 · 복원 · 초기화 (수업 과정)',
+    sub: '한 파일로 · 시트에서 · 처음 상태로',
+    body: '' +
+      '<p><b>⬇ 백업</b> — 출결·평가(영역·회차·칸)·학생분류·명렬표를 한 파일(JSON)로 받습니다. 기기를 바꾸기 전에 꼭 받아 두세요.</p>' +
+      '<p><b>⬆ 파일에서 복원</b> — 받아 둔 JSON 파일로 되돌립니다.</p>' +
+      '<p><b>☁️ 시트에서 복원</b> — <b>새 기기</b>에서 URL·토큰을 입력한 뒤 누르면 구글 시트의 기록(출결·평가·분류)을 불러와 복원합니다. 기존 기기와 병합할 때는 <b>더 최근 기록시각을 우선</b>해 덮어쓰지 않습니다.</p>' +
+      '<p><b>⚠️ 전체 초기화</b> — 수업 과정의 명렬표·출결·평가·분류·PAPS를 처음 빈 상태로 되돌립니다. 누르면 <b>먼저 백업 파일로 저장할지</b> 묻고, 구글 시트가 연결돼 있으면 <b>시트의 기록 행(2~)</b>도 함께 비웁니다. <b>담임모드 기록은 지우지 않습니다. 입력양식·안내 시트·머리글은 그대로</b> 남습니다.</p>'
+  },
   docs: {
     title: '📑 제출서류 탭 사용법',
     sub: '서류 이름 · 제출 체크 · 서류별 초기화',
@@ -15594,7 +15510,8 @@ var HELP = {
     sub: '분류 · 받아쓰기 · 글자 변환',
     body: '' +
       '<h3>기록</h3>' +
-      '<p>학생을 고르고 분류·내용을 적은 뒤 <b>저장</b>을 누르면 그 학생의 상담 기록으로 쌓입니다. 학생 이름을 누르면 지난 상담 내역이 열립니다.</p>' +
+      '<p>학생을 고르고 분류·내용을 적은 뒤 <b>저장</b>을 누르면 그 학생의 상담 기록으로 쌓입니다. 학생 이름을 누르면 지난 상담 내역이 열립니다. 구글 시트를 연결해 두었으면 <b>상담기록</b> 시트에도 함께 저장됩니다.</p>' +
+      '<p><b>🕒 상담 일시</b>는 기본이 <b>오늘 현재 시각</b>입니다. 지난 상담을 적을 때는 날짜·시각을 바꿔 저장하세요. 목록은 일시 순서로 정렬됩니다.</p>' +
       '<h3>받아쓰기</h3>' +
       '<ul>' +
       '<li><b>🗣️ 받아쓰기</b>를 누르면 말한 내용이 상담 내용 칸에 적힙니다. 하는 동안 버튼이 <b>⏹️ 중지</b>로 바뀝니다.</li>' +
@@ -15879,6 +15796,16 @@ function switchAttSub(which){
   var a = el('attSubAtt'), g = el('attSubGuide');
   if(a) a.hidden = ui.attSub !== 'att';
   if(g) g.hidden = ui.attSub !== 'guide';
+  /* v3.3.20 : 부제와 ? 도움말도 지금 고른 하위 탭 것을 쓴다 */
+  var subA = el('attSub'), subG = el('guideSub'), hb = el('attHelpBtn');
+  if(subA) subA.hidden = ui.attSub !== 'att';
+  if(subG) subG.hidden = ui.attSub !== 'guide';
+  if(hb){
+    var isG = ui.attSub === 'guide';
+    hb.dataset.help = isG ? 'guide' : 'att';
+    hb.title = isG ? '생활지도 사용법' : '누계 사용법';
+    hb.setAttribute('aria-label', isG ? '생활지도 도움말' : '누계 도움말');
+  }
   if(ui.attSub === 'guide') renderGuideTab();
   else renderAttTab();
 }
@@ -16025,7 +15952,7 @@ function bindGlobal(){
 
   document.addEventListener('keydown', function(e){
     if(e.key === 'Escape'){
-      ['stuModal','roleModal','reportModal','pickModal','tripModal','unsubModal','docPreviewModal','consultModal','boardEditModal','chalkViewModal','boardFileModal','gsCodeModal','scPasteModal','scPrevModal','scScanModal','scGuideModal','helpModal','confirmModal'].forEach(closeModal);
+      ['stuModal','roleModal','reportModal','pickModal','tripModal','unsubModal','docPreviewModal','consultModal','boardEditModal','boardFileModal','gsCodeModal','scPasteModal','scPrevModal','scScanModal','scGuideModal','helpModal','confirmModal'].forEach(closeModal);
       ui.roleTarget = null; ui.rolePending = null;
     }
   });
@@ -18861,12 +18788,17 @@ var M3RULES = (function () {
     var curChap = null, curSec = null, curGwan = null, cur = null;
     var gseq = 0;
 
+    /* v3.3.20 : 장·절·관이 없는 규정(첫 조가 바로 나오는 PDF)은 '전체' 그룹 하나로 묶는다.
+       예전에는 부를 때마다 새 그룹을 만들어 1조만 그룹에 남고 나머지 조가 지도·검색에서 빠졌다. */
+    var g0 = null;
     function groupFor() {
       var g = curGwan || curSec || curChap;
       if (!g) {
-        g = { id: 'g0', kind: 'chap', no: 0, title: '전체', label: '전체' };
-        if (!groups.length) groups.push(g);
-        return g;
+        if (!g0) {
+          g0 = { id: 'g0', kind: 'chap', no: 0, title: '전체', label: '전체', articles: [] };
+          if (!groups.length) groups.push(g0);
+        }
+        return g0;
       }
       if (!g.id) {
         g.id = g.kind + '-' + g.no + '-' + (++gseq);
@@ -19403,6 +19335,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
 
   function rebuildSlice() {
     S.slice = S.doc ? M3RULES.slice(S.doc, S.range) : null;
+    SEARCH = null;   /* v3.3.20 : 범위·PDF가 바뀌면 검색 색인도 새로 만든다 */
     return S.slice;
   }
 
@@ -19431,6 +19364,9 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     });
     return SEARCH;
   }
+  /* v3.3.20 : PDF 글자는 줄바꿈·칸 나눔 때문에 낱말 사이에 공백이 끼는 일이 많다.
+     공백을 모두 지운 글자로도 비교해 '체육 복'처럼 갈라진 낱말도 찾는다. */
+  function squash(t) { return String(t || '').replace(/\s+/g, '').toLowerCase(); }
 
   function matchQ(a, q) {
     if (!q) return true;
@@ -19440,8 +19376,10 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       if (String(a.no).indexOf(qq) === 0) return true;
     }
     if (String(a.no).indexOf(q) >= 0) return true;
-    var hay = (a.title + ' ' + (searchIndex()[a.no] || '')).toLowerCase();
-    return hay.indexOf(q.toLowerCase()) >= 0;
+    var hay = (a.title + ' ' + (searchIndex()[a.no] || ''));
+    if (hay.toLowerCase().indexOf(q.toLowerCase()) >= 0) return true;
+    var qn = squash(q);
+    return !!qn && squash(hay).indexOf(qn) >= 0;
   }
 
   function renderMap() {
@@ -19450,8 +19388,11 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     var q = ($('m3RuleQ').value || '').trim();
     var box = $('m3MapList');
     var html = [], total = 0, lastChap = null;
+    var qn0 = squash(q);
     sl.groups.forEach(function (g, gi) {
-      var arts = sl.articles.filter(function (a) { return g.articles.indexOf(a.no) >= 0 && matchQ(a, q); });
+      /* v3.3.20 : 절·관 이름(예: '복장')으로 찾으면 그 절의 조를 모두 보여 준다 */
+      var gHit = !!qn0 && (squash(g.label).indexOf(qn0) >= 0 || squash(g.chapterLabel || '').indexOf(qn0) >= 0);
+      var arts = sl.articles.filter(function (a) { return g.articles.indexOf(a.no) >= 0 && (gHit || matchQ(a, q)); });
       if (!arts.length) return;
       if (g.chapterLabel && g.chapterLabel !== lastChap) {
         html.push('<div class="m3-sec' + (gi === 0 ? ' m3-sec-first' : '') + '">' + esc(g.chapterLabel) + '</div>');
@@ -19477,6 +19418,10 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     if (!S.doc) return;
     var sl = S.slice || rebuildSlice();
     var doc = S.doc;
+    if (!sl || !sl.articles.length) {
+      $('m3RuleDetail').innerHTML = '<div class="m3-doc"><div class="m3-body"><p class="m3-empty">이 범위에 해당하는 조가 없습니다. 위의 범위를 바꿔 보세요.</p></div></div>';
+      return;
+    }
     var rows = sl.groups.map(function (g) {
       return '<button type="button" class="m3-secbtn" data-m3sec="' + esc(g.id) + '">'
         + '<span>' + esc(g.label) + '</span>'
@@ -21660,6 +21605,24 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     if (d && d.value !== C.active.date) d.value = C.active.date;
     fillPapsSelects();
     fillProgSelects();   /* v3.3.16 : 진도표 학년·반 선택도 같은 학급을 가리킨다 */
+    fillEvalSelects();   /* v3.3.20 : 평가 탭도 다른 반을 골라 볼 수 있다 */
+  }
+
+  /* v3.3.20 : 평가 탭 학년·반 선택칸 — 출결·진도표·PAPS와 같은 학급을 가리킨다 */
+  function fillEvalSelects() {
+    var selG = $('m3cEvalGrade'), selC = $('m3cEvalClass');
+    if (!selG || !selC) return;
+    var list = classesList(), gs = [], seen = {};
+    list.forEach(function (c) { if (!seen[c.grade]) { seen[c.grade] = 1; gs.push(c.grade); } });
+    selG.innerHTML = gs.length
+      ? gs.map(function (g) { return '<option value="' + esc(g) + '"' + (String(g) === String(C.active.grade) ? ' selected' : '') + '>' + esc(g) + '학년</option>'; }).join('')
+      : '<option value="">학년</option>';
+    var cs = list.filter(function (c) { return String(c.grade) === String(C.active.grade); });
+    selC.innerHTML = cs.length
+      ? cs.map(function (c) { return '<option value="' + esc(c.cls) + '"' + (String(c.cls) === String(C.active.cls) ? ' selected' : '') + '>' + esc(c.cls) + '반</option>'; }).join('')
+      : '<option value="">반</option>';
+    selG.value = String(C.active.grade);
+    selC.value = String(C.active.cls);
   }
 
   /* ---------------- 출결 ---------------- */
@@ -26995,6 +26958,15 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       if (d && d.pr) C.active.period = +d.pr;
       save(true); renderAtt(); renderEval();
     });
+    /* v3.3.20 : 평가 탭 학년·반 — 다른 반의 평가 내용을 그 자리에서 확인한다 */
+    $('m3cEvalGrade').addEventListener('change', function () {
+      C.active.grade = this.value; C.active.cls = '';
+      fillClassSelects(); save(true); renderAtt(); renderProg(); renderEval(); renderPaps();
+    });
+    $('m3cEvalClass').addEventListener('change', function () {
+      C.active.cls = this.value;
+      fillClassSelects(); save(true); renderAtt(); renderProg(); renderEval(); renderPaps();
+    });
     $('m3cDate').addEventListener('change', function () {
       C.active.date = this.value || today();
       var d = attDayOf(C.active.date, activeKey());
@@ -27696,89 +27668,19 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     tipEl = el2;
   }
 
-  /* ---------- 내용 확인 ---------- */
-  var cvUrls = [];
-  function cvRevoke() {
-    cvUrls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
-    cvUrls = [];
-  }
-  function fileIcon(f) {
-    if (f.kind === 'image') return '🖼️';
-    if (f.kind === 'pdf') return '📄';
-    if (f.kind === 'hwp') return '📝';
-    return '📎';
-  }
-  function renderCvFiles(it) {
-    var box = $('cvFiles');
-    if (!box) return;
-    cvRevoke();
-    box.innerHTML = '';
-    var fs = (it && it.files) || [];
-    if (!fs.length) {
-      box.innerHTML = '<div class="cv-nofile">첨부파일 없음</div>';
-      return;
-    }
-    fs.forEach(function (f) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'cv-file';
-      b.setAttribute('data-cvfile', f.id);
-      b.innerHTML = '<span class="ic">' + fileIcon(f) + '</span>' +
-        '<span class="tx"><b>' + esc2(f.name) + '</b><span>' +
-        (f.kind === 'image' ? '이미지' : f.kind === 'pdf' ? 'PDF' : f.kind === 'hwp' ? '한글' : '파일') +
-        (f.size ? ' · ' + fmtSize(f.size) : '') + '</span></span><span class="go">열기</span>';
-      box.appendChild(b);
-      if (f.kind === 'image' && typeof idbGetStore === 'function') {
-        idbGetStore('files', 'board:' + f.id).then(function (blob) {
-          if (!blob) return;
-          var url = URL.createObjectURL(blob);
-          cvUrls.push(url);
-          var ic = b.querySelector('.ic');
-          if (ic) { ic.textContent = ''; var im = document.createElement('img'); im.alt = f.name; im.src = url; ic.appendChild(im); }
-        }).catch(function () {});
-      }
-    });
-  }
-  function openView() {
-    var it = (typeof currentBoardItem === 'function') ? currentBoardItem() : null;
-    var m = $('chalkViewModal');
-    if (!m) return;
-    var head = $('cvHead'), sub = $('cvSub'), body = $('cvBody'), foot = $('cvFoot'), edit = $('cvEdit');
-    if (!it) {
-      head.textContent = '전달사항';
-      sub.textContent = '아직 적어 둔 전달사항이 없습니다';
-      body.textContent = '아직 전달사항이 없습니다. [✏️ 새 전달사항]을 눌러 오늘 전달할 내용을 적어 두세요.';
-      body.classList.add('is-empty');
-      renderCvFiles(null);
-      if (foot) foot.textContent = '전달사항을 적으면 여기에서 본문과 첨부를 볼 수 있습니다.';
-    } else {
-      head.textContent = boardDateKo(it.date) + ' (' + weekdayKo(it.date) + ')';
-      var nf = (it.files || []).length;
-      sub.textContent = ((it.body || '').trim() ? '본문' : '본문 없음') + ' · 첨부 ' + nf + '개';
-      body.textContent = (it.body || '').trim() || '내용이 비어 있습니다. [✏️ 새 전달사항]에서 채워 주세요.';
-      body.classList.toggle('is-empty', !(it.body || '').trim());
-      renderCvFiles(it);
-      if (foot) foot.textContent = nf ? '첨부를 누르면 크게 볼 수 있습니다.' : '첨부파일이 없습니다.';
-    }
-    m.hidden = false;
-  }
-  function closeView() {
-    var m = $('chalkViewModal');
-    if (m) m.hidden = true;
-    cvRevoke();
-  }
-
+  /* ---------- 내용 확인 ----------
+     v3.3.20 : 보기 전용 팝업을 없앴다. [📖 내용 확인]을 누르면 바로 편집 팝업이 열려
+     내용·첨부를 그 자리에서 쓰고 고치고 보고 지울 수 있다. (openBoardEditor) */
   var CV = {
     sync: function () {
-      var b = $('chalkViewBtn'), hint = $('chalkViewHint');
+      var b = $('chalkViewBtn');
       if (!b) return;
-      var it = (typeof currentBoardItem === 'function') ? currentBoardItem() : null;
-      var nf = it ? (it.files || []).length : 0;
-      var lines = it ? String(it.body || '').split('\n').filter(function (x) { return x.trim(); }).length : 0;
-      if (hint) hint.textContent = it ? (lines + '줄 · 첨부 ' + nf + '개') : '저장된 전달사항 없음';
+      var it = (typeof liveBoardItem === 'function') ? liveBoardItem() : null;
       b.classList.toggle('empty', !it);
     },
-    open: openView
+    open: function () {
+      if (typeof openBoardEditor === 'function') openBoardEditor();
+    }
   };
   window.CV = CV;
 
@@ -27809,24 +27711,6 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     });
     window.addEventListener('scroll', closeTip, true);
     window.addEventListener('resize', closeTip);
-
-    /* 내용 확인 */
-    var vb = $('chalkViewBtn');
-    if (vb) vb.addEventListener('click', openView);
-    var m = $('chalkViewModal');
-    if (m) m.addEventListener('click', function (e) {
-      if (e.target === this || (e.target.closest && e.target.closest('[data-close="chalkViewModal"]'))) { closeView(); return; }
-      var card = e.target.closest ? e.target.closest('[data-cvfile]') : null;
-      if (card) {
-        var fid = card.getAttribute('data-cvfile');
-        if (typeof openBoardFile === 'function') openBoardFile(fid);
-      }
-    });
-    var ed = $('cvEdit');
-    if (ed) ed.addEventListener('click', function () {
-      closeView();
-      if (typeof openBoardEditor === 'function') openBoardEditor();
-    });
 
     renderTt();
     CV.sync();
