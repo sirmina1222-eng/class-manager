@@ -12839,8 +12839,8 @@ function fetchSheetRoster(){
     try{ j = JSON.parse(txt); }catch(e){ throw new Error('응답을 해석하지 못했습니다. 웹앱 배포 주소(.../exec)인지 확인해 주세요.'); }
     if(!j.ok) throw new Error(j.error || '입력양식을 읽지 못했습니다.');
     if(!Array.isArray(j.rows)){
-      if(j.version && String(j.version) !== SCRIPT_VERSION){
-        throw new Error('Apps Script가 v' + j.version + '입니다. v2.8 코드로 바꾸고 배포한 뒤 setupAll()을 한 번 실행해 주세요.');
+      if(j.version && !scriptAtLeast(j.version, '2.9')){
+        throw new Error('Apps Script가 v' + j.version + '입니다. 최신(v' + SCRIPT_VERSION + ') 코드로 바꾸고 배포한 뒤 setupAll()을 한 번 실행해 주세요.');
       }
       throw new Error("'입력양식' 시트를 읽지 못했습니다. Apps Script 편집기에서 setupAll()을 한 번 실행해 주세요.");
     }
@@ -12945,7 +12945,19 @@ function renderAutoRoster(){
      백업 JSON(state)에는 담지 않는다.
    ============================================================ */
 var SYNC_KEY = 'class_attendance_v2_sync';
-var SCRIPT_VERSION = '2.8';
+/* v3.3.10 : 앱이 기대하는 담임모드 Apps Script 버전 — 버전은 '작거나 같다'로 견준다.
+   (예전에는 v2.8 과 글자가 다르면 무조건 'v2.8 로 업데이트하세요'라고 안내해,
+    더 새로운 v3.0.5·v3.0.6 을 쓰는 분께도 경고가 떴다) */
+var SCRIPT_VERSION = '3.0.6';
+function scriptVerNum(v){
+  var m = String(v == null ? '' : v).match(/(\d+)(?:\.(\d+))?(?:\.(\d+))?/);
+  if(!m) return 0;
+  return (+m[1]) * 10000 + (+(m[2] || 0)) * 100 + (+(m[3] || 0));
+}
+function scriptAtLeast(v, min){
+  if(!v) return true;
+  return scriptVerNum(v) >= scriptVerNum(min);
+}
 var SEAT_ROLE_TYPE = '자리 및 역할 기록';
 /* v2.8 : 자동 동기화 대상(SYNC_TYPES) + 내보낼 때만 보내는 종류(SYNC_EXTRA_TYPES) */
 var SYNC_TYPES = ['출결','생활지도','생활지도 누계','성적_모의고사','성적_내신','상담기록'];
@@ -13367,11 +13379,11 @@ function syncTest(){
     sync.lastOk = true; sync.lastAt = Date.now(); sync.lastErr = '';
     syncSave(); syncRenderStatus();
     var sheets = (j.sheets || []).join(' · ');
-    var fresh = !j.version || String(j.version) === SCRIPT_VERSION;
+    var fresh = scriptAtLeast(j.version, '2.9');
     if(!fresh){
-      toast('연결은 되었지만 Apps Script가 v' + j.version + '입니다. 자리 및 역할 기록·생활지도 누계를 쓰려면 v2.8 코드로 업데이트해 주세요.', 6000);
+      toast('연결은 되었지만 Apps Script가 v' + j.version + '입니다. 자리 및 역할 기록·생활지도 누계·시트 기록 초기화를 쓰려면 최신(v' + SCRIPT_VERSION + ') 코드로 업데이트해 주세요.', 6200);
     } else {
-      toast('연결되었습니다' + (sheets ? ' · ' + sheets : ''), 2400);
+      toast('연결되었습니다 · Apps Script v' + (j.version || '?') + (sheets ? ' · ' + sheets : ''), 2600);
     }
     /* 연결이 확인되면 쌓여 있던 대기열을 바로 다시 보낸다 (자동 여부와 무관) */
     if(sync.queue.length) syncFlush(false);
