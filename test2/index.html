@@ -13820,6 +13820,9 @@ function rstrApplyAll(j){
              roster: 0, rosterDiff: 0, sheets: 0, missing: (j.missing || []).slice(), notes: [] };
   if(!state) return st;
   ensureShape();
+  /* 명렬을 채우면 앱이 빈 자리에 학생을 자동 배치하므로, 그 전에 '원래 좌석이 있었는지'를 기억한다.
+     (새 기기 = 좌석이 비어 있었음 → 시트의 자리·역할을 되살린다) */
+  var hadSeats = (state.seats || []).some(function(v){ return v != null && v !== ''; });
 
   /* 1) 학생 명렬 — 새 기기면 그대로 채우고, 명단이 같으면 연락처·역할만 맞춘다 */
   try{
@@ -13895,8 +13898,7 @@ function rstrApplyAll(j){
       st.sheets++;
       /* 이 기기에 좌석이 아직 하나도 없을 때(새 기기)만 되살린다.
          이미 자리를 짜 둔 기기의 좌석·역할을 시트 이력으로 덮어쓰지 않는다. */
-      var seated = (state.seats || []).some(function(v){ return v != null && v !== ''; });
-      if(!seated){ st.seats += rstrSeatApply(sp); }
+      if(!hadSeats){ st.seats += rstrSeatApply(sp); }
       else { st.notes.push('자리 및 역할: 이 기기에 이미 좌석이 있어 좌석·역할은 그대로 두었습니다'); }
     }
   }catch(e){ console.error(e); }
