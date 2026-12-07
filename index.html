@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.3.22</title>
+<title>학급관리 v3.3.23</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -1750,21 +1750,12 @@ body.is-locked{overflow:hidden}
 .m3-life-body > section{flex:1 1 auto; min-height:0; display:flex; flex-direction:column}
 .m3-life-body > section[hidden]{display:none !important}
 
-/* 규정 참고 : 지도 + 본문 */
-/* v3.0.2 : 목차는 줄이고 본문은 넓게 (세로 = 목차 높이 절반, 가로 = 목차 열 폭 축소) */
-.m3-rules-wrap{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:280px minmax(0,1fr)}
-@media (max-width:900px){
-  .m3-rules-wrap{grid-template-columns:1fr; grid-template-rows:minmax(0,20vh) minmax(0,1fr)}
-  .m3-map{border-right:0; border-bottom:1px solid #dde3ee}
-  .m3-detail{border-top:0}
-}
-@media (max-width:600px){
-  .m3-rules-wrap{grid-template-rows:minmax(0,30vh) minmax(0,1fr)}
-}
+/* 규정 참고 : 목차 한 칸 (v3.3.23 — 아래 고정 본문 영역을 없애 화면 밑 끝까지 목차가 펼쳐진다) */
+.m3-rules-wrap{flex:1 1 auto; min-height:0; display:flex; flex-direction:column}
 .m3-map{
-  display:flex; flex-direction:column; min-height:0; border-right:1px solid #dde3ee; background:#fff;
+  display:flex; flex-direction:column; min-height:0; flex:1 1 auto; background:#fff;
 }
-.m3-search{position:relative; padding:10px 10px 8px; border-bottom:1px solid #eef1f7; flex:0 0 auto}
+.m3-search{position:relative; flex:0 0 auto}
 .m3-search input{
   width:100%; height:44px; border-radius:12px; border:1px solid #cdd8ef; background:#fbfcfe;
   padding:0 40px 0 13px; font-size:14px; font-weight:600; color:#1c2434; outline:none;
@@ -1775,7 +1766,13 @@ body.is-locked{overflow:hidden}
   border-radius:99px; color:#8a94a8; font-size:15px; font-weight:900;
 }
 .m3-search .m3-qclear[hidden]{display:none}
-.m3-map-list{flex:1 1 auto; overflow:auto; padding:8px 8px 24px; -webkit-overflow-scrolling:touch}
+.m3-map-list{flex:1 1 auto; overflow:auto; padding:10px 12px 32px; -webkit-overflow-scrolling:touch}
+/* 넓은 화면에서는 목차를 두 칸으로 나눠 한눈에 더 많이 보이게 (절·장 머리줄은 두 칸을 다 쓴다) */
+@media (min-width:1000px){
+  .m3-map-list{display:grid; grid-template-columns:1fr 1fr; align-content:start; column-gap:16px}
+  .m3-sec,.m3-secbtn,.m3-empty,.m3-mapfoot{grid-column:1 / -1}
+}
+.m3-mapfoot{margin:14px 4px 2px; padding-top:10px; border-top:1px dashed #e2e8f4; font-size:11.5px; font-weight:700; color:#9aa4b8}
 .m3-sec{margin:10px 4px 4px; font-size:11.5px; font-weight:900; color:#8a94a8; letter-spacing:.2px}
 .m3-sec.m3-sec-first{margin-top:2px}
 .m3-secbtn{
@@ -1798,8 +1795,6 @@ body.is-locked{overflow:hidden}
 .m3-artbtn .m3-nm{font-weight:700}
 .m3-empty{padding:16px 12px; font-size:13px; color:#8a94a8; font-weight:600}
 
-.m3-detail{min-height:0; overflow:auto; background:#f7f9fd; padding:18px 20px 40px; -webkit-overflow-scrolling:touch}
-@media (max-width:900px){ .m3-detail{padding:14px 12px 30px} }
 .m3-doc{
   background:#fff; border:1px solid #e3e9f4; border-radius:18px; box-shadow:0 6px 20px rgba(30,48,96,.07);
   padding:22px 24px 28px; max-width:900px; margin:0 auto;
@@ -2024,23 +2019,32 @@ body.is-locked{overflow:hidden}
 .m3-attach:disabled{opacity:.6}
 .m3-ndhint{font-size:12px; color:#8a94a8}
 
-.m3-docbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
-.m3-docfile{display:flex; flex-direction:column; min-width:0; max-width:330px}
-.m3-dfname{font-size:13.5px; font-weight:900; color:#3d4657; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.m3-dfmeta{font-size:11.5px; color:#8a94a8; font-weight:700}
-.m3-range{display:flex; align-items:center; gap:5px; flex-wrap:wrap; background:#f7f9fd; border:1px solid #e3e9f4; border-radius:12px; padding:5px 8px}
+/* v3.3.23 : 상단 한 줄 — 범위·목차 · 검색창 · 첨부/초기화 (파일 제목·안내 영역과 적용/전체 버튼은 없앴다) */
+.m3-docbar{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.m3-range{display:flex; align-items:center; gap:6px; flex-wrap:wrap; background:transparent; border:0; border-radius:0; padding:0; flex:0 1 auto; min-width:0}
 .m3-range label{font-size:12px; font-weight:900; color:#8a94a8; margin-right:1px}
 .m3-range input[type=number]{
-  width:66px; height:38px; border-radius:9px; border:1px solid #cdd8ef; background:#fff;
+  width:60px; height:38px; border-radius:9px; border:1px solid #cdd8ef; background:#fff;
   text-align:center; font-size:14px; font-weight:800; color:#1c2434; outline:none;
 }
 .m3-range input[type=number]:focus{border-color:#a8560b; box-shadow:0 0 0 3px rgba(168,86,11,.12)}
 .m3-range select{
   height:38px; border-radius:9px; border:1px solid #cdd8ef; background:#fff; font-size:13px;
-  font-weight:700; color:#3d4657; padding:0 6px; max-width:260px; outline:none;
+  font-weight:700; color:#3d4657; padding:0 6px; max-width:240px; outline:none;
 }
-.m3-range span{font-size:12.5px; font-weight:800; color:#8a94a8}
-.m3-docacts{display:flex; gap:6px; margin-left:auto}
+.m3-range > span{font-size:12.5px; font-weight:800; color:#8a94a8}
+/* 상단 검색창 : 범위·목차와 첨부 사이에 들어가는 컴팩트한 칸 */
+.m3-range .m3-search{flex:0 1 200px; min-width:118px; margin-left:4px}
+.m3-range .m3-search input{
+  height:38px; border-radius:9px; border:1px solid #cdd8ef; background:#fff;
+  padding:0 30px 0 11px; font-size:13px; font-weight:700; color:#1c2434;
+}
+.m3-range .m3-search input:focus{border-color:#a8560b; box-shadow:0 0 0 3px rgba(168,86,11,.12); background:#fff}
+.m3-range .m3-search .m3-qclear{right:5px; width:26px; height:26px; font-size:13px}
+/* 브라우저가 스스로 그리는 ✕ 와 겹치지 않게 하나만 남긴다 */
+.m3-search input::-webkit-search-cancel-button,
+.m3-search input::-webkit-search-decoration{-webkit-appearance:none; appearance:none; display:none}
+.m3-docacts{display:flex; gap:6px; margin-left:6px}
 .m3-loading{
   display:flex; align-items:center; gap:10px; padding:14px 6px; font-size:13.5px; font-weight:800; color:#a8560b;
 }
@@ -2048,6 +2052,42 @@ body.is-locked{overflow:hidden}
 @keyframes m3spin{to{transform:rotate(360deg)}}
 .m3-err{background:#fff5f5; border:1px solid #f2c9c9; color:#b42318; border-radius:12px; padding:10px 12px; font-size:13px; font-weight:700; line-height:1.6; margin-top:8px}
 .m3-err[hidden]{display:none !important}
+
+/* ---------- v3.3.23 : 생활규정 조항 내용 팝업 (목차가 화면 끝까지 펼쳐지는 대신 크게 띄워 읽는다) ---------- */
+.m3-rule-modal{position:fixed; inset:0; z-index:970; display:flex; align-items:center; justify-content:center; padding:22px; background:rgba(16,24,40,.52)}
+.m3-rule-modal[hidden]{display:none !important}
+.m3-rm-card{
+  width:min(960px,100%); max-height:calc(100vh - 44px); display:flex; flex-direction:column;
+  background:#fff; border-radius:16px; overflow:hidden; box-shadow:0 22px 60px rgba(12,22,48,.36);
+}
+.m3-rm-head{flex:0 0 auto; display:flex; align-items:center; gap:8px; padding:9px 12px; background:#fbfcff; border-bottom:1px solid #e3e9f4}
+.m3-rm-nav{display:flex; align-items:center; gap:6px; min-width:0}
+.m3-rm-btn{
+  display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:0 13px;
+  border-radius:10px; border:1px solid #d6dded; background:#fff; font-size:12.5px; font-weight:800; color:#3d4a63;
+}
+.m3-rm-btn:hover:not(:disabled){background:#f2f6ff; border-color:#bccaf0; color:#2f49ad}
+.m3-rm-btn:disabled{opacity:.38}
+.m3-rm-pos{min-width:72px; text-align:center; font-size:12px; font-weight:800; color:#8a94a8}
+.m3-rm-close{
+  margin-left:auto; flex:0 0 auto; width:44px; height:44px; border-radius:12px; background:#eef2fb;
+  color:#4a5468; font-size:19px; font-weight:900; line-height:1;
+}
+.m3-rm-close:hover{background:#e2e9f8; color:#1c2434}
+.m3-rm-body{flex:1 1 auto; min-height:0; overflow:auto; padding:16px 18px 28px; background:#f7f9fd; -webkit-overflow-scrolling:touch; overscroll-behavior:contain}
+.m3-rm-body .m3-doc{max-width:none; margin:0; box-shadow:none}
+.m3-rm-body .m3-secbtn{margin:6px 0}
+.m3-rm-body .m3-artbtn{border:1px solid #e6ecf8; background:#fff; margin:4px 0}
+.m3-rm-body .m3-artbtn:hover{background:#f5f8ff; border-color:#cbd8f2}
+.m3-hl{background:#ffe6a3; color:inherit; border-radius:3px; padding:0 1px; box-shadow:inset 0 -2px 0 #f0b429}
+@media (max-width:700px){
+  .m3-rule-modal{padding:0; align-items:stretch}
+  .m3-rm-card{width:100%; max-height:none; height:100%; border-radius:0}
+  .m3-rm-body{padding:12px 12px 24px}
+  .m3-rm-body .m3-doc{padding:14px 12px 20px; border-radius:12px}
+  .m3-rm-btn{padding:0 10px; font-size:12px; min-height:38px}
+  .m3-rm-pos{min-width:58px; font-size:11.5px}
+}
 
 /* 서식 설정 (학교명·연도) */
 .m3-formset{
@@ -2070,26 +2110,23 @@ body.is-locked{overflow:hidden}
 }
 .m3-mfield input:focus{border-color:#a8560b; box-shadow:0 0 0 3px rgba(168,86,11,.12)}
 
-/* v3.0.2 : 좁은 가로/세로에서 규정 상단 컨트롤(범위·첨부·초기화)을 한 줄에 */
+/* v3.3.23 : 좁은 화면에서도 범위·검색·첨부가 넘치지 않게 */
 @media (max-width:1100px){
-  .m3-docbar{flex-wrap:nowrap; gap:8px}
-  .m3-docfile{flex:0 1 168px; max-width:186px}
-  .m3-dfname{font-size:12.5px}
-  .m3-dfmeta{font-size:10.5px}
-  .m3-range{flex:0 1 auto; gap:4px; padding:3px 6px; border-radius:10px}
-  .m3-range label{font-size:11px; margin-right:0}
+  .m3-docbar{flex-wrap:wrap; gap:7px}
+  .m3-range{gap:4px}
+  .m3-range label{font-size:11px}
   .m3-range input[type=number]{width:50px; height:36px; font-size:13px}
-  .m3-range select{height:36px; font-size:12px; max-width:132px; min-width:0; padding:0 4px}
-  .m3-range span{font-size:11.5px}
-  .m3-range .m3-tbtn{min-height:36px; height:36px; padding:0 9px; font-size:12px}
-  .m3-docacts{gap:5px; margin-left:auto}
+  .m3-range select{height:36px; font-size:12px; max-width:124px; min-width:0; padding:0 4px}
+  .m3-range > span{font-size:11.5px}
+  .m3-range .m3-search{flex:1 1 150px; max-width:210px; margin-left:2px}
+  .m3-range .m3-search input{height:36px; font-size:12.5px}
+  .m3-docacts{gap:5px; margin-left:4px}
   .m3-docacts .m3-tbtn{min-height:36px; height:36px; padding:0 9px; font-size:12px}
 }
-/* 휴대폰처럼 아주 좀은 화면에서는 다시 여러 줄로 내려도 된다 */
+/* 휴대폰처럼 아주 좁은 화면에서는 검색창이 다음 줄을 다 쓴다 */
 @media (max-width:600px){
-  .m3-docbar{flex-wrap:wrap}
-  .m3-docfile{flex:1 1 100%; max-width:none}
-  .m3-docacts{margin-left:0}
+  .m3-range .m3-search{flex:1 1 100%; max-width:none; order:5; margin-left:0}
+  .m3-docacts{margin-left:0; order:6}
 }
 
 /* ============================================================
@@ -3743,14 +3780,14 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.3.22</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.3.23</span></h1>
       <!-- v3.3.22 : 제목 아래 안내 문구('쓸 모드를 고르세요…') 삭제 — 첫 화면을 더 깔끔하게 (여백은 .m3-mode-inner gap:26px 그대로) -->
     </div>
     <div class="m3-cards">
       <button type="button" class="m3-card" data-m3mode="homeroom">
         <span class="m3-ic">🪑</span>
         <span class="m3-tt">담임 모드</span>
-        <span class="m3-ds">조회 · 누계 · 제출서류 · 성적관리 · 상담 · 교사관리</span>
+        <span class="m3-ds">조회 · 누계 · 제출서류 · 성적관리 · 상담</span>
         <span class="m3-go">들어가기 →</span>
       </button>
       <button type="button" class="m3-card" data-m3mode="subject">
@@ -3762,7 +3799,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
       <button type="button" class="m3-card" data-m3mode="life">
         <span class="m3-ic">🧭</span>
         <span class="m3-tt">생활지도 모드</span>
-        <span class="m3-ds">생활규정 참고 맵 · 서식 3종 펜 작성</span>
+        <span class="m3-ds">생활규정 참고 맵 · 서식</span>
         <span class="m3-go">들어가기 →</span>
       </button>
     </div>
@@ -3833,19 +3870,18 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
           <span class="m3-spin"></span><span id="m3DocLoadingTx">PDF를 읽는 중…</span>
         </div>
         <div class="m3-docbar" id="m3DocBar" hidden>
-          <div class="m3-docfile">
-            <span class="m3-dfname" id="m3DocName">-</span>
-            <span class="m3-dfmeta" id="m3DocMeta">-</span>
-          </div>
           <div class="m3-range">
-            <label>범위</label>
+            <label for="m3From">범위</label>
             <input id="m3From" type="number" inputmode="numeric" min="1" placeholder="시작">
             <span>~</span>
             <input id="m3To" type="number" inputmode="numeric" min="1" placeholder="끝">
             <span>조</span>
             <select id="m3GroupSel"><option value="all">전체 절</option></select>
-            <button type="button" class="m3-tbtn on" id="m3ApplyRange">적용</button>
-            <button type="button" class="m3-tbtn" id="m3AllRange">전체</button>
+            <!-- v3.3.23 : 검색창을 범위·목차와 첨부 사이로 옮기고 컴팩트하게 -->
+            <div class="m3-search m3-tsearch">
+              <input id="m3RuleQ" type="text" inputmode="search" autocomplete="off" spellcheck="false" placeholder="🔍 규정 검색">
+              <button type="button" class="m3-qclear" id="m3RuleClear" hidden aria-label="검색 지우기">✕</button>
+            </div>
           </div>
           <div class="m3-docacts">
             <button type="button" class="m3-tbtn" id="m3PickPdf2">📎 첨부</button>
@@ -3855,14 +3891,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
         <div class="m3-err" id="m3RuleErr" hidden></div>
       </div>
       <div class="m3-rules-wrap" id="m3RulesWrap" hidden>
-        <aside class="m3-map">
-          <div class="m3-search">
-            <input id="m3RuleQ" type="search" inputmode="search" autocomplete="off" placeholder="검색창">
-            <button type="button" class="m3-qclear" id="m3RuleClear" hidden aria-label="검색 지우기">✕</button>
-          </div>
-          <div class="m3-map-list" id="m3MapList"></div>
-        </aside>
-        <main class="m3-detail" id="m3RuleDetail"></main>
+        <div class="m3-map-list" id="m3MapList"></div>
       </div>
       <input type="file" id="m3RuleFile" accept="application/pdf,.pdf" hidden>
     </section>
@@ -3898,6 +3927,21 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
         작성한 내용은 이 기기에 자동 저장되고, <b>PDF 내보내기</b>로 바로 파일을 받을 수 있습니다.
       </div>
     </section>
+  </div>
+</div>
+
+<!-- v3.3.23 : 생활규정 — 목차 항목을 누르면 조항 전체 내용이 이 팝업으로 크게 뜨다 -->
+<div class="m3-rule-modal" id="m3RuleModal" hidden>
+  <div class="m3-rm-card" role="dialog" aria-modal="true" aria-labelledby="m3RmTitle">
+    <div class="m3-rm-head">
+      <div class="m3-rm-nav">
+        <button type="button" class="m3-rm-btn" id="m3RmPrev">◀ 이전</button>
+        <span class="m3-rm-pos" id="m3RmPos">1 / 1</span>
+        <button type="button" class="m3-rm-btn" id="m3RmNext">다음 ▶</button>
+      </div>
+      <button type="button" class="m3-rm-close" id="m3RmClose" aria-label="닫기" title="닫기">✕</button>
+    </div>
+    <div class="m3-rm-body" id="m3RmBody"></div>
   </div>
 </div>
 
@@ -5467,7 +5511,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-07 v3.3.22';
+var APP_VERSION = '2026-12-07 v3.3.23';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
@@ -19077,7 +19121,8 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     slice: null,
     range: { from: null, to: null, groupId: 'all' },
     docName: '',
-    sel: null
+    sel: null,
+    mapArts: []
   };
 
   var COLORS = [
@@ -19263,7 +19308,6 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
         show($('m3RulesWrap'));
         renderDocBar();
         renderMap();
-        renderHomeDetail();
         m3Toast('규정 ' + doc.count + '개 조를 읽었습니다.', 2600);
       }).catch(function (e) {
         hide($('m3DocLoading'));
@@ -19345,22 +19389,25 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     $('m3RuleStrip').classList.remove('m3-empty-state');
     show($('m3DocBar'));
     show($('m3RulesWrap'));
-    $('m3DocName').textContent = cleanName(S.docName) || '생활규정.pdf';
-    $('m3DocMeta').textContent = '조 ' + doc.count + '개 · 장 ' + doc.chapters.length + ' · 절/관 ' + doc.groups.length
-      + ' · 제' + doc.min + '조 ~ 제' + doc.max + '조';
+    /* v3.3.23 : 왼쪽 파일 제목·안내 영역을 없애고, 그 정보는 📎 첨부 버튼의 설명(툴팁)에 담는다 */
+    var att = $('m3PickPdf2');
+    if (att) {
+      att.title = (cleanName(S.docName) || '생활규정.pdf') + ' · 조 ' + doc.count + '개 · 제' + doc.min + '조 ~ 제' + doc.max + '조';
+    }
     $('m3From').value = S.range.from != null ? S.range.from : doc.min;
     $('m3To').value = S.range.to != null ? S.range.to : doc.max;
 
     var sel = $('m3GroupSel');
     var html = ['<option value="all">전체 절</option>'];
     doc.groups.forEach(function (g) {
-      var lab = (g.chapterLabel ? g.chapterLabel + ' · ' : '') + g.label;
+      var lab = (g.chapterLabel && g.chapterLabel !== g.label ? g.chapterLabel + ' · ' : '') + g.label;
       html.push('<option value="' + esc(g.id) + '">' + esc(lab) + ' (' + g.articles[0] + '~' + g.articles[g.articles.length - 1] + '조)</option>');
     });
     sel.innerHTML = html.join('');
     sel.value = S.range.groupId || 'all';
   }
 
+  /* v3.3.23 : 적용·전체 버튼 없이 숫자를 고치면 그 자리에서 목차가 바뀐다 */
   function applyRange() {
     if (!S.doc) return;
     var f = parseInt($('m3From').value, 10);
@@ -19368,23 +19415,30 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     if (isNaN(f)) f = S.doc.min;
     if (isNaN(t)) t = S.doc.max;
     if (f > t) { var tmp = f; f = t; t = tmp; }
-    S.range = { from: f, to: t, groupId: $('m3GroupSel').value || 'all' };
+    var gid = $('m3GroupSel').value || 'all';
+    if (S.range && S.range.from === f && S.range.to === t && S.range.groupId === gid) return;
+    S.range = { from: f, to: t, groupId: gid };
     saveJSON(LS_RANGE, S.range);
     S.sel = null;
     renderMap();
-    renderHomeDetail();
-    var n = S.slice ? S.slice.count : 0;
-    m3Toast('제' + f + '조 ~ 제' + t + '조 · ' + n + '개 조를 보여 줍니다.', 2400);
   }
 
-  function allRange() {
+  /* 절·관을 고르면 그 절의 조 범위로 숫자칸도 함께 맞춘다. '전체 절'이면 PDF 전체로 복귀 */
+  function onGroupChange() {
     if (!S.doc) return;
-    S.range = { from: S.doc.min, to: S.doc.max, groupId: 'all' };
-    saveJSON(LS_RANGE, S.range);
-    renderDocBar();
-    S.sel = null;
-    renderMap();
-    renderHomeDetail();
+    var gid = $('m3GroupSel').value || 'all';
+    if (gid === 'all') {
+      $('m3From').value = S.doc.min;
+      $('m3To').value = S.doc.max;
+    } else {
+      var g = null;
+      S.doc.groups.forEach(function (x) { if (x.id === gid) g = x; });
+      if (g && g.articles.length) {
+        $('m3From').value = g.articles[0];
+        $('m3To').value = g.articles[g.articles.length - 1];
+      }
+    }
+    applyRange();
   }
 
   function rebuildSlice() {
@@ -19441,7 +19495,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     var sl = rebuildSlice();
     var q = ($('m3RuleQ').value || '').trim();
     var box = $('m3MapList');
-    var html = [], total = 0, lastChap = null;
+    var html = [], total = 0, lastChap = null, shown = [];
     var qn0 = squash(q);
     sl.groups.forEach(function (g, gi) {
       /* v3.3.20 : 절·관 이름(예: '복장')으로 찾으면 그 절의 조를 모두 보여 준다 */
@@ -19457,70 +19511,143 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
         + '<span class="m3-cnt">' + g.articles[0] + '~' + g.articles[g.articles.length - 1] + '조</span></button>');
       arts.forEach(function (a) {
         total++;
+        shown.push(a.no);
         html.push('<button type="button" class="m3-artbtn' + (S.sel === a.no ? ' on' : '') + '" data-m3art="' + a.no + '">'
           + '<span class="m3-no">제' + a.no + '조</span><span class="m3-nm">' + esc(a.title || '(제목 없음)') + '</span></button>');
       });
     });
     if (!total) {
       html.push('<div class="m3-empty">' + (q ? '‘' + esc(q) + '’에 맞는 조항이 없습니다.<br>조 번호(예: 51)나 낱말(예: 재심)로 찾아보세요.' : '이 범위에 해당하는 조가 없습니다.<br>위의 범위를 바꿔 보세요.') + '</div>');
+    } else {
+      html.push('<div class="m3-mapfoot">목차 ' + total + '개 조' + (q ? ' · 검색 결과' : '') + ' · 항목을 누르면 전체 내용이 팝업으로 열립니다</div>');
     }
+    S.mapArts = shown;
     box.innerHTML = html.join('');
+    box.scrollTop = 0;
     $('m3RuleClear').hidden = !q;
   }
 
-  function renderHomeDetail() {
-    if (!S.doc) return;
-    var sl = S.slice || rebuildSlice();
-    var doc = S.doc;
-    if (!sl || !sl.articles.length) {
-      $('m3RuleDetail').innerHTML = '<div class="m3-doc"><div class="m3-body"><p class="m3-empty">이 범위에 해당하는 조가 없습니다. 위의 범위를 바꿔 보세요.</p></div></div>';
-      return;
+  /* 목차에서 지금 보고 있는 조만 표시한다 (목록을 다시 그리지 않아 스크롤이 튀지 않는다) */
+  function markSel(no, scroll) {
+    var box = $('m3MapList');
+    if (!box) return;
+    var els = box.querySelectorAll('[data-m3art]');
+    for (var i = 0; i < els.length; i++) {
+      var on = +els[i].getAttribute('data-m3art') === +no;
+      if (on) els[i].classList.add('on'); else els[i].classList.remove('on');
     }
-    var rows = sl.groups.map(function (g) {
-      return '<button type="button" class="m3-secbtn" data-m3sec="' + esc(g.id) + '">'
-        + '<span>' + esc(g.label) + '</span>'
-        + '<span class="m3-cnt">' + g.articles.length + '개 조</span></button>';
-    }).join('');
-    $('m3RuleDetail').innerHTML = '<div class="m3-doc">'
-      + '<div class="m3-doc-head">'
-      + '<div class="m3-crumb">' + esc(cleanName(S.docName)) + '</div>'
-      + '<h2><span class="m3-hno">제' + sl.articles[0].no + '조 ~ 제' + sl.articles[sl.articles.length - 1].no + '조</span> 참고 맵</h2>'
-      + '<div class="m3-tags"><span class="m3-tag">' + sl.count + '개 조</span>'
-      + '<span class="m3-tag">절/관 ' + sl.groups.length + '</span>'
-      + '<span class="m3-tag">PDF 전체 ' + doc.count + '개 조</span></div></div>'
-      + '<div class="m3-body">'
-      + '<p class="m3-l0">왼쪽 지도에서 <b>절</b>이나 <b>조</b>를 누르면 그 내용이 여기에 나옵니다. 위 검색칸에 조 번호나 낱말을 넣으면 바로 찾을 수 있습니다.</p>'
-      + rows
-      + '<p class="m3-l9">이 화면은 첨부한 PDF의 글자를 이 기기에서 읽어 만든 참고 자료입니다. 실제 처분은 학교의 결정과 절차를 따릅니다.</p>'
-      + '</div></div>';
+    if (scroll) {
+      var el = box.querySelector('[data-m3art="' + no + '"]');
+      if (el) { try { el.scrollIntoView({ block: 'nearest' }); } catch (e) { } }
+    }
   }
 
-  function renderArticle(no) {
-    var a = artIn(no);
-    if (!a) return;
-    S.sel = no;
-    var g = groupOfArt(no);
+  /* ---------------- 2-1. 조항 내용 팝업 (v3.3.23) ---------------- */
+  var RM = { open: false, idx: -1 };
+  var rangeTimer = null;
+
+  function reEsc(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+  /* 검색어를 노랗게 표시한다. 원문을 먼저 나눈 뒤 조각마다 escape 해서 태그가 깨지지 않는다 */
+  function hlText(t, q) {
+    var raw = String(t == null ? '' : t);
+    var toks = String(q || '').trim().split(/\s+/).filter(function (x) { return x.length > 0; });
+    if (!toks.length) return esc(raw);
+    toks = toks.slice().sort(function (x, y) { return y.length - x.length; });
+    var re;
+    try { re = new RegExp('(' + toks.map(reEsc).join('|') + ')', 'gi'); } catch (e) { return esc(raw); }
+    return raw.split(re).map(function (part, i) {
+      return (i % 2) ? '<mark class="m3-hl">' + esc(part) + '</mark>' : esc(part);
+    }).join('');
+  }
+
+  function articleHtml(a, q) {
+    var g = groupOfArt(a.no);
     var parts = ['<div class="m3-doc">', '<div class="m3-doc-head">'];
     parts.push('<div class="m3-crumb">' + esc(cleanName(S.docName)) + (g ? ' · ' + esc((g.chapterLabel ? g.chapterLabel + ' ' : '') + g.label) : '') + '</div>');
-    parts.push('<h2><span class="m3-hno">제' + a.no + '조</span> ' + esc(a.title || '') + '</h2>');
+    parts.push('<h2 id="m3RmTitle"><span class="m3-hno">제' + a.no + '조</span> ' + esc(a.title || '') + '</h2>');
     parts.push('</div><div class="m3-body">');
-    a.paras.forEach(function (p) {
-      if (p.table) { parts.push(tableHtml(p.table)); return; }
-      var cls = 'm3-l' + p.lvl;
-      parts.push('<p class="' + cls + '">' + esc(p.text) + '</p>');
-    });
-    parts.push('</div></div>');
-    var d = $('m3RuleDetail');
-    d.innerHTML = parts.join('');
-    d.scrollTop = 0;
-    renderMap();
-    if (window.innerWidth <= 900) {
-      try { d.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { }
+    if (a.paras && a.paras.length) {
+      a.paras.forEach(function (p) {
+        if (p.table) { parts.push(tableHtml(p.table, q)); return; }
+        var cls = 'm3-l' + p.lvl;
+        parts.push('<p class="' + cls + '">' + hlText(p.text, q) + '</p>');
+      });
+    } else {
+      parts.push('<p class="m3-empty">이 조에는 본문 글자가 없습니다.</p>');
     }
+    parts.push('</div></div>');
+    return parts.join('');
   }
 
+  function openArticle(no) {
+    var a = artIn(no);
+    if (!a) return;
+    var list = (S.mapArts && S.mapArts.length) ? S.mapArts
+      : (S.slice ? S.slice.articles.map(function (x) { return x.no; }) : []);
+    var idx = list.indexOf(+no);
+    S.sel = +no;
+    RM.idx = idx;
+    var q = ($('m3RuleQ').value || '').trim();
+    var body = $('m3RmBody');
+    body.innerHTML = articleHtml(a, q);
+    body.scrollTop = 0;
+    $('m3RmPos').textContent = (idx >= 0 ? (idx + 1) : '-') + ' / ' + list.length;
+    $('m3RmPrev').disabled = !(idx > 0);
+    $('m3RmNext').disabled = !(idx >= 0 && idx < list.length - 1);
+    show($('m3RuleModal'));
+    RM.open = true;
+    markSel(no, true);
+  }
+
+  function closeArticle() {
+    if (!RM.open) return;
+    hide($('m3RuleModal'));
+    RM.open = false;
+    RM.idx = -1;
+  }
+
+  /* 이전/다음 — 지금 목차에 보이는 순서를 그대로 따라간다 */
+  function stepArticle(d) {
+    var list = S.mapArts || [];
+    if (!list.length || RM.idx < 0) return;
+    var i = RM.idx + d;
+    if (i < 0 || i >= list.length) return;
+    openArticle(list[i]);
+  }
+
+  /* 절·관 머리글을 누르면 그 절의 조 목록을 팝업으로 (예전 아래 본문 영역의 역할) */
+  function openGroup(gid) {
+    if (!S.slice) return;
+    var g = null;
+    S.slice.groups.forEach(function (x) { if (x.id === gid) g = x; });
+    if (!g) return;
+    var list = g.articles.map(function (no) {
+      var a = artIn(no);
+      return '<button type="button" class="m3-artbtn" data-m3art="' + no + '">'
+        + '<span class="m3-no">제' + no + '조</span><span class="m3-nm">' + esc((a && a.title) || '') + '</span></button>';
+    }).join('');
+    var body = $('m3RmBody');
+    body.innerHTML = '<div class="m3-doc">'
+      + '<div class="m3-doc-head"><div class="m3-crumb">' + esc(g.chapterLabel || '') + '</div>'
+      + '<h2 id="m3RmTitle"><span class="m3-hno">' + esc(g.label) + '</span></h2>'
+      + '<div class="m3-tags"><span class="m3-tag">' + g.articles.length + '개 조</span>'
+      + '<span class="m3-tag">제' + g.articles[0] + '조 ~ 제' + g.articles[g.articles.length - 1] + '조</span></div></div>'
+      + '<div class="m3-body"><p class="m3-l0">이 절에 들어 있는 조입니다. 누르면 전체 내용이 열립니다.</p>' + list + '</div></div>';
+    body.scrollTop = 0;
+    $('m3RmPos').textContent = g.articles.length + '개 조';
+    $('m3RmPrev').disabled = true;
+    $('m3RmNext').disabled = true;
+    RM.idx = -1;
+    show($('m3RuleModal'));
+    RM.open = true;
+  }
+
+  function renderArticle(no) { openArticle(no); }
+  function renderGroup(gid) { openGroup(gid); }
+
   /* PDF에서 x·y 좌표로 되살린 표를 HTML 표로 그린다 */
-  function tableHtml(t) {
+  function tableHtml(t, q) {
     if (!t || !t.r || !t.r.length) return '';
     var hdr = t.h || 0;
     var head = [], body = [];
@@ -19536,7 +19663,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
         tr += '<' + tag + (cls.length ? ' class="' + cls.join(' ') + '"' : '')
           + (c[1] > 1 ? ' colspan="' + c[1] + '"' : '')
           + (c[2] > 1 ? ' rowspan="' + c[2] + '"' : '')
-          + '>' + (txt ? esc(txt) : '&nbsp;') + '</' + tag + '>';
+          + '>' + (txt ? hlText(txt, q) : '&nbsp;') + '</' + tag + '>';
       });
       tr += '</tr>';
       if (ri < hdr) head.push(tr); else body.push(tr);
@@ -19544,28 +19671,6 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     return '<div class="rl-tblwrap"><table class="rl-tbl">'
       + (head.length ? '<thead>' + head.join('') + '</thead>' : '')
       + '<tbody>' + body.join('') + '</tbody></table></div>';
-  }
-
-  function renderGroup(gid) {
-    if (!S.slice) return;
-    var g = null;
-    S.slice.groups.forEach(function (x) { if (x.id === gid) g = x; });
-    if (!g) return;
-    var list = g.articles.map(function (no) {
-      var a = artIn(no);
-      return '<button type="button" class="m3-artbtn" data-m3art="' + no + '">'
-        + '<span class="m3-no">제' + no + '조</span><span class="m3-nm">' + esc((a && a.title) || '') + '</span></button>';
-    }).join('');
-    $('m3RuleDetail').innerHTML = '<div class="m3-doc">'
-      + '<div class="m3-doc-head"><div class="m3-crumb">' + esc(g.chapterLabel || '') + '</div>'
-      + '<h2><span class="m3-hno">' + esc(g.label) + '</span></h2>'
-      + '<div class="m3-tags"><span class="m3-tag">' + g.articles.length + '개 조</span>'
-      + '<span class="m3-tag">제' + g.articles[0] + '조 ~ 제' + g.articles[g.articles.length - 1] + '조</span></div></div>'
-      + '<div class="m3-body"><p class="m3-l0">이 절에 들어 있는 조입니다. 눌러서 내용을 보세요.</p>' + list + '</div></div>';
-    $('m3RuleDetail').scrollTop = 0;
-    if (window.innerWidth <= 900) {
-      try { $('m3RuleDetail').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { }
-    }
   }
 
   /* ---------------- 3. 서식 작성 ---------------- */
@@ -20597,16 +20702,35 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       if (f) attachPdf(f);
     });
     $('m3ResetDoc').addEventListener('click', resetDoc);
-    $('m3ApplyRange').addEventListener('click', applyRange);
-    $('m3AllRange').addEventListener('click', allRange);
-    $('m3From').addEventListener('keydown', function (e) { if (e.key === 'Enter') applyRange(); });
-    $('m3To').addEventListener('keydown', function (e) { if (e.key === 'Enter') applyRange(); });
-    $('m3GroupSel').addEventListener('change', applyRange);
+    /* v3.3.23 : 적용·전체 버튼 없이 — 숫자를 고치면 바로 반영 (타이핑 중에는 0.28초 쉬었다가) */
+    var fromEl = $('m3From'), toEl = $('m3To');
+    function rangeSoon() {
+      clearTimeout(rangeTimer);
+      rangeTimer = setTimeout(function () { applyRange(); }, 280);
+    }
+    fromEl.addEventListener('input', rangeSoon);
+    toEl.addEventListener('input', rangeSoon);
+    fromEl.addEventListener('change', function () { clearTimeout(rangeTimer); applyRange(); });
+    toEl.addEventListener('change', function () { clearTimeout(rangeTimer); applyRange(); });
+    fromEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(rangeTimer); applyRange(); } });
+    toEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(rangeTimer); applyRange(); } });
+    $('m3GroupSel').addEventListener('change', onGroupChange);
     $('m3RuleQ').addEventListener('input', renderMap);
     $('m3RuleClear').addEventListener('click', function () {
       $('m3RuleQ').value = '';
       renderMap();
       $('m3RuleQ').focus();
+    });
+    /* 내용 팝업 : 이전/다음 · 닫기 · 바깥 누르기 · Esc */
+    $('m3RmPrev').addEventListener('click', function () { stepArticle(-1); });
+    $('m3RmNext').addEventListener('click', function () { stepArticle(1); });
+    $('m3RmClose').addEventListener('click', closeArticle);
+    $('m3RuleModal').addEventListener('click', function (e) { if (e.target === $('m3RuleModal')) closeArticle(); });
+    document.addEventListener('keydown', function (e) {
+      if (!RM.open) return;
+      if (e.key === 'Escape') { closeArticle(); return; }
+      if (e.key === 'ArrowLeft') { stepArticle(-1); return; }
+      if (e.key === 'ArrowRight') { stepArticle(1); return; }
     });
 
     $('m3School').addEventListener('input', function () { saveMeta(); });
@@ -20717,7 +20841,6 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       hide($('m3NoDoc'));
       renderDocBar();
       renderMap();
-      renderHomeDetail();
     } else {
       show($('m3NoDoc'));
     }
@@ -20742,7 +20865,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
   }
 
   window.M3 = {
-    version: '3.3.2',
+    version: '3.3.23',
     openModeSelect: openModeSelect,
     openSubject: goSubject,
     openCourse: openCourse,
