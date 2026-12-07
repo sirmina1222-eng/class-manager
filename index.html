@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.3.20</title>
+<title>학급관리 v3.3.21</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -58,7 +58,7 @@ table{border-collapse:collapse}
 .brand .logo{font-size:24px;line-height:1}
 .brand .brand-name{font-size:15.5px;font-weight:800;letter-spacing:-.3px;color:var(--ink);white-space:nowrap}
 @media (max-width:860px){ .brand .brand-name{display:none} }
-.tabs{display:flex;gap:6px;overflow-x:auto;flex:1 1 auto;scrollbar-width:none;min-width:0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 auto;min-width:0}
 .tabs::-webkit-scrollbar{display:none}
 .tab-btn{
   display:flex;align-items:center;gap:7px;white-space:nowrap;
@@ -69,6 +69,22 @@ table{border-collapse:collapse}
 .tab-btn .em{font-size:16px}
 .tab-btn:hover{background:#edf1f8}
 .tab-btn.on{background:var(--brand);color:#fff;box-shadow:0 2px 8px rgba(59,91,219,.28)}
+/* v3.3.21 : 상단 동기화 배지를 없애 탭이 밀리지 않는다. 그래도 폭이 모자라는 화면
+   (휴대폰 등)에서는 탭을 옆으로 잘라 숨기지 않고 아랫줄로 접어 모두 보이게 한다. */
+@media (max-width:900px){
+  .tabs{gap:5px}
+  .tab-btn{padding:9px 12px;font-size:14px;gap:6px}
+  .tab-btn .em{font-size:15px}
+}
+@media (max-width:760px){
+  .tabs{gap:4px}
+  .tab-btn{padding:8px 10px;font-size:13px;gap:5px}
+  .tab-btn .em{font-size:14px}
+}
+@media (max-width:560px){
+  .appbar{flex-wrap:wrap;row-gap:4px;justify-content:space-between}
+  .tabs{flex:1 1 100%;order:3;justify-content:flex-start}
+}
 
 /* ============================================================
    패널 공통
@@ -1181,6 +1197,13 @@ iframe.preview{position:absolute;top:0;left:0;border:0;background:#fff;box-shado
   .sync-badge{max-width:44vw}
   .cs-live{padding-left:4px}
 }
+
+/* ============================================================
+   v3.3.21 : 상단 동기화 표시 제거(교사관리 탭 가려짐 해결) + 교사관리 '학급 기본 정보' 통합
+             · 담임모드 상단 우측 [🏠] 왼쪽의 동기화 배지를 없애 탭 6개가 800px 태블릿에서도 한 줄,
+               폭이 모자라는 화면에서는 탭을 아랫줄로 접어 모두 보이게 (교사관리 탭이 가려지지 않음)
+             · 교사관리 — '🔗 대상 학년·반' 카드를 '🏫 학급 기본 정보' 카드로 합쳐 학년·반을 한 번만 입력
+   ============================================================ */
 
 /* ============================================================
    v3.3.20 : 화면 정리 + 전달사항 통합 + 생활규정 PDF 검색 수정
@@ -3640,6 +3663,11 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 /* 빈 상태 안내칸은 자리만 차지하지 않게 */
 #m3cRestoreMeta:empty,#restoreSheetMeta:empty{display:none}
 /* ============================================================
+   v3.3.21 : 상단 동기화 배지 제거 · 교사관리 학급 기본 정보 통합
+   ============================================================ */
+/* 상단 배지가 쓰던 자리(.sync-badge)는 이제 쓰지 않는다. 카드 안 .sync-pill 만 쓴다. */
+
+/* ============================================================
    v3.3.20 : 화면 정리(전달사항 통합 · 누계/제출서류/상담 머리줄 · 교사관리 ? · 학년·반 선택)
    ============================================================ */
 /* 전달사항 칠판 — 머리줄 오른쪽 [📋 복사] */
@@ -3693,7 +3721,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.3.20</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.3.21</span></h1>
       <p>쓸 모드를 고르세요. 어느 모드에서든 위쪽 <b>🏠</b> 버튼을 누르면 이 화면으로 돌아옵니다.</p>
     </div>
     <div class="m3-cards">
@@ -4328,9 +4356,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
     <button class="tab-btn" data-tab="consult"><span class="em">💬</span>상담</button>
     <button class="tab-btn" data-tab="teacher"><span class="em">⚙️</span>교사관리</button>
   </nav>
-  <div class="sync-badge" id="syncBadge" title="구글 시트 자동 저장 상태">
-    <span class="sdot" aria-hidden="true"></span><span id="syncBadgeTxt">연결 안 됨</span>
-  </div>
+  <!-- v3.3.21 : 상단 동기화 배지를 없앴다. 상태는 [교사관리 → ☁️ 구글 시트 자동 저장] 카드 안(#syncPill·#syncMeta)에서만 본다. -->
 </header>
 
 <main>
@@ -4800,24 +4826,10 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
       </div>
 
 <!-- CHALK-TEACHER-START -->
+      <!-- v3.3.21 : '🔗 대상 학년·반' 카드와 '🏫 학급 기본 정보' 카드를 하나로 합쳤다.
+           학년·반은 여기 한 번만 넣으면 전달사항 머리줄 · 출결신고서 · 좌석배치도/성적 PDF · 시트의 학급·담임 열에 함께 쓰인다.
+           (저장은 예전과 같은 state.settings.grade·classNo 이므로 기존 기록은 그대로 이어받는다) -->
       <div class="card" style="margin-bottom:12px">
-        <div class="pane-head">
-          <h2>🔗 대상 학년·반</h2>
-          <div class="hdr-tools">
-            <span class="sub">전달사항에 표시</span>
-            <button class="help-btn" data-help="linkcls" title="대상 학년·반 설명" aria-label="대상 학년·반 도움말">?</button>
-          </div>
-        </div>
-        <div class="sec">
-          <div class="form-grid">
-            <div class="field"><label>학년</label><input class="inp" id="linkGrade" inputmode="numeric" placeholder="1"></div>
-            <div class="field"><label>반</label><input class="inp" id="linkClass" inputmode="numeric" placeholder="11"></div>
-          </div>
-        </div>
-      </div>
-
-<!-- CHALK-TEACHER-END -->
-      <div class="card">
         <div class="pane-head">
           <h2>🏫 학급 기본 정보</h2>
           <div class="hdr-tools">
@@ -4842,6 +4854,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
           <input type="file" id="formFile" accept="image/*,.pdf,.html,.htm" hidden>
         </div>
       </div>
+<!-- CHALK-TEACHER-END -->
     </div>
 
     <div>
@@ -5435,7 +5448,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-07 v3.3.20';
+var APP_VERSION = '2026-12-07 v3.3.21';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
@@ -5858,8 +5871,6 @@ function renderSettings(){
     el('formAttachInfo').textContent = '첨부 없음 (기본 서식 사용)';
     el('formAttachClear').hidden = true;
   }
-  el('linkGrade').value = s.grade || '';
-  el('linkClass').value = s.classNo || '';
   renderPinCard();
 }
 
@@ -11583,6 +11594,8 @@ function bindTeacher(){
     save();
   });
 
+  /* v3.3.21 : '대상 학년·반' 카드를 이 카드로 합쳤으므로, 여기서 넣은 학년·반이
+     전달사항 머리줄(renderChalk)·출결신고서·내보내기(PDF)·시트의 학급/담임 열에 그대로 쓰인다. */
   ['setSchool','setTeacher','setGrade','setClass','setApproval'].forEach(function(id){
     el(id).addEventListener('change', function(){
       var before = [state.settings.school, state.settings.teacher, state.settings.grade, state.settings.classNo, state.settings.approval].join('|');
@@ -12966,19 +12979,6 @@ function bindChalk(){
   el('boardFileModal').addEventListener('click', function(e){
     if(e.target === this || e.target.closest('[data-close="boardFileModal"]')) revokeBoardFile();
   });
-
-  ['linkGrade', 'linkClass'].forEach(function(id){
-    el(id).addEventListener('change', function(){
-      var g = el('linkGrade').value.trim();
-      var c = el('linkClass').value.trim();
-      state.settings.grade = g;
-      state.settings.classNo = c;
-      el('setGrade').value = g;
-      el('setClass').value = c;
-      save(); renderChalk();
-      toast('대상 학년·반을 ' + ((g ? g + '학년 ' : '') + (c ? c + '반' : '')) + '(으)로 저장했습니다.');
-    });
-  });
 }
 /* ====CHALK-JS-END==== */
 
@@ -13553,13 +13553,7 @@ function syncStatusInfo(){
 function syncRenderStatus(){
   var info = syncStatusInfo();
   var q = syncQueueCount();
-  var b = el('syncBadge');
-  if(b){
-    b.className = 'sync-badge ' + info.cls;
-    b.title = '구글 시트 자동 저장 · ' + info.txt + (sync.auto ? ' (자동 ON · 1시간마다)' : ' (자동 OFF)');
-  }
-  var bt = el('syncBadgeTxt');
-  if(bt) bt.textContent = info.txt;
+  /* v3.3.21 : 상단 동기화 배지는 없앴다. 상태는 아래 카드 안(#syncPill·#syncMeta)에만 보인다. */
   var pill = el('syncPill');
   if(pill){ pill.className = 'sync-pill ' + info.cls; pill.textContent = info.txt; }
   var meta = el('syncMeta');
@@ -15408,18 +15402,18 @@ var HELP = {
       '<p>입력양식 시트의 열은 <b>번호 · 성명 · 학생 연락처 · 학부모 연락처 · 학급역할1 · 학급역할2 · 학급역할3</b>이고, <b>어머니 연락처</b>·<b>비고</b> 열을 더 두어도 읽습니다. 1행은 안내, 2행은 열 이름이므로 지우지 마세요.</p>' +
       '<p><b>입력양식 자동 반영</b>을 켜 두면 연결 테스트·앱을 열 때마다 구글 시트 <b>입력양식</b>을 확인해 연락처·역할을 맞춥니다. 명단(번호·이름)이 달라지면 기록 보호를 위해 자동으로 바꾸지 않고 알림만 보냅니다.</p>'
   },
-  linkcls: {
-    title: '🔗 대상 학년·반',
-    sub: '전달사항 이름 옆에 표시',
-    body: '' +
-      '<p>학년·반은 출결신고서 설정과 <b>같은 값</b>으로 함께 저장되고, 전달사항 이름 옆에 표시됩니다.</p>' +
-      '<p>여기서 고치면 <b>학급 기본 정보</b>의 학년·반도 함께 바뀝니다.</p>'
-  },
   classinfo: {
     title: '🏫 학급 기본 정보',
-    sub: '학교 · 담임 · 학년 · 반',
+    sub: '학교 · 학년 · 반 · 담임',
     body: '' +
-      '<p>여기 값이 첫 화면 <b>전달사항 제목</b>(학급·담임)과 <b>내보내기(PDF)</b>, <b>출결신고서</b>에 그대로 쓰입니다. <b>고치면 바로 저장</b>되고 화면도 그 자리에서 바뀝니다. 기본값에 매이지 않고 학기·학년이 바뀔 때마다 고쳐 쓰세요.</p>' +
+      '<p><b>학년·반은 여기서 한 번만</b> 넣으면 됩니다. 예전의 <b>대상 학년·반</b> 카드를 이 카드로 합쳤기 때문에, 여기 값 하나로 아래 모든 곳에 함께 쓰입니다.</p>' +
+      '<ul>' +
+      '<li>첫 화면 <b>전달사항</b> 머리줄의 학급·담임 표시</li>' +
+      '<li><b>출결신고서</b>(학년·반·담임·결재란)와 <b>내보내기(PDF)</b></li>' +
+      '<li><b>좌석 배치도·학생 정보·성적 자료</b>의 파일 이름과 리포트 제목</li>' +
+      '<li>구글 시트 <b>자리 및 역할 기록</b>의 <b>학급</b>·<b>담임</b> 열</li>' +
+      '</ul>' +
+      '<p><b>고치면 바로 저장</b>되고 화면도 그 자리에서 바뀝니다. 기본값에 매이지 않고 학기·학년이 바뀔 때마다 고쳐 쓰세요.</p>' +
       '<p><b>결재란 표기</b>는 출결신고서 아래 결재 칸에 그대로 인쇄됩니다.</p>' +
       '<h3>참고 양식 파일</h3>' +
       '<p>기본 신고서는 첨부해 주신 출결신고서 서식을 그대로 재현했습니다. 다른 서식을 쓰시면 <b>📎 참고 양식 파일 첨부</b>로 이미지·PDF·HTML을 붙여 두고 미리보기와 함께 확인할 수 있습니다.</p>'
@@ -15531,7 +15525,7 @@ var HELP = {
       '<div class="warn">이 잠금은 화면을 가리는 잠금입니다. 기기 안의 기록 파일을 암호화하지는 않으므로 태블릿 자체의 화면 잠금도 함께 켜 두세요.</div>' +
       '<div class="tip">비밀번호를 잊으면 이 브라우저의 기록을 지우지 않고는 풀 수 없습니다. 잊지 않게 적어 두고, 학기 초·기기 변경 전 <b>⬇ 백업</b>을 받아 두세요. 백업 파일로 복원하면 그때의 비밀번호로 돌아갑니다.</div>' +
       '<h3>학급 기본 정보</h3>' +
-      '<p><b>학교명 · 담임명 · 학년 · 반</b>은 처음 열었을 때 쓰던 값이 채워져 있고, 여기서 <b>언제든지 고쳐 쓸 수 있습니다.</b> 고친 값은 바로 저장되고, 첫 화면 <b>전달사항 제목</b>(예: <b>2학년 3반 · 담임 홍길동</b>)과 <b>내보내기(PDF)</b>, <b>출결신고서</b>에 그대로 쓰입니다. 아래 <b>🔗 대상 학년·반</b> 칸과 같은 값이라 어느 쪽에서 고쳐도 함께 바뀝니다.</p>' +
+      '<p><b>학교명 · 담임명 · 학년 · 반</b>은 처음 열었을 때 쓰던 값이 채워져 있고, 여기서 <b>언제든지 고쳐 쓸 수 있습니다.</b> <b>학년·반은 이 카드에서 한 번만</b> 넣으면 되고, 고친 값은 바로 저장되어 첫 화면 <b>전달사항 제목</b>(예: <b>2학년 3반 · 담임 홍길동</b>)과 <b>내보내기(PDF)</b>, <b>출결신고서</b>, 구글 시트의 학급·담임 열에 그대로 쓰입니다.</p>' +
       '<h3>학생 정보</h3>' +
       '<p><b>☁️ 구글 시트(입력양식)에서 불러오기</b>를 누르면 연동된 시트의 <b>입력양식</b> 시트에 적어 둔 학생 정보를 그대로 받아옵니다. 아래 표에서 이름·연락처를 한 칸씩 고칠 수도 있습니다.</p>' +
       '<p>입력양식 시트의 열은 <b>번호 · 성명 · 학생 연락처 · 학부모 연락처 · 학급역할1 · 학급역할2 · 학급역할3</b>이고, <b>어머니 연락처</b>·<b>비고</b> 열을 더 두어도 읽습니다. 1행은 안내, 2행은 열 이름이므로 지우지 마세요. <b>입력양식 자동 반영</b>을 켜 두면 연결할 때마다 연락처·역할을 맞추고, 명단(번호·이름)이 달라지면 기록 보호를 위해 자동으로 바꾸지 않고 알림만 보냅니다.</p>' +
