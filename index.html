@@ -2621,6 +2621,7 @@ body.is-locked{overflow:hidden}
 .m3c-esc.max{background:#ffe9b8; border-color:#e3b64a; color:#7a3f00}
 .m3c-esc.off{background:#fbfcfe; border-style:dashed; color:#c7cfdd}
 .m3c-esc.ask{background:#fffdf5; border-color:#f0dfa8; color:#b07a00}
+.m3c-esc.man{border-style:dashed}
 .m3c-esc .q{font-size:13px; font-weight:900}
 .m3c-esc.locked{flex-direction:column; gap:0; background:#f7f4ea; border-color:#e7dfc9; color:#9a8a5e}
 .m3c-esc.locked .r{font-size:10px; font-weight:900; line-height:1.15}
@@ -22419,13 +22420,16 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       } else {
         var sTx = (scNow && !scNow.empty) ? scTrim(scNow.score) : '';
         var uTx = scTrim(scNow && scNow.rub ? scNow.rub.unit : '');
+        var manIx = scNow ? scManualIdx(evGet(key, st.no), ar.id, sel.r, scNow.rows.length) : null;
         var tip = (scNow && !scNow.empty)
           ? (st.name + ' · ' + (sel.r + 1) + '회차 배점 ' + (sTx || '-') + uTx
             + (scNow.isMax ? ' (최고 배점)' : '') + (scNow.mode === 'count' ? ' · 성공 ' + scNow.count + '회' : '')
+            + (manIx != null ? ' · 직접 고른 단계' : '')
             + ' — 누르면 이 회차 단계를 직접 고를 수 있습니다')
           : (st.name + ' — 이 회차 기록이 없습니다. 눌러서 단계를 직접 고를 수 있습니다');
         var askTx = (!sTx && scNow && !scNow.empty) ? ' ask' : '';
-        html.push('<button type="button" class="m3c-esc' + (sTx ? ' on' : '') + (scNow && scNow.isMax ? ' max' : '') + askTx + '" data-act="score" data-no="' + st.no + '"'
+        var manTx = (manIx != null) ? ' man' : '';
+        html.push('<button type="button" class="m3c-esc' + (sTx ? ' on' : '') + (scNow && scNow.isMax ? ' max' : '') + askTx + manTx + '" data-act="score" data-no="' + st.no + '"'
           + ' title="' + esc(askTx ? (st.name + ' — 배점 기준에 숫자가 없어 자동으로 고르지 못했습니다. 눌러서 단계를 고르세요.') : tip) + '" aria-label="' + esc(st.name + ' 배점') + '">'
           + (sTx ? ('<b>' + esc(sTx) + (scNow.isMax ? '<span class="mx" aria-hidden="true">✓</span>' : '') + '</b>' + (uTx ? '<i>' + esc(uTx) + '</i>' : ''))
             : (askTx ? '<span class="q">?</span>' : '<span class="dot">·</span>'))
