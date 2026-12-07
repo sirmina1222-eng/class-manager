@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.3.14</title>
+<title>학급관리 v3.3.15</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -1183,6 +1183,11 @@ iframe.preview{position:absolute;top:0;left:0;border:0;background:#fff;box-shado
 }
 
 /* ============================================================
+   v3.3.15 : 받아쓰기 중복 입력 수정 — 안드로이드 크롬에서 한 문장을 말했는데 3~4번 적히던 문제
+            (상담 · 전달사항 칠판 · 담임모드 도움·가중치 받아쓰기)
+            · 인식기마다 이미 적은 확정 결과를 기억해 같은 칸의 같은 문장은 다시 적지 않는다
+            · resultIndex 를 믿지 않고 0부터 훑어, resultIndex 가 0에 고정돼도 문장을 잃지 않는다
+            · 붙이는 함수에서도 방금 적은 문장이 3초 안에 또 오면 적지 않는다(이중 방어)
    v3.3.14 : 수업 과정 → 평가의 `영역 추가` 왼쪽에 📖 도움자료 — 평가 도움자료 PDF를 여러 개 첨부해
             PAPS 도움자료처럼 한 쪽씩 넘겨 보고(쪽 이동 · 확대 · 화면 맞춤 · 밀어 넘기기), 목록에서 고르고 지운다 ·
             첨부 PDF는 이 기기 IndexedDB('g11_course_eval_help')에만 저장 (PAPS 그림·참고 양식 파일과 분리) ·
@@ -3374,7 +3379,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.3.14</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.3.15</span></h1>
       <p>쓸 모드를 고르세요. 어느 모드에서든 위쪽 <b>🏠</b> 버튼을 누르면 이 화면으로 돌아옵니다.</p>
     </div>
     <div class="m3-cards">
@@ -5202,7 +5207,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-07 v3.3.14';
+var APP_VERSION = '2026-12-07 v3.3.15';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
@@ -12363,6 +12368,8 @@ function cbDictAppend(text){
   var box = el('cbBody');
   if(!box) return;
   var cur = box.value || '';
+  /* v3.3.15 : 방금 적은 문장과 같은 문장이 3초 안에 또 오면 적지 않는다 */
+  if(dictRepeat('chalk', t, cur)) return;
   var sep = (cur && !/\s$/.test(cur)) ? ' ' : '';
   box.value = cur + sep + t;
   try{ box.scrollTop = box.scrollHeight; }catch(e){}
@@ -12399,20 +12406,12 @@ function cbDictStart(){
   }catch(e){}
   r.onresult = function(ev){
     try{
-      var interim = '', gotFinal = false;
-      var list = (ev && ev.results) ? ev.results : [];
-      var i0 = (ev && ev.resultIndex) ? ev.resultIndex : 0;
-      for(var i = i0; i < list.length; i++){
-        var res = list[i];
-        var alt = (res && res[0]) ? res[0] : null;
-        var txt = alt ? (alt.transcript || '') : '';
-        if(res && res.isFinal){
-          if(String(txt).replace(/\s+/g, ' ').trim()) gotFinal = true;
-          cbDictAppend(txt);
-        } else interim += txt;
-      }
+      /* v3.3.15 : 확정 문장은 인식기마다 한 번만 적는다 (resultIndex 0 고정·결과 누적 대응) */
+      var once = dictOnce(r, ev);
+      for(var k = 0; k < once.finals.length; k++) cbDictAppend(once.finals[k]);
+      var interim = once.interim;
       /* 실제 문장이 들어오면 자동 재시작 한도를 되돌린다(침묵으로 끝난 재시작만 센다) */
-      if(gotFinal) cbDict.restarts = 0;
+      if(once.finals.length) cbDict.restarts = 0;
       cbDict.interim = interim;
       cbDictNote(interim ? ('듣고 있습니다… ' + interim) : '');
     }catch(e){}
@@ -14248,6 +14247,59 @@ function syncInit(){
    · 확정된 문장은 상담 내용 칸에 이어 붙이고, 듣고 있는 중간 문장은 배지로 보여 준다.
    · 미지원 브라우저 · 권한 거부 · 오프라인이면 배너(csSrNote)와 토스트로 분명히 알린다.
    ============================================================ */
+/* ============================================================
+   v3.3.15 : 받아쓰기 중복 입력 방지 (상담 · 칠판 · 담임모드 도움/가중치 공용)
+   ------------------------------------------------------------
+   · 안드로이드 크롬의 Web Speech API(continuous)는
+       - ev.resultIndex 를 늘 0 으로 주고,
+       - 이미 isFinal 로 확정된 이전 결과를 ev.results 에 계속 담아 다시 보내며,
+       - 침묵으로 끊겼다가 다시 시작할 때 같은 문장을 또 final 로 보내기도 한다.
+     그래서 한 문장을 말해도 세 문장·네 문장으로 적히는 일이 생긴다. (v3.3.15 제보)
+   · 1차 방어(dictOnce) — 인식기(r)마다 '이미 넣은 확정 결과'를 기억한다.
+       resultIndex 를 믿지 않고 0 부터 훑되, 같은 칸(index)에 같은 문장이 또 오면 넣지 않고
+       같은 칸의 문장이 조금 길어진 경우에만 늘어난 부분만 넣는다.
+   · 2차 방어(dictRepeat) — 붙이는 함수에서 방금 붙인 문장과 같은 문장이 3초 안에 또 오면 붙이지 않는다.
+   ============================================================ */
+function dictOnce(r, ev){
+  var list = (ev && ev.results) ? ev.results : [];
+  var out = [], interim = '';
+  if(!r._srSeen) r._srSeen = {};
+  for(var i = 0; i < list.length; i++){
+    var res = list[i];
+    if(!res) continue;
+    var alt = res[0] ? res[0] : null;
+    var txt = alt ? String(alt.transcript || '') : '';
+    if(!res.isFinal){ interim += txt; continue; }
+    var t = txt.replace(/\s+/g, ' ').replace(/^ | $/g, '');
+    if(!t) continue;
+    var prev = r._srSeen[i];
+    if(prev === undefined){ r._srSeen[i] = t; out.push(t); continue; }
+    if(prev === t) continue;                              /* 같은 칸에 같은 문장 — 이미 적었다 */
+    if(t.indexOf(prev) === 0){                            /* 같은 칸의 문장이 길어짐 — 늘어난 부분만 */
+      var add = t.slice(prev.length).replace(/^\s+/, '');
+      r._srSeen[i] = t;
+      if(add) out.push(add);
+      continue;
+    }
+    r._srSeen[i] = t; out.push(t);                        /* 다른 문장으로 바뀜 — 그대로 적는다 */
+  }
+  return {finals: out, interim: interim};
+}
+var _dictLastPut = {};
+function dictRepeat(id, text, cur){
+  var t = String(text || '').replace(/\s+/g, ' ').replace(/^ | $/g, '');
+  if(!t) return true;
+  var now = Date.now();
+  var last = _dictLastPut[id];
+  if(last && (now - last.at) < 3000){
+    if(last.text === t) return true;                      /* 방금 붙인 문장이 또 왔다 */
+    var c = String(cur || '').replace(/\s+$/, '');
+    if(c.length >= t.length && c.slice(-t.length) === t) return true;   /* 칸 끝에 이미 그 문장이 있다 */
+  }
+  _dictLastPut[id] = {text:t, at:now};
+  return false;
+}
+
 var SR_API = window.SpeechRecognition || window.webkitSpeechRecognition || null;
 var srLive = {api:SR_API, rec:null, no:null, want:false, interim:'', restarts:0, timer:null, wake:null,
   /* v3.3.10 : 중지할 때 확정한 중간 문장(중복 방지) · 초안 자동 저장 타이머 */
@@ -14331,6 +14383,8 @@ function srAppend(no, text){
   }
   var box = document.querySelector('.cs-text[data-cstext="' + no + '"]');
   var cur = box ? box.value : (ui.consultText[no] || '');
+  /* v3.3.15 : 방금 적은 문장과 같은 문장이 3초 안에 또 오면 적지 않는다 */
+  if(dictRepeat('cs' + no, text, cur)) return;
   var sep = (cur && !/\s$/.test(cur)) ? ' ' : '';
   var next = cur + sep + text;
   if(box){
@@ -14381,23 +14435,13 @@ function srStart(no){
   }catch(e){}
   r.onresult = function(ev){
     try{
-      var interim = '';
-      var gotFinal = false;
-      var list = (ev && ev.results) ? ev.results : [];
-      var i0 = (ev && ev.resultIndex) ? ev.resultIndex : 0;
-      for(var i=i0;i<list.length;i++){
-        var res = list[i];
-        var alt = (res && res[0]) ? res[0] : null;
-        var txt = alt ? (alt.transcript || '') : '';
-        if(res && res.isFinal){
-          if(String(txt).replace(/\s+/g, ' ').trim()) gotFinal = true;
-          srAppend(no, txt);
-        }
-        else interim += txt;
-      }
+      /* v3.3.15 : 확정 문장은 인식기마다 한 번만 적는다 (resultIndex 0 고정·결과 누적 대응) */
+      var once = dictOnce(r, ev);
+      for(var k=0;k<once.finals.length;k++) srAppend(no, once.finals[k]);
+      var interim = once.interim;
       /* v3.0.6 : 실제 문장이 들어왔으면 자동 재시작 한도를 되돌린다.
          (침묵으로 끝난 재시작만 세므로 20~30분 상담도 끊기지 않는다) */
-      if(gotFinal) srLive.restarts = 0;
+      if(once.finals.length) srLive.restarts = 0;
       srLive.interim = interim;
       srSetLive(no, interim);
     }catch(e){}
@@ -21393,6 +21437,8 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     var box = dictBox();
     if (!box) return;
     var cur = box.value || '';
+    /* v3.3.15 : 방금 적은 문장과 같은 문장이 3초 안에 또 오면 적지 않는다 */
+    if (dictRepeat('dm:' + (DICT.box || ''), t, cur)) return;
     var sep = (cur && !/\s$/.test(cur)) ? ' ' : '';
     box.value = cur + sep + t;
     try { box.scrollTop = box.scrollHeight; } catch (e) { }
@@ -21429,20 +21475,12 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     } catch (e) { }
     r.onresult = function (ev) {
       try {
-        var interim = '', gotFinal = false;
-        var list = (ev && ev.results) ? ev.results : [];
-        var i0 = (ev && ev.resultIndex) ? ev.resultIndex : 0;
-        for (var i = i0; i < list.length; i++) {
-          var res = list[i];
-          var alt = (res && res[0]) ? res[0] : null;
-          var txt = alt ? (alt.transcript || '') : '';
-          if (res && res.isFinal) {
-            if (String(txt).replace(/\s+/g, ' ').trim()) gotFinal = true;
-            dictAppend(txt);
-          } else interim += txt;
-        }
+        /* v3.3.15 : 확정 문장은 인식기마다 한 번만 적는다 (resultIndex 0 고정·결과 누적 대응) */
+        var once = dictOnce(r, ev);
+        for (var k = 0; k < once.finals.length; k++) dictAppend(once.finals[k]);
+        var interim = once.interim;
         /* 실제 문장이 들어오면 자동 재시작 한도를 되돌린다(침묵으로 끝난 재시작만 센다) */
-        if (gotFinal) DICT.restarts = 0;
+        if (once.finals.length) DICT.restarts = 0;
         DICT.interim = interim;
         dictNote(interim ? ('듣고 있습니다… ' + interim) : '');
       } catch (e) { }
