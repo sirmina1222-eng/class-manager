@@ -13767,7 +13767,14 @@ function rstrSeatApply(pack){
     var no = +rstrNum(o['번호']);
     if(!no) return;
     var idx = +rstrNum(o['좌석번호']);
-    if(idx >= 1 && idx <= cap && Array.isArray(state.seats)) state.seats[idx - 1] = no;
+    if(idx >= 1 && idx <= cap && Array.isArray(state.seats)){
+      /* 같은 학생이 두 자리에 앉지 않도록, 먼저 다른 자리에서 뺀다
+         (명렬을 채울 때 앱이 자동 배치해 둔 자리가 있을 수 있음) */
+      for(var k = 0; k < state.seats.length; k++){
+        if(k !== idx - 1 && state.seats[k] === no) state.seats[k] = null;
+      }
+      state.seats[idx - 1] = no;
+    }
     if(!state.roles) state.roles = {};
     if(!state.roles[no]) state.roles[no] = { c: '', v1: '', v2: '', v3: '', v4: '' };
     var r = state.roles[no];
