@@ -21897,7 +21897,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
         + ' title="' + esc(tip) + '" aria-label="' + esc((i + 1) + '차시 출결 열기') + '">' + (i + 1) + '</button></div>');
       html.push('<div class="m3c-pgc c2"><button type="button" class="m3c-pd" data-prog-open="1" data-date="' + esc(row.date) + '" data-pr="' + row.pr + '"'
         + ' title="' + esc(tip) + '" aria-label="' + esc(dtxt + ' ' + row.pr + '교시 출결 열기') + '">' + esc(dtxt)
-        + '<span class="pr">' + (+row.pr) + '교시</span></button></div>');
+        + (row.pr ? '<span class="pr">' + (+row.pr) + '교시</span>' : '') + '</button></div>');
       html.push('<div class="m3c-pgc c3">'
         + '<button type="button" class="m3c-pdict" id="m3cProgDict' + i + '" data-prog-dict="' + i + '" aria-pressed="false"'
         + ' title="말한 내용을 이 차시 수업내용에 받아쓰기" aria-label="' + esc((i + 1) + '차시 수업내용 받아쓰기') + '">🎙</button>'
@@ -23447,9 +23447,6 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     var html = '';
     if (SDLG.oldNote) {
       html += '<div class="m3c-schnote">예전 배점표에 <b>' + esc(SDLG.oldNote) + '</b> 이 적혀 있었습니다. 이제는 아래에 단계별로 적어 주세요.</div>';
-    }
-    if (SDLG.gender === 'split' && basis !== 'qty') {
-      html += '<div class="m3c-schnote">정량은 남녀 구분 없이 <b>한 세트</b>만 적습니다. (수량일 때 남·여 기준을 따로 적습니다)</div>';
     }
     sets.forEach(function (st) {
       html += '<div class="m3c-scset" data-set="' + st.k + '">';
