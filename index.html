@@ -4971,7 +4971,6 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
     <div class="sheet-body">
       <div class="cf-ico" id="raIco">⚠️</div>
       <div class="cf-body" id="raBody"></div>
-      <div class="cf-warn" id="raWarn" hidden></div>
     </div>
     <div class="sheet-foot" style="flex-wrap:wrap;gap:8px">
       <button class="btn" data-close="resetAskModal">취소</button>
@@ -11034,9 +11033,6 @@ function restore(obj){
 }
 
 /* ---------- v3.3.10 : 전체 초기화 ---------- */
-/* 지우는 시트 — 입력양식 · 학급시간표 · LLM 안내는 그대로 둔다 (Apps Script v3.0.6 과 같은 목록) */
-var RESET_SHEETS_APP = ['출결', '생활지도', '생활지도 누계', '자리 및 역할 기록', '성적_모의고사', '성적_내신', '상담기록'];
-
 function askResetAll(){
   var n = (state.students || []).length;
   var linked = !!(sync.url && sync.token);
@@ -11047,7 +11043,6 @@ function askResetAll(){
     '<b>입력양식 · 학급시간표 · 안내 시트와 1행 머리글은 그대로</b> 남습니다.' +
     '<p class="hint" style="margin:8px 0 0">되돌릴 수 없습니다. <b>💾 백업 저장 후 초기화</b>를 권합니다. (학급관리_백업_오늘날짜.json)</p>' +
     (linked ? '' : '<p class="hint" style="margin:6px 0 0">지금은 구글 시트가 연결돼 있지 않아 이 기기 자료만 지워집니다.</p>');
-  el('raWarn').hidden = true;
   el('resetAskModal').hidden = false;
 }
 
