@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.3.13</title>
+<title>학급관리 v3.3.14</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -1183,6 +1183,10 @@ iframe.preview{position:absolute;top:0;left:0;border:0;background:#fff;box-shado
 }
 
 /* ============================================================
+   v3.3.14 : 수업 과정 → 평가의 `영역 추가` 왼쪽에 📖 도움자료 — 평가 도움자료 PDF를 여러 개 첨부해
+            PAPS 도움자료처럼 한 쪽씩 넘겨 보고(쪽 이동 · 확대 · 화면 맞춤 · 밀어 넘기기), 목록에서 고르고 지운다 ·
+            첨부 PDF는 이 기기 IndexedDB('g11_course_eval_help')에만 저장 (PAPS 그림·참고 양식 파일과 분리) ·
+            휴대폰에서 평가 상단 버튼 네 개가 잘리지 않도록 두 줄로 접힘
    v3.3.9 : 수업 과정 → 출결에 '복장위반 누적' 표시 (학생 줄 오른쪽 복장 배지 · 누르면 날짜별 내역)
             · 복장위반누적 = 체육복·운동화·준비물 중 하나라도 미지참(O)인 저장된 수업 수
             · 구글 시트에 '수업_출결_누계' 탭이 생겨 학생별 복장위반·미지참·출결 누계를 자동 계산 (Apps Script v1.7)
@@ -2855,6 +2859,48 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   .pg-num{min-width:64px}
 }
 
+/* ============================================================
+   v3.3.14 : 수업 과정 → 평가 도움자료 (내 PDF 첨부 · PAPS처럼 넘겨 보기)
+   ============================================================ */
+/* 도움자료 팝업(9900)보다 위에서 삭제 확인 창이 보이게 */
+#m3cDlg2{z-index:9960}
+#m3cEvalHelp .pg-tt span{display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+#m3cEvalHelp .pg-head .pg-tool{flex:0 0 auto}
+#ehStage{position:relative}
+.eh-empty{max-width:470px; margin:auto; text-align:center; color:#9fb0d0; font-size:13px; line-height:1.7; padding:22px 14px}
+.eh-empty .ic{font-size:38px; line-height:1; margin-bottom:8px}
+.eh-empty b{display:block; font-size:15.5px; font-weight:900; color:#eaf0ff; margin-bottom:6px}
+.eh-empty p{margin:0 0 14px}
+.eh-empty[hidden]{display:none !important}
+.eh-load{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  color:#c7d4ee; font-size:13px; font-weight:800; background:rgba(11,18,32,.55)}
+.eh-load[hidden]{display:none !important}
+#ehCanvas{display:block; border-radius:4px; background:#fff; box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#ehCanvas[hidden]{display:none !important}
+#m3cEvalHelp.showlist .eh-strip{display:flex}
+.eh-file{position:relative; flex:0 0 auto; width:200px; border-radius:9px; border:2px solid #24314f;
+  background:#1c2740; overflow:hidden; display:flex; align-items:stretch}
+.eh-file.on{border-color:#6f8dff; box-shadow:0 0 0 2px rgba(111,141,255,.35)}
+.eh-fmain{flex:1 1 auto; min-width:0; text-align:left; padding:7px 6px 8px 9px; background:none; border:0;
+  color:#dbe5ff; display:flex; flex-direction:column; gap:2px}
+.eh-fmain .nm{display:block; font-size:11.5px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:152px}
+.eh-fmain .mt{display:block; font-size:10px; font-weight:800; color:#8fa4cc}
+.eh-fdel{flex:0 0 28px; border:0; border-left:1px solid #24314f; background:rgba(255,255,255,.03);
+  color:#9fb0d0; font-size:12px; font-weight:900}
+.eh-fdel:hover{background:#3a2233; color:#ffb4b4}
+/* 휴대폰 : 평가 상단 바의 네 버튼이 잘리지 않게 다음 줄에 고르게 */
+@media (max-width:960px){
+  .m3c-evalbar{flex-wrap:wrap}
+}
+@media (max-width:700px){
+  .m3c-evalbar .m3c-evalacts{margin-left:0; width:100%; display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px}
+  .m3c-evalbar .m3c-evalacts .m3c-btn{width:100%; padding:0 2px; font-size:11.5px}
+  #m3cEvalHelp .pg-tt b{font-size:14px}
+  .eh-file{width:164px}
+  .eh-fmain .nm{max-width:118px}
+}
+
 
 /* ============================================================
    v3.2.0 : 수업 과정 → 시간표 (교사 6열 · 월~금 7교시)
@@ -3328,7 +3374,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.3.13</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.3.14</span></h1>
       <p>쓸 모드를 고르세요. 어느 모드에서든 위쪽 <b>🏠</b> 버튼을 누르면 이 화면으로 돌아옵니다.</p>
     </div>
     <div class="m3-cards">
@@ -3557,6 +3603,44 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   </div>
 </div>
 
+<!-- ============ v3.3.14 : 수업 과정 → 평가 도움자료 (PDF 첨부 · PAPS처럼 넘겨 보기) ============ -->
+<div class="m3c-guide" id="m3cEvalHelp" hidden>
+  <div class="pg-card" role="dialog" aria-modal="true" aria-label="평가 도움자료">
+    <div class="pg-head">
+      <span class="pg-ic" aria-hidden="true">📖</span>
+      <div class="pg-tt"><b>평가 도움자료</b><span id="ehSub">PDF를 첨부해 넘겨 보세요</span></div>
+      <button type="button" class="pg-tool" id="ehAddBtn" title="평가 도움자료 PDF를 첨부합니다 (여러 개를 한 번에 고를 수 있습니다)">📎 PDF 첨부</button>
+      <button type="button" class="pg-tool" id="ehListBtn" aria-pressed="false" title="첨부한 PDF 목록 보기/접기">▦ 목록</button>
+      <button type="button" class="pg-x" id="ehClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="pg-bar">
+      <button type="button" class="pg-tool" id="ehPrev">◀ 이전</button>
+      <span class="pg-num" id="ehNum">- / -</span>
+      <button type="button" class="pg-tool" id="ehNext">다음 ▶</button>
+      <span class="pg-gap"></span>
+      <button type="button" class="pg-tool sq" id="ehZoomOut" aria-label="축소">−</button>
+      <span class="pg-zoom" id="ehZoomTxt">100%</span>
+      <button type="button" class="pg-tool sq" id="ehZoomIn" aria-label="확대">＋</button>
+      <button type="button" class="pg-tool" id="ehFit" title="이 쪽을 화면에 맞춥니다">화면 맞춤</button>
+      <button type="button" class="pg-tool" id="ehDelBtn" title="지금 보고 있는 PDF를 이 기기에서 지웁니다">🗑 삭제</button>
+    </div>
+    <div class="pg-body" id="ehBody">
+      <div class="pg-stage" id="ehStage">
+        <div class="eh-empty" id="ehEmpty">
+          <div class="ic">📄</div>
+          <b>아직 첨부한 PDF가 없습니다</b>
+          <p>수업 과정 평가에 쓰는 도움자료 PDF를 첨부하면<br>PAPS 도움자료처럼 한 쪽씩 넘겨 볼 수 있습니다.</p>
+          <button type="button" class="pg-tool" id="ehEmptyAdd">📎 PDF 첨부</button>
+        </div>
+        <canvas id="ehCanvas" hidden></canvas>
+        <div class="eh-load" id="ehLoading" hidden>PDF를 읽는 중…</div>
+      </div>
+    </div>
+    <div class="pg-strip eh-strip" id="ehStrip" aria-label="첨부한 PDF 목록"></div>
+    <input type="file" id="ehFile" accept="application/pdf,.pdf" multiple hidden>
+  </div>
+</div>
+
 
 <!-- ============================================================
      v3.1.0 : 수업 과정 탭에 PAPS 신설 (출결 · 평가 · PAPS · 교사관리)
@@ -3646,6 +3730,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
         <label class="m3c-field">회차<select id="m3cRoundSel" aria-label="회차"></select></label>
         <span class="m3c-spacer"></span>
         <span class="m3c-evalacts">
+          <button type="button" class="m3c-btn" id="m3cEvalHelpBtn" title="평가 도움자료 PDF를 첨부해 PAPS 도움자료처럼 넘겨 봍니다">📖 도움자료</button>
           <button type="button" class="m3c-btn primary" id="m3cAreaAdd">＋ 영역 추가</button>
           <button type="button" class="m3c-btn" id="m3cAreaEdit" title="지금 고른 영역의 이름·회차·평가칸 명칭을 고칩니다">✏️ 영역 수정</button>
           <button type="button" class="m3c-btn danger" id="m3cAreaDel" title="지금 고른 영역과 그 기록을 지웁니다">🗑 영역 삭제</button>
@@ -5117,7 +5202,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-07 v3.3.13';
+var APP_VERSION = '2026-12-07 v3.3.14';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
@@ -20536,6 +20621,8 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       evsel: {},
       plans: {},
       paps: { names: PAPS_DEF.slice(), rec: {}, year: 0 },
+      /* v3.3.14 : 수업 과정 → 평가 도움자료 — 첨부한 PDF 목록({id,name,size,at,pages}) · 파일 본문은 IndexedDB */
+      evalHelp: [],
       /* v3.2.0 : 수업 과정 시간표 — 교사 6명 이름 · 칸 · 본인 열 · 수정 상태 */
       tt: { names: ['', '', '', '', '', ''], cells: {}, me: -1, edit: false },
       img: '',
@@ -20570,6 +20657,9 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       if (C.paps.names.length > PAPS_COLS) C.paps.names = C.paps.names.slice(0, PAPS_COLS);
       if (!C.paps.rec || typeof C.paps.rec !== 'object' || Array.isArray(C.paps.rec)) C.paps.rec = {};
       C.paps.year = +C.paps.year || 0;
+      /* v3.3.14 : 평가 도움자료 목록 */
+      if (!Array.isArray(C.evalHelp)) C.evalHelp = [];
+      C.evalHelp = C.evalHelp.filter(function (f) { return f && typeof f === 'object' && f.id; });
       ensureTt();
       migrateLegacyEval();
       migrateRoundWeights();
@@ -23259,6 +23349,394 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     window.addEventListener('resize', function () { if (!box.hidden) applyGuideZoom(); });
   }
 
+  /* ============================================================
+     v3.3.14 : 수업 과정 → 평가 도움자료 — 내가 첨부한 PDF를 PAPS처럼 넘겨 본다
+       · 첨부한 PDF 본문은 이 기기의 IndexedDB('g11_course_eval_help' · store 'files')에만 저장한다.
+         PAPS 도움자료는 앱에 들어 있는 26쪽 그림이라 파일 저장소를 쓰지 않고,
+         참고 양식 파일이 쓰는 'g11_attendance_files'와도 다른 저장소다. (서로 섞이지 않는다)
+       · 목록(이름·크기·쪽수)은 C.evalHelp 로 localStorage(course_v1)에 남는다.
+     ============================================================ */
+  var EH_DB = 'g11_course_eval_help', EH_STORE = 'files', EH_MAX = 30 * 1024 * 1024;
+  var EH = { i: 0, page: 1, zoom: 1, cache: {}, seq: 0, busy: false };
+
+  function ehList() {
+    if (!Array.isArray(C.evalHelp)) C.evalHelp = [];
+    return C.evalHelp;
+  }
+  function ehCur() { var L = ehList(); return L[EH.i] || null; }
+  function ehSize(n) {
+    n = +n || 0;
+    if (n >= 1024 * 1024) return (Math.round(n / 1024 / 1024 * 10) / 10) + 'MB';
+    if (n >= 1024) return Math.round(n / 1024) + 'KB';
+    return n + 'B';
+  }
+  function ehDbOpen() {
+    return new Promise(function (res, rej) {
+      var r;
+      try { r = indexedDB.open(EH_DB, 1); } catch (e) { rej(e); return; }
+      r.onupgradeneeded = function () {
+        var db = r.result;
+        if (!db.objectStoreNames.contains(EH_STORE)) db.createObjectStore(EH_STORE);
+      };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error || new Error('저장소를 열지 못했습니다.')); };
+    });
+  }
+  function ehPut(id, val) {
+    return ehDbOpen().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction(EH_STORE, 'readwrite');
+        tx.objectStore(EH_STORE).put(val, id);
+        tx.oncomplete = function () { res(true); };
+        tx.onerror = function () { rej(tx.error); };
+        tx.onabort = function () { rej(tx.error || new Error('저장이 취소되었습니다.')); };
+      });
+    });
+  }
+  function ehGet(id) {
+    return ehDbOpen().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction(EH_STORE, 'readonly');
+        var rq = tx.objectStore(EH_STORE).get(id);
+        rq.onsuccess = function () { res(rq.result || null); };
+        rq.onerror = function () { rej(rq.error); };
+      });
+    });
+  }
+  function ehDel(id) {
+    return ehDbOpen().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction(EH_STORE, 'readwrite');
+        tx.objectStore(EH_STORE).delete(id);
+        tx.oncomplete = function () { res(true); };
+        tx.onerror = function () { rej(tx.error); };
+      });
+    });
+  }
+
+  function ehBusy(on) {
+    EH.busy = !!on;
+    var l = $('ehLoading');
+    if (l) l.hidden = !on;
+  }
+  function ehEmpty(on, msg) {
+    var e = $('ehEmpty'), c = $('ehCanvas');
+    if (e) {
+      e.hidden = !on;
+      var b = e.querySelector('b'), p = e.querySelector('p');
+      if (on && msg && b) { b.textContent = 'PDF를 열지 못했습니다'; }
+      else if (b) { b.textContent = '아직 첨부한 PDF가 없습니다'; }
+      if (on && msg && p) { p.textContent = msg; }
+      else if (p) { p.innerHTML = '수업 과정 평가에 쓰는 도움자료 PDF를 첨부하면<br>PAPS 도움자료처럼 한 쪽씩 넘겨 볼 수 있습니다.'; }
+    }
+    if (c) c.hidden = !!on;
+  }
+  function ehTitle() {
+    var f = ehCur(), sub = $('ehSub');
+    if (sub) {
+      sub.textContent = f
+        ? (f.name + ' · ' + (f.pages ? (f.pages + '쪽') : '쪽 확인 중') + ' · ' + ehSize(f.size))
+        : 'PDF를 첨부해 넘겨 보세요';
+    }
+    var del = $('ehDelBtn');
+    if (del) del.disabled = !f;
+    if ($('ehNum') && !f) $('ehNum').textContent = '- / -';
+    if ($('ehZoomTxt') && !f) $('ehZoomTxt').textContent = '100%';
+    if (!f) {
+      if ($('ehPrev')) $('ehPrev').disabled = true;
+      if ($('ehNext')) $('ehNext').disabled = true;
+    }
+  }
+  function ehRenderStrip() {
+    var strip = $('ehStrip');
+    if (!strip) return;
+    var L = ehList();
+    strip.innerHTML = L.map(function (f, i) {
+      var mt = [f.pages ? (f.pages + '쪽') : 'PDF', ehSize(f.size)].join(' · ');
+      return '<div class="eh-file' + (i === EH.i ? ' on' : '') + '">'
+        + '<button type="button" class="eh-fmain" data-ehopen="' + i + '" title="' + esc(f.name) + ' — 눌러서 이 PDF를 봅니다">'
+        + '<span class="nm">' + esc(f.name) + '</span><span class="mt">' + esc(mt) + '</span></button>'
+        + '<button type="button" class="eh-fdel" data-ehdel="' + i + '" aria-label="' + esc(f.name + ' 지우기') + '" title="이 PDF를 지웁니다">✕</button>'
+        + '</div>';
+    }).join('');
+  }
+  function ehSyncListBtn() {
+    var b = $('ehListBtn'), box = $('m3cEvalHelp');
+    if (b && box) b.setAttribute('aria-pressed', box.classList.contains('showlist') ? 'true' : 'false');
+  }
+  function ehPage(n) {
+    var f = ehCur(), doc = f ? EH.cache[f.id] : null;
+    if (!doc) return;
+    var t = Math.max(1, Math.min(doc.numPages, +n || 1));
+    if (t === EH.page) return;
+    EH.page = t;
+    var box = $('ehBody');
+    if (box) { box.scrollTop = 0; box.scrollLeft = 0; }
+    ehRender();
+  }
+  function ehZoom(d) {
+    EH.zoom = Math.max(0.5, Math.min(3, Math.round((EH.zoom + d) * 4) / 4));
+    ehRender();
+  }
+  function ehDocOf(f) {
+    if (!f) return Promise.resolve(null);
+    if (EH.cache[f.id]) return Promise.resolve(EH.cache[f.id]);
+    return ehGet(f.id).then(function (rec) {
+      if (!rec || !rec.buf) return null;
+      return pdfjsLib.getDocument({
+        data: new Uint8Array(rec.buf), isEvalSupported: false, disableFontFace: false,
+        useWorkerFetch: true, cMapUrl: 'cmaps/', cMapPacked: true
+      }).promise.then(function (doc) {
+        EH.cache[f.id] = doc;
+        return doc;
+      });
+    });
+  }
+  /* 목록에 쪽수를 채워 둔다 — 지금 보고 있는 파일은 건너뛰고, 파일이 많으면 하지 않는다 */
+  function ehCountPages() {
+    var L = ehList();
+    if (L.length > 8) return Promise.resolve();
+    var changed = false, chain = Promise.resolve();
+    L.forEach(function (f, i) {
+      if (f.pages || i === EH.i) return;
+      chain = chain.then(function () {
+        if (f.pages) return;
+        return ehDocOf(f).then(function (doc) {
+          if (doc && doc.numPages) { f.pages = doc.numPages; changed = true; }
+        }).catch(function () { });
+      });
+    });
+    return chain.then(function () {
+      if (!changed) return;
+      save(true);
+      ehRenderStrip();
+      ehTitle();
+    });
+  }
+  function ehRender() {
+    var f = ehCur(), canvas = $('ehCanvas');
+    if (!f || !canvas) return Promise.resolve();
+    var doc = EH.cache[f.id];
+    if (!doc) return Promise.resolve();
+    var my = ++EH.seq;
+    var n = Math.max(1, Math.min(doc.numPages, EH.page || 1));
+    EH.page = n;
+    return doc.getPage(n).then(function (page) {
+      if (my !== EH.seq) return null;
+      var box = $('ehBody');
+      var pad = 14;
+      var bw = Math.max(140, (box ? box.clientWidth : 640) - pad * 2);
+      var bh = Math.max(140, (box ? box.clientHeight : 640) - pad * 2);
+      var base = page.getViewport({ scale: 1, rotation: 0 });
+      var fit = Math.min(bw / Math.max(1, base.width), bh / Math.max(1, base.height));
+      var vp = page.getViewport({ scale: Math.max(0.1, fit * EH.zoom), rotation: 0 });
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.hidden = false;
+      canvas.width = Math.floor(vp.width * dpr);
+      canvas.height = Math.floor(vp.height * dpr);
+      canvas.style.width = Math.floor(vp.width) + 'px';
+      canvas.style.height = Math.floor(vp.height) + 'px';
+      var ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, vp.width, vp.height);
+      return page.render({ canvasContext: ctx, viewport: vp }).promise.then(function () { return true; });
+    }).then(function (done) {
+      if (my !== EH.seq || !done) return;
+      if ($('ehNum')) $('ehNum').textContent = n + ' / ' + doc.numPages;
+      if ($('ehPrev')) $('ehPrev').disabled = n <= 1;
+      if ($('ehNext')) $('ehNext').disabled = n >= doc.numPages;
+      if ($('ehZoomTxt')) $('ehZoomTxt').textContent = Math.round(EH.zoom * 100) + '%';
+    }).catch(function (e) {
+      if (my !== EH.seq) return;
+      console.warn(e);
+      toast('PDF 쪽을 그리지 못했습니다: ' + ((e && e.message) || e), 3200);
+    });
+  }
+  function ehOpenFile(i) {
+    var L = ehList(), f = L[i];
+    if (!f) { ehEmpty(true); ehTitle(); return Promise.resolve(); }
+    EH.i = i; EH.page = 1; EH.zoom = 1;
+    ehRenderStrip(); ehTitle(); ehEmpty(false); ehBusy(true);
+    return ehDocOf(f).then(function (doc) {
+      if (!doc) throw new Error('이 기기에 저장된 PDF가 없습니다.');
+      if (+f.pages !== doc.numPages) { f.pages = doc.numPages; save(true); ehRenderStrip(); ehTitle(); }
+      ehBusy(false);
+      return ehRender();
+    }).catch(function (e) {
+      ehBusy(false);
+      ehEmpty(true, '이 기기에 저장된 PDF를 찾지 못했습니다.<br>📎 PDF 첨부로 다시 첨부해 주세요.');
+      toast('도움자료 PDF를 열지 못했습니다: ' + ((e && e.message) || e), 3600);
+    });
+  }
+  function openEvalHelp(ix) {
+    var box = $('m3cEvalHelp');
+    if (!box) return;
+    var L = ehList();
+    box.hidden = false;
+    if (typeof ix === 'number' && L[ix]) EH.i = ix;
+    EH.i = Math.max(0, Math.min(EH.i, Math.max(0, L.length - 1)));
+    box.classList.toggle('showlist', L.length > 1);
+    ehSyncListBtn();
+    ehRenderStrip(); ehTitle();
+    if (L.length) ehOpenFile(EH.i).then(function () { ehCountPages(); });
+    else { ehEmpty(true); ehBusy(false); }
+    dlgFocusCard();
+  }
+  function closeEvalHelp() {
+    var box = $('m3cEvalHelp');
+    if (!box) return;
+    box.hidden = true;
+    EH.seq++;
+    Object.keys(EH.cache).forEach(function (k) { try { EH.cache[k].destroy(); } catch (e) { } });
+    EH.cache = {};
+    var c = $('ehCanvas');
+    if (c) { c.hidden = true; c.width = 1; c.height = 1; }
+  }
+  function ehPick() {
+    var inp = $('ehFile');
+    if (!inp) return;
+    inp.value = '';
+    inp.click();
+  }
+  function ehAddFiles(files) {
+    var arr = Array.prototype.slice.call(files || []);
+    if (!arr.length) return Promise.resolve();
+    var added = 0;
+    var chain = Promise.resolve();
+    arr.forEach(function (f) {
+      chain = chain.then(function () {
+        var name = String(f.name || '도움자료.pdf');
+        if (!/\.pdf$/i.test(name) && f.type !== 'application/pdf') {
+          toast('PDF 파일만 첨부할 수 있습니다: ' + name, 3400); return;
+        }
+        if (f.size > EH_MAX) {
+          toast('한 PDF는 30MB까지 첨부할 수 있습니다: ' + name, 3800); return;
+        }
+        var id = 'eh' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        return f.arrayBuffer().then(function (buf) {
+          return ehPut(id, { name: name, size: f.size, type: f.type || 'application/pdf', at: Date.now(), buf: buf });
+        }).then(function () {
+          ehList().push({ id: id, name: name, size: f.size, at: Date.now(), pages: 0 });
+          added++;
+        }).catch(function (e) {
+          toast('PDF를 저장하지 못했습니다: ' + name + ' · ' + ((e && e.message) || e), 4400);
+        });
+      });
+    });
+    return chain.then(function () {
+      if (!added) return;
+      save(true);
+      var box = $('m3cEvalHelp');
+      if (box) box.classList.add('showlist');
+      ehSyncListBtn();
+      EH.i = ehList().length - 1;
+      ehRenderStrip();
+      return ehOpenFile(EH.i).then(function () {
+        toast(added === 1 ? '도움자료 PDF를 첨부했습니다.' : ('도움자료 PDF ' + added + '개를 첨부했습니다.'), 2400);
+        ehCountPages();
+      });
+    });
+  }
+  function ehAskDelete(ix) {
+    var L = ehList();
+    var i = (typeof ix === 'number' && L[ix]) ? ix : EH.i;
+    var f = L[i];
+    if (!f) return;
+    dialogTop({
+      icon: '🗑', title: '도움자료 PDF 지우기',
+      body: '<p><b>' + esc(f.name) + '</b> 파일을 이 기기에서 지웁니다.</p>'
+        + '<p style="color:#7b8698;font-size:12px;line-height:1.6;margin-top:6px">이 파일만 지웁니다. 다른 도움자료와 PAPS 도움자료는 그대로입니다.</p>',
+      buttons: [
+        { label: '취소' },
+        { label: '지우기', cls: 'danger', onClick: function () { ehRemove(i); } }
+      ]
+    });
+  }
+  function ehRemove(i) {
+    var L = ehList(), f = L[i];
+    if (!f) return;
+    return ehDel(f.id).catch(function () { }).then(function () {
+      if (EH.cache[f.id]) { try { EH.cache[f.id].destroy(); } catch (e) { } delete EH.cache[f.id]; }
+      var at = -1;
+      for (var k = 0; k < L.length; k++) { if (L[k].id === f.id) { at = k; break; } }
+      if (at >= 0) L.splice(at, 1);
+      save(true);
+      var box = $('m3cEvalHelp');
+      if (!L.length) {
+        EH.i = 0; EH.page = 1; EH.zoom = 1;
+        if (box) box.classList.remove('showlist');
+        ehSyncListBtn(); ehRenderStrip(); ehTitle(); ehEmpty(true); ehBusy(false);
+        toast('도움자료 PDF를 지웠습니다.', 2200);
+        return;
+      }
+      if (at < EH.i) EH.i--;
+      EH.i = Math.max(0, Math.min(EH.i, L.length - 1));
+      if (box && L.length > 1) box.classList.add('showlist');
+      ehSyncListBtn(); ehRenderStrip(); ehTitle();
+      toast('도움자료 PDF를 지웠습니다.', 2200);
+      return ehOpenFile(EH.i).then(function () { ehCountPages(); });
+    });
+  }
+  function bindEvalHelp() {
+    var box = $('m3cEvalHelp');
+    if (!box || box.getAttribute('data-bound') === '1') return;
+    box.setAttribute('data-bound', '1');
+    if ($('ehClose')) $('ehClose').addEventListener('click', closeEvalHelp);
+    if ($('ehAddBtn')) $('ehAddBtn').addEventListener('click', ehPick);
+    if ($('ehEmptyAdd')) $('ehEmptyAdd').addEventListener('click', ehPick);
+    if ($('ehFile')) $('ehFile').addEventListener('change', function () {
+      var arr = Array.prototype.slice.call(this.files || []);
+      this.value = '';
+      ehAddFiles(arr);
+    });
+    if ($('ehListBtn')) $('ehListBtn').addEventListener('click', function () {
+      box.classList.toggle('showlist');
+      ehSyncListBtn();
+    });
+    if ($('ehPrev')) $('ehPrev').addEventListener('click', function () { ehPage(EH.page - 1); });
+    if ($('ehNext')) $('ehNext').addEventListener('click', function () { ehPage(EH.page + 1); });
+    if ($('ehZoomIn')) $('ehZoomIn').addEventListener('click', function () { ehZoom(0.25); });
+    if ($('ehZoomOut')) $('ehZoomOut').addEventListener('click', function () { ehZoom(-0.25); });
+    if ($('ehFit')) $('ehFit').addEventListener('click', function () { EH.zoom = 1; ehRender(); });
+    if ($('ehDelBtn')) $('ehDelBtn').addEventListener('click', function () { ehAskDelete(); });
+    if ($('ehStrip')) $('ehStrip').addEventListener('click', function (e) {
+      var del = e.target.closest('[data-ehdel]');
+      if (del) { ehAskDelete(+del.getAttribute('data-ehdel')); return; }
+      var op = e.target.closest('[data-ehopen]');
+      if (op) { var i = +op.getAttribute('data-ehopen'); if (i !== EH.i) ehOpenFile(i); }
+    });
+    box.addEventListener('click', function (e) { if (e.target === box) closeEvalHelp(); });
+    var body = $('ehBody');
+    if (body) {
+      var sx = 0, sy = 0, sw = false;
+      body.addEventListener('pointerdown', function (e) {
+        if (EH.zoom > 1) { sw = false; return; }
+        sx = e.clientX; sy = e.clientY; sw = true;
+      });
+      body.addEventListener('pointerup', function (e) {
+        if (!sw) return;
+        sw = false;
+        var dx = e.clientX - sx, dy = e.clientY - sy;
+        if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+        ehPage(EH.page + (dx < 0 ? 1 : -1));
+      });
+      body.addEventListener('dblclick', function () { EH.zoom = (EH.zoom > 1) ? 1 : 2; ehRender(); });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (box.hidden) return;
+      if (e.key === 'Escape') { closeEvalHelp(); e.preventDefault(); }
+      else if (e.key === 'ArrowRight') { ehPage(EH.page + 1); e.preventDefault(); }
+      else if (e.key === 'ArrowLeft') { ehPage(EH.page - 1); e.preventDefault(); }
+    });
+    var rt = null;
+    window.addEventListener('resize', function () {
+      if (box.hidden) return;
+      clearTimeout(rt);
+      rt = setTimeout(function () { ehRender(); }, 160);
+    });
+  }
+
   /* ---------- 내보내기 : NEIS 일괄입력 .xlsx ---------- */
   function banCodeOf(cls) {
     var s = String(cls == null ? '' : cls).trim();
@@ -25054,6 +25532,8 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       fillClassSelects(); save(true); renderAtt(); renderEval(); renderPaps();
     });
     bindPapsGuide();
+    bindEvalHelp();
+    if ($('m3cEvalHelpBtn')) $('m3cEvalHelpBtn').addEventListener('click', function () { openEvalHelp(); });
     bindTt();
     if ($('m3cPapsNamesBtn')) $('m3cPapsNamesBtn').addEventListener('click', function () { openPapsNamesDialog(); });
     if ($('m3cPapsGuideBtn')) $('m3cPapsGuideBtn').addEventListener('click', function () { openPapsGuide(1); });
@@ -25338,6 +25818,13 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     papsName: papsName,
     papsSetName: function (ix, v) { papsNames()[ix] = String(v == null ? '' : v); save(true); renderPaps(); },
     openPapsNames: openPapsNamesDialog,
+    /* v3.3.14 : 평가 도움자료 */
+    openEvalHelp: openEvalHelp,
+    closeEvalHelp: closeEvalHelp,
+    evalHelpFiles: function () { return ehList().map(function (f) { return { id: f.id, name: f.name, size: f.size, pages: f.pages }; }); },
+    evalHelpAdd: function (files) { return ehAddFiles(files); },
+    evalHelpDelete: function (i) { return ehRemove(i); },
+    evalHelpPage: function () { var f = ehCur(); var d = f ? EH.cache[f.id] : null; return { i: EH.i, page: EH.page, zoom: EH.zoom, pages: d ? d.numPages : 0, open: !!($('m3cEvalHelp') && !$('m3cEvalHelp').hidden) }; },
     papsVal: function (no, field, ix) { return papsVal(activeKey(), no, field || '', ix == null ? 0 : ix); },
     papsValOf: papsVal,
     papsSet: function (no, field, ix, v) { setPapsValue(activeKey(), no, field, ix, v); },
