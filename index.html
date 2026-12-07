@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.3.17</title>
+<title>학급관리 v3.3.18</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -1183,6 +1183,18 @@ iframe.preview{position:absolute;top:0;left:0;border:0;background:#fff;box-shado
 }
 
 /* ============================================================
+   v3.3.18 : 진도표 · 평가 표 다듬기 · 배점표 단순화
+             · 진도표 — '수업내용' 머리글 가운데, 직접 쓸 수 있는 긴 네모 입력 박스(테두리·배경·여백),
+               날짜 오른쪽에 그 수업의 교시(26.11.4.(수) 3교시)
+             · 진도표·받아쓰기 — maxAlternatives 3 중 가장 자연스럽고 신뢰도 높은 후보를 고르고,
+               다시 시작하는 지연을 줄이며, 중지할 때 화면에만 있던 중간 문장도 잃지 않고 확정
+             · 평가 탭 — 영역·회차·다섯 버튼이 데스크톱·태블릿 넓은 화면에서 한 줄(동일 선상),
+               '배점' 머리글 세로·가로 정가운데, 배점 칸은 20✓점 대신 20점 한 줄
+             · 배점 칸을 눌러 단계를 고르던 팝업 제거 — 배점표 기준으로만 자동 계산
+             · 📊 배점표 — 단위(점/회) 입력칸·'최고 …점' 상자 삭제, 설명은 상단 ? 도움말로 이동,
+               앞 연산자에 '회' 추가(고르면 뒤 범위 칸이 닫히고 그 횟수 하나로 판정),
+               두 줄의 수 범위가 겹치면 빨간 경고 + 저장 차단(남녀 분리는 남·여 따로),
+               배점 칸의 흐린 예시는 만점에서 10%씩 줄인 숫자, '비우기' → 빨간 '삭제' + 2차 확인
    v3.3.17 : 수업 과정 → 평가 📊 배점표 전면 개편 · 배점 자동 계산 · 다음 회차 자동 잠금
              · 배점표 팝업을 좌(설정)/우(기준) 두 칸으로 — 성별(남녀 공통/분리) · 기준(수량/정량) ·
                배점(3~7단계)을 고르면 우측에 수행수준·배점 표가 그 개수만큼 생긴다
@@ -2320,6 +2332,9 @@ body.is-locked{overflow:hidden}
 .m3c-dlg-card .dfoot button{flex:1; min-height:46px; border-radius:12px; font-size:14px; font-weight:900; border:1px solid #dde3ee; background:#f1f4fa; color:#3d4657}
 .m3c-dlg-card .dfoot button.yes{background:#3b5bdb; border-color:#3b5bdb; color:#fff}
 .m3c-dlg-card .dfoot button.danger{background:#fff; border-color:#f2c9c9; color:#b42318}
+/* v3.3.18 : 배점표의 '삭제'는 빨간 버튼으로 뚜렷하게 */
+.m3c-dlg-card .dfoot button.danger.solid{background:#e03131; border-color:#c92a2a; color:#fff}
+.m3c-dlg-card .dfoot button.danger.solid:hover{background:#c92a2a; border-color:#b42318}
 .m3c-textarea{
   width:100%; min-height:96px; border-radius:10px; border:1px solid #cdd8ef; padding:9px 10px;
   font-size:13.5px; font-weight:700; color:#1c2434; line-height:1.6; outline:none; resize:vertical;
@@ -2387,8 +2402,29 @@ body.is-locked{overflow:hidden}
 .m3c-dot.on{color:#1f9d55}
 
 /* ---------- 평가 상단 바 ---------- */
+/* v3.3.18 : 데스크톱·태블릿 넓은 화면에서 영역·회차·다섯 버튼이 한 줄(동일 선상)에 오도록
+   — 회차 고르는 칸의 좌우 길이를 줄이고, 학급 칩은 남는 자리에서 줄임표로 */
+.m3c-evalbar{flex-wrap:nowrap; gap:6px}
+.m3c-evalbar .m3c-chip{flex:0 1 auto; min-width:0; max-width:min(30vw,240px);
+  display:inline-block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .m3c-evalbar .m3c-field select{min-width:150px; max-width:min(44vw,320px)}
+.m3c-evalbar .m3c-field #m3cAreaSel{width:min(24vw,196px); min-width:118px; max-width:196px}
+.m3c-evalbar .m3c-field #m3cRoundSel{width:96px; min-width:84px; max-width:96px}
+.m3c-evalbar .m3c-evalacts{gap:5px}
+.m3c-evalbar .m3c-btn{padding:0 10px; white-space:nowrap}
 .m3c-evalbar .m3c-chip.gray{max-width:min(40%,380px)}
+@media (max-width:1100px){
+  /* 글자 이름표(영역·회차)는 접고 선택 상자 글자만 (aria-label 은 그대로) */
+  .m3c-evalbar .m3c-field{font-size:0; gap:0}
+  .m3c-evalbar .m3c-spacer{display:none}
+  .m3c-evalbar .m3c-btn{padding:0 8px; font-size:12.5px}
+}
+@media (max-width:900px){
+  .m3c-evalbar .m3c-field #m3cAreaSel{width:min(30vw,168px); min-width:104px}
+  .m3c-evalbar .m3c-chip{flex:0 0 auto; max-width:min(30vw,180px)}
+  .m3c-evalbar .m3c-chip .c,
+  .m3c-papsbar .m3c-chip .c{display:none}
+}
 
 /* ---------- 평가 표 (열 수는 화면에서 정한다) ---------- */
 .m3c-evalgrid{
@@ -2438,8 +2474,10 @@ body.is-locked{overflow:hidden}
 .m3c-ewt.lv5{background:#cadcfd; border-color:#8aabe8; color:#1740b8; box-shadow:0 2px 6px rgba(47,73,173,.16)}
 .m3c-ewt.lv0{color:#8a94a8}
 
-/* ---------- v3.3.2 : 만점 체크칸 (회차 평가칸 끝 · 생기부 가중치 앞) ---------- */
-.m3c-eh.pf{background:#fff7e6; border-color:#efd9a8; color:#8a5a00}
+/* ---------- v3.3.2 : 배점 칸 (회차 평가칸 끝 · 생기부 가중치 앞) ---------- */
+/* v3.3.18 : '배점' 머리글도 옆의 평가1·평가2처럼 세로·가로 정가운데 */
+.m3c-eh.pf{background:#fff7e6; border-color:#efd9a8; color:#8a5a00;
+  display:flex; align-items:center; justify-content:center; text-align:center}
 .m3c-epf{
   min-height:30px; border-radius:9px; border:1px solid #eadfc4; background:#fffdf7;
   display:inline-flex; align-items:center; justify-content:center; gap:3px;
@@ -2608,22 +2646,53 @@ body.is-locked{overflow:hidden}
 .m3c-scr2 .qty .tilde{color:#8a94a8; font-weight:900}
 .m3c-schnote{font-size:11px; font-weight:700; color:#59637a; background:#f4f7fd; border:1px solid #e3e9f4; border-radius:9px; padding:6px 9px; line-height:1.5}
 .m3c-schnote b{color:#22408f}
-/* 배점 칸 (평가 표) */
+/* v3.3.18 : 배점표 — ? 도움말 · 겹침 경고 · '회' 단일 판정 · 흐린 예시 */
+.m3c-schelp{
+  background:#f7f9fe; border:1px solid #d9e2f5; border-radius:12px; padding:9px 12px; margin:0 0 10px;
+  max-height:26vh; overflow:auto;
+}
+.m3c-schelp[hidden]{display:none !important}
+.m3c-schelp p{margin:0 0 5px; font-size:11.8px; font-weight:700; color:#3d4657; line-height:1.6}
+.m3c-schelp p:last-child{margin-bottom:0}
+.m3c-schelp b{color:#22408f}
+.m3c-schelp .bad{color:#c92a2a}
+.dh button.hq{
+  flex:0 0 auto; width:28px; height:28px; margin-left:6px; border-radius:50%;
+  border:1.5px solid #c9d6ff; background:#eef3ff; color:#2f49ad;
+  font-size:13px; font-weight:900; line-height:1;
+}
+.dh button.hq:hover{background:#e3ebff; border-color:#a9bdf3}
+.dh button.hq.on{background:#3b5bdb; border-color:#3b5bdb; color:#fff}
+.m3c-scwarn{
+  margin:0 0 6px; font-size:11.5px; font-weight:800; color:#c92a2a; background:#fff1f1;
+  border:1.5px solid #f3b6b6; border-radius:9px; padding:6px 9px; line-height:1.55;
+}
+.m3c-scwarn[hidden]{display:none !important}
+.m3c-scwarn .sub{color:#8a4a4a; font-weight:700}
+.m3c-scr2.bad input,.m3c-scr2.bad select{border-color:#e5484d !important; background:#fff5f5}
+.m3c-scr2.bad{position:relative}
+.m3c-scr2 .qty.exact .tilde,
+.m3c-scr2 .qty.exact input[data-k="b"],
+.m3c-scr2 .qty.exact select[data-k="opB"]{display:none !important}
+.m3c-scr2 input.sc::placeholder{color:#c6cfdf; font-weight:800}
+/* 배점 칸 (평가 표) — v3.3.18 : 20점을 한 줄로 (칸을 눌러 고르지 않는다) */
 .m3c-esc{
-  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; min-height:38px;
-  border-radius:9px; border:1px solid #e3e9f4; background:#fff; color:#3d4657; line-height:1.05; padding:2px;
+  display:flex; flex-direction:row; flex-wrap:nowrap; align-items:center; justify-content:center; gap:1px;
+  min-height:38px; border-radius:9px; border:1px solid #e3e9f4; background:#fff; color:#3d4657;
+  line-height:1.05; padding:2px 3px; white-space:nowrap; overflow:hidden;
 }
 .m3c-esc b{font-size:13.5px; font-weight:900; letter-spacing:-.3px}
-.m3c-esc i{font-style:normal; font-size:9px; font-weight:800; color:#8a94a8}
+.m3c-esc i{font-style:normal; font-size:10px; font-weight:800; color:#8a94a8} 
 .m3c-esc .mx{font-size:9px; color:#b07a00; margin-left:1px}
 .m3c-esc .dot{color:#c7cfdd; font-size:15px; font-weight:900}
 .m3c-esc.on{background:#fff7e6; border-color:#efd9a8; color:#8a5a00}
 .m3c-esc.max{background:#ffe9b8; border-color:#e3b64a; color:#7a3f00}
+.m3c-esc.max i{color:#a06a10}
 .m3c-esc.off{background:#fbfcfe; border-style:dashed; color:#c7cfdd}
 .m3c-esc.ask{background:#fffdf5; border-color:#f0dfa8; color:#b07a00}
 .m3c-esc.man{border-style:dashed}
 .m3c-esc .q{font-size:13px; font-weight:900}
-.m3c-esc.locked{flex-direction:column; gap:0; background:#f7f4ea; border-color:#e7dfc9; color:#9a8a5e}
+.m3c-esc.locked{flex-direction:column; flex-wrap:nowrap; gap:0; background:#f7f4ea; border-color:#e7dfc9; color:#9a8a5e}
 .m3c-esc.locked .r{font-size:10px; font-weight:900; line-height:1.15}
 .m3c-esc.locked .t{font-size:9.5px; font-weight:800; line-height:1.15; color:#a3926a}
 /* 배점 단계 직접 고르기 */
@@ -2893,7 +2962,7 @@ body.is-locked{overflow:hidden}
 .m3c-progbar .m3c-field select{min-width:78px}
 .m3c-progt{
   max-width:1080px; margin:0 auto; background:#fff; border:1px solid #dfe6f3; border-radius:12px;
-  display:grid; grid-template-columns:56px 120px minmax(0,1fr); overflow:hidden;
+  display:grid; grid-template-columns:56px 158px minmax(0,1fr); overflow:hidden;
   box-shadow:0 2px 10px rgba(24,38,70,.05);
 }
 .m3c-pgh{
@@ -2902,7 +2971,8 @@ body.is-locked{overflow:hidden}
   font-size:11.5px; font-weight:900; color:#3b4557; letter-spacing:-.2px;
 }
 .m3c-pgh + .m3c-pgh{border-left:1px solid #dbe3f0}
-.m3c-pgh.c3{justify-content:flex-start; padding:0 10px}
+/* v3.3.18 : 수업내용 머리글도 가운데 */
+.m3c-pgh.c3{justify-content:center; padding:0 10px; text-align:center}
 .m3c-pgc{
   display:flex; align-items:center; justify-content:center; min-height:44px;
   border-top:1px solid #eef1f7; background:#fff; font-size:12.5px; font-weight:800; color:#3d4657;
@@ -2920,25 +2990,36 @@ button.m3c-pd{
   text-decoration:underline; text-underline-offset:3px; white-space:nowrap;
 }
 button.m3c-pd:hover{background:#eef3ff; border-radius:8px; color:#1740b8}
+/* v3.3.18 : 날짜 오른쪽에 그 수업의 교시 — 26.11.4.(수) 3교시 */
+button.m3c-pd .pr{
+  display:inline-block; margin-left:5px; padding:1px 5px; border-radius:6px;
+  background:#eef2fb; border:1px solid #dbe3f0; color:#4a5a7a; font-size:11px; font-weight:900;
+  text-decoration:none; letter-spacing:-.2px;
+}
+button.m3c-pd:hover .pr{background:#e3ebff; border-color:#c9d6ff; color:#22408f}
 .m3c-pdict{
   flex:0 0 auto; width:32px; height:32px; border-radius:9px; border:1.5px solid #b9c9f5; background:#eef3ff;
   color:#2f49ad; font-size:14px; line-height:1; display:flex; align-items:center; justify-content:center;
 }
 .m3c-pdict:hover{background:#e3ebff}
 .m3c-pdict.rec-on{background:#ffe3e3; border-color:#e03131; color:#b42318; animation:m3cRecPulse 1.1s infinite}
+/* v3.3.18 : 직접 쓸 수 있는 긴 네모 입력 박스 — 테두리·배경·여백을 뚜렷하게 */
 .m3c-ptx{
-  flex:1 1 auto; min-width:0; border:1px solid transparent; border-radius:8px; background:#fbfcfe;
-  font-size:12.8px; font-weight:700; color:#1c2434; padding:5px 8px; min-height:32px; max-height:120px;
-  resize:none; line-height:1.45; outline:none; overflow:auto;
+  flex:1 1 auto; width:100%; min-width:0; box-sizing:border-box;
+  border:2px solid #c3d0e8; border-radius:10px; background:#f8faff;
+  font-size:13.2px; font-weight:700; color:#1c2434; padding:7px 11px; min-height:38px; max-height:120px;
+  resize:none; line-height:1.5; outline:none; overflow:auto;
 }
-.m3c-ptx:focus{background:#fff; border-color:#3b5bdb; box-shadow:0 0 0 2px rgba(59,91,219,.1)}
-.m3c-ptx::placeholder{color:#a8b2c2; font-weight:700}
+.m3c-ptx:hover{border-color:#a9bcee; background:#fff}
+.m3c-ptx:focus{background:#fff; border-color:#3b5bdb; box-shadow:0 0 0 3px rgba(59,91,219,.14)}
+.m3c-ptx::placeholder{color:#aab4c6; font-weight:700}
 .m3c-prognote{margin:6px 12px 0}
 .m3c-prognote[hidden]{display:none !important}
 @media (max-width:600px){
-  .m3c-progt{grid-template-columns:44px 96px minmax(0,1fr)}
-  button.m3c-pd{font-size:11.5px}
-  .m3c-ptx{font-size:12.2px; padding:4px 6px}
+  .m3c-progt{grid-template-columns:42px 126px minmax(0,1fr)}
+  button.m3c-pd{font-size:11px}
+  button.m3c-pd .pr{font-size:10px; margin-left:3px; padding:0 4px}
+  .m3c-ptx{font-size:12.4px; padding:6px 8px}
   .m3c-pdict{width:30px; height:30px; font-size:13px}
 }
 /* v3.2.0 : PAPS 영역 수정 팝업 — 처음엔 이름만, 누른 칸만 입력란으로 */
@@ -3049,8 +3130,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 .eh-fdel{flex:0 0 28px; border:0; border-left:1px solid #24314f; background:rgba(255,255,255,.03);
   color:#9fb0d0; font-size:12px; font-weight:900}
 .eh-fdel:hover{background:#3a2233; color:#ffb4b4}
-/* 휴대폰 : 평가 상단 바의 네 버튼이 잘리지 않게 다음 줄에 고르게 */
-@media (max-width:960px){
+@media (max-width:700px){
   .m3c-evalbar{flex-wrap:wrap}
 }
 @media (max-width:700px){
@@ -3535,7 +3615,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.3.17</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.3.18</span></h1>
       <p>쓸 모드를 고르세요. 어느 모드에서든 위쪽 <b>🏠</b> 버튼을 누르면 이 화면으로 돌아옵니다.</p>
     </div>
     <div class="m3-cards">
@@ -3926,7 +4006,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
           <div class="m3c-scalei" id="m3cEvalScaleInfo" hidden></div>
           <b>칸을 누르면</b> 화면 키패드가 떠서 숫자(예: 8.5, 음수는 <b>-</b> 로 부호) 또는 <b>성공 · 실패</b>를 넣고 <b>저장</b>을 누릅니다. 태블릿 키보드는 뜨지 않습니다.
           칸 끝 <b>배점</b>은 📊 배점표와 그 회차 기록으로 <b>자동으로 계산</b>됩니다. 배점표에서 <b>가장 높은 배점</b>을 받으면 <b>다음 회차부터 그 학생의 평가칸이 잠깁니다</b> (잠긴 칸에는 <b>1회차</b>처럼 어느 회차에서 마무리됐는지 나옵니다).
-          최고 배점을 받은 회차의 기록을 낮추면 잠금이 풀립니다. 배점 칸을 누르면 그 회차의 단계를 직접 고를 수도 있습니다(정량처럼 글로만 적은 기준). 맨 오른쪽 <b>생기부 가중치</b>는 칸을 누르면 <b>최상 · 상 · 중 · 하 · 최하 · 없음</b>이 한 번에 떠서 바로 고릅니다.
+          최고 배점을 받은 회차의 기록을 낮추면 잠금이 풀립니다. <b>배점 칸은 배점표 기준으로만 자동으로 계산</b>합니다. 맨 오른쪽 <b>생기부 가중치</b>는 칸을 누르면 <b>최상 · 상 · 중 · 하 · 최하 · 없음</b>이 한 번에 떠서 바로 고릅니다.
         </div>
       </div>
     </section>
@@ -5387,7 +5467,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-07 v3.3.17';
+var APP_VERSION = '2026-12-07 v3.3.18';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
@@ -12582,7 +12662,8 @@ function cbDictStart(){
     r.lang = 'ko-KR';
     r.continuous = true;
     r.interimResults = true;
-    r.maxAlternatives = 1;
+    /* v3.3.18 : 후보 3개 중 가장 자연스럽고 신뢰도 높은 문장 */
+    r.maxAlternatives = 3;
   }catch(e){}
   r.onresult = function(ev){
     try{
@@ -14440,6 +14521,31 @@ function syncInit(){
        같은 칸의 문장이 조금 길어진 경우에만 늘어난 부분만 넣는다.
    · 2차 방어(dictRepeat) — 붙이는 함수에서 방금 붙인 문장과 같은 문장이 3초 안에 또 오면 붙이지 않는다.
    ============================================================ */
+/* v3.3.18 : 한 결과에 후보가 여럿(maxAlternatives: 3)이면 가장 자연스럽고 신뢰도 높은 후보를 고른다.
+   · 신뢰도(confidence)가 있으면 그것을 먼저 보고,
+   · 신뢰도가 비어 있으면(0) 문장 끝맺음이 문장다운 후보 → 조금 더 긴 후보 순으로 고른다.
+   · 그래도 같으면 첫 후보. */
+function srAltPick(res){
+  if(!res) return '';
+  var best = null, bestScore = -1;
+  for(var a = 0; a < res.length && a < 3; a++){
+    var alt = res[a];
+    if(!alt) continue;
+    var t = String(alt.transcript || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+    if(!t) continue;
+    var c = (typeof alt.confidence === 'number' && alt.confidence > 0) ? alt.confidence : 0;
+    var sc = c * 1000 + Math.min(t.length, 60) * 0.01;
+    if(/[.?!]$/.test(t)) sc += 4;
+    else if(/(다|요|음|함|죠|네요|습니다)$/.test(t)) sc += 3;
+    if(a === 0) sc += 0.5;
+    if(sc > bestScore){ bestScore = sc; best = t; }
+  }
+  if(best == null){
+    var a0 = res[0];
+    return a0 ? String(a0.transcript || '') : '';
+  }
+  return best;
+}
 function dictOnce(r, ev){
   var list = (ev && ev.results) ? ev.results : [];
   var out = [], fulls = [], interim = '';
@@ -14447,8 +14553,7 @@ function dictOnce(r, ev){
   for(var i = 0; i < list.length; i++){
     var res = list[i];
     if(!res) continue;
-    var alt = res[0] ? res[0] : null;
-    var txt = alt ? String(alt.transcript || '') : '';
+    var txt = srAltPick(res);
     if(!res.isFinal){ interim += txt; continue; }
     var t = txt.replace(/\s+/g, ' ').replace(/^ | $/g, '');
     if(!t) continue;
@@ -14612,7 +14717,8 @@ function srStart(no){
     r.lang = 'ko-KR';
     r.continuous = true;
     r.interimResults = true;
-    r.maxAlternatives = 1;
+    /* v3.3.18 : 후보 3개 중 가장 자연스럽고 신뢰도 높은 문장 */
+    r.maxAlternatives = 3;
   }catch(e){}
   r.onresult = function(ev){
     try{
@@ -21754,7 +21860,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     if (!el) return;
     try {
       el.style.height = 'auto';
-      el.style.height = Math.min(120, Math.max(32, el.scrollHeight)) + 'px';
+      el.style.height = Math.min(120, Math.max(38, el.scrollHeight)) + 'px';
     } catch (e) { }
   }
   function renderProg() {
@@ -21790,7 +21896,8 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       html.push('<div class="m3c-pgc c1"><button type="button" class="m3c-pn" data-prog-open="1" data-date="' + esc(row.date) + '" data-pr="' + row.pr + '"'
         + ' title="' + esc(tip) + '" aria-label="' + esc((i + 1) + '차시 출결 열기') + '">' + (i + 1) + '</button></div>');
       html.push('<div class="m3c-pgc c2"><button type="button" class="m3c-pd" data-prog-open="1" data-date="' + esc(row.date) + '" data-pr="' + row.pr + '"'
-        + ' title="' + esc(tip) + '" aria-label="' + esc(dtxt + ' 출결 열기') + '">' + esc(dtxt) + '</button></div>');
+        + ' title="' + esc(tip) + '" aria-label="' + esc(dtxt + ' ' + row.pr + '교시 출결 열기') + '">' + esc(dtxt)
+        + '<span class="pr">' + (+row.pr) + '교시</span></button></div>');
       html.push('<div class="m3c-pgc c3">'
         + '<button type="button" class="m3c-pdict" id="m3cProgDict' + i + '" data-prog-dict="' + i + '" aria-pressed="false"'
         + ' title="말한 내용을 이 차시 수업내용에 받아쓰기" aria-label="' + esc((i + 1) + '차시 수업내용 받아쓰기') + '">🎙</button>'
@@ -21864,6 +21971,25 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     $('m3cDlgTitle').textContent = opt.title || '안내';
     $('m3cDlgBody').innerHTML = opt.body || '';
     card.className = 'm3c-dlg-card' + (opt.wide ? ' wide' : '') + (opt.xl ? ' xl' : '');
+    /* v3.3.18 : 팝업 제목 옆 ? 도움말 — 눌렀을 때만 설명(#m3cDlgHelp)이 뜬다 */
+    var dh = card.querySelector('.dh');
+    var hqOld = dh ? dh.querySelector('button.hq') : null;
+    if (hqOld && hqOld.parentNode) hqOld.parentNode.removeChild(hqOld);
+    if (opt.help && dh) {
+      var hq = document.createElement('button');
+      hq.type = 'button'; hq.className = 'hq'; hq.textContent = '?';
+      hq.title = '설명 보기'; hq.setAttribute('aria-label', '설명 보기');
+      hq.setAttribute('aria-expanded', 'false');
+      dh.insertBefore(hq, dh.querySelector('.x'));
+      hq.addEventListener('click', function () {
+        var p2 = $('m3cDlgHelp');
+        if (!p2) return;
+        var on = !!p2.hidden;
+        p2.hidden = !on;
+        hq.classList.toggle('on', on);
+        hq.setAttribute('aria-expanded', on ? 'true' : 'false');
+      });
+    }
     var foot = $('m3cDlgFoot');
     foot.innerHTML = '';
     (opt.buttons || [{ label: '확인', cls: 'yes' }]).forEach(function (b) {
@@ -22043,8 +22169,17 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     /* v3.3.16 : 진도표처럼 값이 바뀔 때마다 저장하는 칸을 위해 input 이벤트를 알린다 */
     try { box.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) { }
   }
+  /* v3.3.18 : 화면에만 떠 있던 중간 문장(interim)을 칸에 확정한다 — 멈출 때 잃지 않게 */
+  function dictFlush() {
+    var t = String(DICT.interim || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+    DICT.interim = '';
+    if (!t) return;
+    try { dictAppend(t, t); } catch (e) { }
+  }
   function dictStop(silent) {
+    var rest = String(DICT.interim || '');
     DICT.want = false;
+    if (rest) { try { dictFlush(); } catch (e) { } }
     clearTimeout(DICT.timer);
     var r = DICT.rec;
     DICT.rec = null;
@@ -22071,7 +22206,8 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       r.lang = 'ko-KR';
       r.continuous = true;
       r.interimResults = true;
-      r.maxAlternatives = 1;
+      /* v3.3.18 : 후보 3개 중 가장 자연스럽고 신뢰도 높은 문장을 고른다 */
+      r.maxAlternatives = 3;
     } catch (e) { }
     r.onresult = function (ev) {
       try {
@@ -22108,13 +22244,18 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       if (DICT.want && DICT.restarts < 120) {
         DICT.restarts++;
         clearTimeout(DICT.timer);
+        /* v3.3.18 : 문장 중간에 끊겨 다시 시작할 때의 지연을 줄인다 (0.35초 → 0.15초) */
         DICT.timer = setTimeout(function () {
-          try { if (DICT.want && DICT.rec === r) r.start(); } catch (e) { }
-        }, 350);
+          try { if (DICT.want && DICT.rec === r) r.start(); }
+          catch (e) {
+            setTimeout(function () { try { if (DICT.want && DICT.rec === r) r.start(); } catch (e2) { } }, 250);
+          }
+        }, 150);
         return;
       }
       if (DICT.want) {
         DICT.want = false; DICT.rec = null;
+        try { dictFlush(); } catch (e) { }      /* v3.3.18 : 마지막 중간 문장도 확정 */
         dictNote('받아쓰기가 자동으로 멈췄습니다. 계속하려면 🗣️ 받아쓰기를 다시 눌러 주세요.');
       }
       dictPaint();
@@ -22305,7 +22446,10 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
   function renderEval() {
     var key = activeKey(), list = studentsOf(key);
     var chip = $('m3cEvalClassChip');
-    if (chip) chip.textContent = key ? (C.active.grade + '학년 ' + C.active.cls + '반 · ' + list.length + '명') : '학급 없음';
+    /* v3.3.18 : 좁은 화면에서는 ' · N명'을 접어 학급 이름이 잘리지 않게 */
+    if (chip) chip.innerHTML = key
+      ? (esc(C.active.grade + '학년 ' + C.active.cls + '반') + '<span class="c"> · ' + list.length + '명</span>')
+      : '학급 없음';
     var L = areasOf(key), sel = evalSel(key);
     var selA = $('m3cAreaSel'), selR = $('m3cRoundSel');
     if (selA) {
@@ -22407,33 +22551,35 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
           + ' aria-label="' + esc(st.name + ' ' + lab + ' 평가') + '">'
           + ((v == null || v === '') ? '<span class="dot">·</span>' : esc(v)) + '</button>');
       });
-      /* v3.3.17 : 배점칸 — 배점표로 자동 계산, 최고 배점이면 그 뒤 회차가 잠긴다 */
+      /* v3.3.17 : 배점 칸 — 배점표로 자동 계산, 최고 배점이면 그 뒤 회차가 잠긴다 */
       if (pfLocked) {
-        html.push('<button type="button" class="m3c-esc locked" data-act="pflock" data-no="' + st.no + '" data-core="' + (pfF + 1) + '"'
-          + ' aria-disabled="true"'
+        html.push('<div class="m3c-esc locked"'
           + ' title="' + esc((pfF + 1) + '회차에서 최고 배점을 받아 이 회차부터 잠겨 있습니다') + '"'
-          + ' aria-label="' + esc((pfF + 1) + '회차 최고 배점') + '"><span class="r">' + (pfF + 1) + '회차</span><span class="t">만점</span></button>');
+          + ' aria-label="' + esc((pfF + 1) + '회차 최고 배점') + '"><span class="r">' + (pfF + 1) + '회차</span><span class="t">만점</span></div>');
       } else if (!rubE) {
-        html.push('<button type="button" class="m3c-esc off" data-act="score" data-no="' + st.no + '"'
+        html.push('<div class="m3c-esc off"'
           + ' title="' + esc(st.name + ' — 이 영역에는 배점표가 없습니다. 📊 배점표를 만들면 기록에 따라 배점이 자동으로 붙습니다.') + '"'
-          + ' aria-label="' + esc(st.name + ' 배점표 없음') + '"><span class="dot">·</span></button>');
+          + ' aria-label="' + esc(st.name + ' 배점표 없음') + '"><span class="dot">·</span></div>');
       } else {
+        /* v3.3.18 : 누르면 뜨던 '배점 고르기'를 없앴다 — 배점표 기준으로만 자동 계산한다.
+           20✓점처럼 쪼개지지 않도록 점수와 '점'을 한 줄에 붙여 쓴다. */
         var sTx = (scNow && !scNow.empty) ? scTrim(scNow.score) : '';
-        var uTx = scTrim(scNow && scNow.rub ? scNow.rub.unit : '');
+        var uTx = scTrim(scNow && scNow.rub ? scNow.rub.unit : '') || '점';
         var manIx = scNow ? scManualIdx(evGet(key, st.no), ar.id, sel.r, scNow.rows.length) : null;
         var tip = (scNow && !scNow.empty)
           ? (st.name + ' · ' + (sel.r + 1) + '회차 배점 ' + (sTx || '-') + uTx
             + (scNow.isMax ? ' (최고 배점)' : '') + (scNow.mode === 'count' ? ' · 성공 ' + scNow.count + '회' : '')
             + (manIx != null ? ' · 직접 고른 단계' : '')
-            + ' — 누르면 이 회차 단계를 직접 고를 수 있습니다')
-          : (st.name + ' — 이 회차 기록이 없습니다. 눌러서 단계를 직접 고를 수 있습니다');
-        var askTx = (!sTx && scNow && !scNow.empty) ? ' ask' : '';
+            + ' — 📊 배점표 기준으로 자동 계산한 배점입니다')
+          : (st.name + ' — 이 회차 기록이 없습니다. 평가칸에 기록을 넣으면 배점이 자동으로 계산됩니다');
+        if (sTx === '' && scNow && scNow.noRule) {
+          tip = st.name + ' — 배점표의 수행수준에 숫자 기준이 없어 자동으로 고를 수 없습니다. 📊 배점표에서 수량 기준(숫자)을 적어 주세요.';
+        }
         var manTx = (manIx != null) ? ' man' : '';
-        html.push('<button type="button" class="m3c-esc' + (sTx ? ' on' : '') + (scNow && scNow.isMax ? ' max' : '') + askTx + manTx + '" data-act="score" data-no="' + st.no + '"'
-          + ' title="' + esc(askTx ? (st.name + ' — 배점 기준에 숫자가 없어 자동으로 고르지 못했습니다. 눌러서 단계를 고르세요.') : tip) + '" aria-label="' + esc(st.name + ' 배점') + '">'
-          + (sTx ? ('<b>' + esc(sTx) + (scNow.isMax ? '<span class="mx" aria-hidden="true">✓</span>' : '') + '</b>' + (uTx ? '<i>' + esc(uTx) + '</i>' : ''))
-            : (askTx ? '<span class="q">?</span>' : '<span class="dot">·</span>'))
-          + '</button>');
+        html.push('<div class="m3c-esc' + (sTx ? ' on' : '') + (scNow && scNow.isMax ? ' max' : '') + manTx + '"'
+          + ' title="' + esc(tip) + '" aria-label="' + esc(st.name + ' 배점') + '">'
+          + (sTx ? ('<b>' + esc(sTx) + '</b><i>' + esc(uTx) + '</i>') : '<span class="dot">·</span>')
+          + '</div>');
       }
       var wtNowV = wtOf(r, ar.id, sel.r);
       var wtMemo = String(wtNowV.wr || '').trim();
@@ -22744,9 +22890,12 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
   function scOk(v) { return /^(성공|o|O|○|◯|y|Y|성|✓|true)$/.test(scTrim(v)); }
   function scRow(o) {
     o = o || {};
+    /* v3.3.18 : 앞칸 연산자에 '회' — 그 횟수 하나로 판정한다 */
+    var opA = scTrim(o.opA);
+    if (opA !== '초과' && opA !== '회') opA = '이상';
     return {
       lv: scTrim(o.lv), sc: scTrim(o.sc == null ? '' : o.sc),
-      a: scTrim(o.a), opA: (o.opA === '초과') ? '초과' : '이상',
+      a: scTrim(o.a), opA: opA,
       b: scTrim(o.b), opB: (o.opB === '미만') ? '미만' : '이하'
     };
   }
@@ -22759,7 +22908,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
   function scBlank(levels) {
     return {
       gender: 'common', basis: 'qty', judge: 'auto', levels: levels || 5,
-      unit: '점', runit: '회',
+      unit: '점', runit: '회',   /* v3.3.18 : 배점은 늘 N점 · 기준은 회 */
       sets: { common: scFitRows([], levels || 5), male: scFitRows([], levels || 5), female: scFitRows([], levels || 5) }
     };
   }
@@ -22775,7 +22924,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     if (n > 7) n = 7;
     return {
       ver: 2, gender: 'common', basis: 'qual', judge: 'auto', levels: n,
-      unit: scTrim(sc.unit) || '점', runit: '회', note: scTrim(sc.base), legacy: true,
+      unit: '점', runit: '회', note: scTrim(sc.base), legacy: true,
       sets: { common: scFitRows(out, n), male: [], female: [] }
     };
   }
@@ -22793,8 +22942,8 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       basis: sc.basis === 'qual' ? 'qual' : 'qty',
       judge: (sc.judge === 'count' || sc.judge === 'value') ? sc.judge : 'auto',
       levels: levels,
-      unit: scTrim(sc.unit) || '점',
-      runit: scTrim(sc.runit) || '회',
+      unit: '점',
+      runit: '회',
       note: scTrim(sc.note),
       sets: sets
     };
@@ -22853,6 +23002,8 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     if (!row) return null;
     if (rub && rub.basis === 'qty') {
       var a = scNum(row.a), b = scNum(row.b);
+      /* v3.3.18 : '회' 는 그 횟수 하나 (6회 = 정확히 6회) */
+      if (row.opA === '회') return (a == null) ? null : { a: a, b: a, opA: '이상', opB: '이하' };
       if (a == null && b == null) return null;
       return { a: a, b: b, opA: row.opA, opB: row.opB };
     }
@@ -22894,6 +23045,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       var u = scUnit(rub);
       var f = function (v) { return String(v).replace(/\.0+$/, '') + u; };
       var a = scNum(row.a), b = scNum(row.b);
+      if (row.opA === '회') return (a == null) ? '' : (f(row.a) + ' (정확히)');
       if (a != null && b != null) return f(row.a) + ' ' + row.opA + ' ~ ' + f(row.b) + ' ' + row.opB;
       if (a != null) return f(row.a) + ' ' + row.opA;
       if (b != null) return f(row.b) + ' ' + row.opB;
@@ -23032,11 +23184,89 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     return parts.join(' · ');
   }
 
+  /* ---------- v3.3.18 : 배점 줄의 수 범위가 겹치는지 ----------
+     · 수량 기준에서 한 값이 두 줄에 들어가면 어느 배점을 줄지 정할 수 없다.
+       (예: 3 이상 ~ 6 이하  ↔  2 이상 ~ 3 이하 는 3 에서 겹친다)
+     · '회' 는 그 횟수 하나로 본다. 초과·미만은 그 값은 들어가지 않는다.
+     · 남녀 분리 + 수량이면 남자 기준·여자 기준을 따로 검사한다. */
+  function scBounds(row) {
+    if (!row) return null;
+    var a = scNum(row.a), b = scNum(row.b);
+    if (row.opA === '회') {
+      if (a == null) return null;
+      return { lo: a, loInc: true, hi: a, hiInc: true };
+    }
+    if (a == null && b == null) return null;
+    return {
+      lo: (a == null) ? -Infinity : a, loInc: (a == null) ? true : (row.opA !== '초과'),
+      hi: (b == null) ? Infinity : b, hiInc: (b == null) ? true : (row.opB !== '미만')
+    };
+  }
+  function scOverlaps(rows) {
+    var out = [], bd = [], i, j;
+    for (i = 0; i < rows.length; i++) bd.push(scBounds(rows[i]));
+    for (i = 0; i < bd.length; i++) {
+      if (!bd[i]) continue;
+      for (j = i + 1; j < bd.length; j++) {
+        if (!bd[j]) continue;
+        var lo = Math.max(bd[i].lo, bd[j].lo);
+        var loInc = (bd[i].lo === bd[j].lo) ? (bd[i].loInc && bd[j].loInc) : (bd[i].lo > bd[j].lo ? bd[i].loInc : bd[j].loInc);
+        var hi = Math.min(bd[i].hi, bd[j].hi);
+        var hiInc = (bd[i].hi === bd[j].hi) ? (bd[i].hiInc && bd[j].hiInc) : (bd[i].hi < bd[j].hi ? bd[i].hiInc : bd[j].hiInc);
+        if ((lo < hi) || (lo === hi && loInc && hiInc)) out.push({ i: i, j: j, at: lo });
+      }
+    }
+    return out;
+  }
+  function scRangeText(row, rub) {
+    var t = scLabel(row, rub);
+    return t || '빈 줄';
+  }
+  /* 지금 고른 설정에서 겹치는 기준 — [{set, i, j, msg}] */
+  function scOverlapList() {
+    if (!SDLG || SDLG.basis !== 'qty') return [];
+    var out = [];
+    var keys = (SDLG.gender === 'split') ? [['male', '남자 기준'], ['female', '여자 기준']] : [['common', '']];
+    keys.forEach(function (kk) {
+      var rows = (SDLG.sets[kk[0]] || []).slice(0, SDLG.levels);
+      scOverlaps(rows).forEach(function (o) {
+        out.push({
+          set: kk[0], i: o.i, j: o.j,
+          msg: (kk[1] ? kk[1] + ' · ' : '') + (o.i + 1) + '단계와 ' + (o.j + 1) + '단계 범위가 겹칩니다'
+            + ' (' + scRangeText(rows[o.i], scBlankRub()) + ' ↔ ' + scRangeText(rows[o.j], scBlankRub()) + ')'
+        });
+      });
+    });
+    return out;
+  }
+
   /* ---------- 배점표 팝업 (좌 설정 / 우 기준) ---------- */
   function scSegHtml(f, opts, cur) {
     return '<div class="m3c-seg" data-scf="' + f + '">' + opts.map(function (o) {
       return '<button type="button" data-v="' + o[0] + '"' + (String(cur) === String(o[0]) ? ' class="on"' : '') + '>' + o[1] + '</button>';
     }).join('') + '</div>';
+  }
+  /* v3.3.18 : 설명은 상단 ? 를 눌렀을 때만 */
+  function scHelpHtml() {
+    return '<div class="m3c-schelp" id="m3cDlgHelp" hidden>'
+      + '<p><b>성별</b> — 남녀 공통은 한 세트, 남녀 분리는 수량일 때 남자·여자 기준을 따로 적습니다. (정량은 한 세트)</p>'
+      + '<p><b>기준</b> — 수량은 숫자(성공 횟수·개수·시간)로, 정량은 수행수준을 글로 적습니다.</p>'
+      + '<p><b>배점</b> — 3~7단계입니다. 위에서부터 <b>높은 배점</b> 순서로 적으면 기록과 맞는 줄의 배점이 자동으로 붙습니다.</p>'
+      + '<p><b>판정</b> — <b>자동</b>은 성공·실패면 성공 횟수로, 숫자면 수치로 읽습니다. 성공 횟수·수치로 직접 정해도 됩니다.</p>'
+      + '<p><b>수량 칸</b> — 숫자 두 칸 중 <b>한쪽만</b> 써도 됩니다(예: 5' + '회 이상 / 7' + '회 미만). 앞칸에서 <b>회</b>를 고르면 뒤쪽 범위 칸이 닫히고 <b>그 횟수 하나</b>로 판정합니다(예: 6' + '회 → 20점).</p>'
+      + '<p><b>정량 칸</b> — 수행수준 글에 <b>8.5초 이하</b> · <b>5회 이상</b>처럼 숫자 기준을 넣으면 그 숫자로 계산합니다.</p>'
+      + '<p><b>배점</b>은 늘 <b>N점</b>으로 나옵니다. 배점 칸에 흐리게 보이는 숫자는 만점에서 <b>10%씩 줄인 예시</b>입니다.</p>'
+      + '<p>두 줄의 수 범위가 겹치면(예: 3 이상~6 이하 ↔ 2 이상~3 이하) <b class="bad">빨간 경고</b>가 뜨고 <b>저장되지 않습니다</b>. 남녀 분리일 때는 남자·여자 기준을 따로 검사합니다.</p>'
+      + '</div>';
+  }
+  /* 배점 칸의 흐린 예시 — 만점(적힌 배점 중 가장 큰 값, 없으면 20/30)에서 10%씩 줄인 숫자 */
+  function scScPh(rows, i, levels) {
+    var mx = null;
+    (rows || []).forEach(function (r) { var n = scNum(r.sc); if (n != null && (mx == null || n > mx)) mx = n; });
+    if (mx == null) mx = (levels <= 5) ? 20 : 30;
+    var step = Math.round(mx * 0.1) || 1;
+    var v = Math.round(mx - i * step);
+    return String(v > 0 ? v : 0);
   }
   function openScaleDialog() {
     var key = activeKey(), ar = curArea(key);
@@ -23055,7 +23285,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     SDLG = {
       key: key, areaId: ar.id, name: ar.n || '영역',
       gender: rub.gender, basis: rub.basis, judge: rub.judge, levels: rub.levels,
-      unit: rub.unit, runit: rub.runit, oldNote: oldNote,
+      unit: '점', runit: '회', oldNote: oldNote,
       sets: {
         common: scFitRows(rub.sets.common, rub.levels),
         male: scFitRows(rub.sets.male, rub.levels),
@@ -23071,7 +23301,9 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
         });
       }
     }
-    var html = '<div class="m3c-sc2">'
+    /* v3.3.18 : 단위(점/회) 칸과 '최고 …점' 상자를 없앴다 — 배점은 늘 N점, 기준은 회 */
+    var html = scHelpHtml()
+      + '<div class="m3c-sc2">'
       + '<div class="m3c-sc2l">'
       + '<div class="m3c-sc2name">📊 ' + esc(ar.n || '영역') + '</div>'
       + '<div class="m3c-scg"><span class="lb">성별</span>'
@@ -23081,23 +23313,17 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       + '<div class="m3c-scg"><span class="lb">배점</span>'
       + '<div class="m3c-seg num" data-scf="levels">' + SC_LEVELS.map(function (n) {
         return '<button type="button" data-v="' + n + '"' + (SDLG.levels === n ? ' class="on"' : '') + '>' + n + '</button>';
-      }).join('') + '</div>'
-      + '<div class="m3c-schint">배점을 몇 단계로 줄지 고릅니다.</div></div>'
+      }).join('') + '</div></div>'
       + '<div class="m3c-scg" data-scgrp="judge"><span class="lb">판정</span>'
-      + scSegHtml('judge', [['auto', '자동'], ['count', '성공 횟수'], ['value', '수치']], SDLG.judge)
-      + '<div class="m3c-schint">평가칸 기록을 어떻게 읽을지 정합니다. <b>자동</b>은 성공·실패면 성공 횟수로, 숫자면 수치로 읽습니다.</div></div>'
-      + '<div class="m3c-scg"><span class="lb">단위</span><div class="m3c-scin2">'
-      + '<label>배점<input type="text" id="m3cScUnit" maxlength="4" value="' + esc(SDLG.unit) + '" aria-label="배점 단위"></label>'
-      + '<label class="runit">기준<input type="text" id="m3cScUnit2" maxlength="4" value="' + esc(SDLG.runit) + '" aria-label="기준 단위"></label>'
-      + '</div></div>'
-      + '<div class="m3c-scmax">최고 <b id="m3cScMaxTx">-</b></div>'
+      + scSegHtml('judge', [['auto', '자동'], ['count', '성공 횟수'], ['value', '수치']], SDLG.judge) + '</div>'
       + '</div>'
       + '<div class="m3c-sc2r" id="m3cScRight"></div>'
       + '</div>';
     dialog({
       icon: '📊', title: '배점표', wide: true, xl: true, body: html,
+      help: true,
       buttons: [
-        { label: '🗑 비우기', cls: '', onClick: clearScaleDialog },
+        { label: '🗑 삭제', cls: 'danger solid', onClick: deleteScaleDialog },
         { label: '저장', cls: 'yes', onClick: saveScaleDialog }
       ],
       after: function () {
@@ -23129,15 +23355,6 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
           box.addEventListener('input', scBind);
           box.addEventListener('change', scBind);
         }
-        ['m3cScUnit', 'm3cScUnit2'].forEach(function (id) {
-          var el = $(id);
-          if (el) el.addEventListener('input', function () {
-            if (!SDLG) return;
-            if (id === 'm3cScUnit') SDLG.unit = String(el.value || '');
-            else SDLG.runit = String(el.value || '');
-            scPaint(true);
-          });
-        });
         scPaint();
         dlgFocusCard();
       }
@@ -23152,7 +23369,16 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     var set = rowEl.getAttribute('data-set'), i = +rowEl.getAttribute('data-i'), k = t.getAttribute('data-k');
     if (!SDLG.sets[set] || !SDLG.sets[set][i] || !k) return;
     SDLG.sets[set][i][k] = String(t.value || '');
-    if (k === 'sc') scPaint(true);
+    /* v3.3.18 : '회' 를 고르면 뒤쪽 범위 칸( ~ 숫자 이하/미만 )이 접힌다 */
+    if (k === 'opA') {
+      var qty = rowEl.querySelector('.qty');
+      if (qty) qty.classList.toggle('exact', SDLG.sets[set][i].opA === '회');
+    }
+    if (k === 'sc') {
+      /* 적힌 배점이 바뀌면 흐린 예시도 그에 맞춰 바뀐다 — 칸을 잃지 않게 예시만 고친다 */
+      scPhPaint();
+    }
+    scWarnPaint();
   }
   /* 좌측 선택 표시 · 우측 표 갱신 */
   function scPaint(keepRight) {
@@ -23164,30 +23390,50 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
         b.className = (String(b.getAttribute('data-v')) === String(cur)) ? 'on' : '';
       });
     });
-    var ru = document.querySelector('.m3c-scin2 label.runit');
-    if (ru) ru.style.display = (SDLG.basis === 'qty') ? '' : 'none';
-    var mx = $('m3cScMaxTx');
-    if (mx) {
-      var rub0 = scBlankRub();
-      var u0 = scTrim(SDLG.unit || '점');
-      var t;
-      if (SDLGBasisSplit()) {
-        t = '남 ' + (scMaxText(rub0, '남') || '-') + u0 + ' · 여 ' + (scMaxText(rub0, '여') || '-') + u0;
-      } else {
-        var one = scMaxText(rub0, '남');
-        t = one ? (one + u0) : '-';
-      }
-      mx.textContent = t;
-    }
     if (!keepRight) renderScRight();
+    else scWarnPaint();
   }
   function SDLGBasisSplit() { return !!(SDLG && SDLG.gender === 'split' && SDLG.basis === 'qty'); }
   function scBlankRub() {
     if (!SDLG) return null;
     return {
       gender: SDLG.gender, basis: SDLG.basis, judge: SDLG.judge, levels: SDLG.levels,
-      unit: SDLG.unit, runit: SDLG.runit, sets: SDLG.sets
+      unit: '점', runit: '회', sets: SDLG.sets
     };
+  }
+  /* 흐린 예시 다시 — 입력 중인 칸의 글자는 건드리지 않는다 */
+  function scPhPaint() {
+    if (!SDLG) return;
+    document.querySelectorAll('#m3cScRight .m3c-scset').forEach(function (setEl) {
+      var k = setEl.getAttribute('data-set');
+      var rows = (SDLG.sets[k] || []);
+      setEl.querySelectorAll('.m3c-scr2').forEach(function (rEl) {
+        var i = +rEl.getAttribute('data-i');
+        var scIn = rEl.querySelector('input.sc');
+        if (scIn && !String(scIn.value || '').trim()) scIn.setAttribute('placeholder', scScPh(rows, i, SDLG.levels));
+      });
+    });
+  }
+  /* 겹친 범위를 빨간 글씨로 알리고 그 줄을 표시한다 */
+  function scWarnPaint() {
+    if (!SDLG) return;
+    var box = $('m3cScRight');
+    if (!box) return;
+    var list = scOverlapList();
+    box.querySelectorAll('.m3c-scr2').forEach(function (rEl) { rEl.classList.remove('bad'); });
+    box.querySelectorAll('.m3c-scwarn').forEach(function (w) {
+      var set = w.getAttribute('data-warn');
+      var mine = list.filter(function (o) { return o.set === set; });
+      if (!mine.length) { w.hidden = true; w.innerHTML = ''; return; }
+      var bad = {};
+      mine.forEach(function (o) { bad[o.i] = 1; bad[o.j] = 1; });
+      box.querySelectorAll('.m3c-scr2[data-set="' + set + '"]').forEach(function (rEl) {
+        if (bad[+rEl.getAttribute('data-i')]) rEl.classList.add('bad');
+      });
+      w.hidden = false;
+      w.innerHTML = '⚠ ' + mine.map(function (o) { return esc(o.msg); }).join('<br>⚠ ')
+        + '<br><span class="sub">겹친 채로는 저장할 수 없습니다. 한 값을 두 줄에 넣지 않게 고쳐 주세요.</span>';
+    });
   }
   function renderScRight() {
     if (!SDLG) return;
@@ -23206,19 +23452,21 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       html += '<div class="m3c-schnote">정량은 남녀 구분 없이 <b>한 세트</b>만 적습니다. (수량일 때 남·여 기준을 따로 적습니다)</div>';
     }
     sets.forEach(function (st) {
-      html += '<div class="m3c-scset">';
+      html += '<div class="m3c-scset" data-set="' + st.k + '">';
       html += '<div class="m3c-scsetT">' + esc(st.t) + '</div>';
+      html += '<div class="m3c-scwarn" data-warn="' + st.k + '" hidden></div>';
       html += '<div class="m3c-scth"><span>수행수준</span><span>배점</span></div>';
       var rows = SDLG.sets[st.k] || [];
       for (var i = 0; i < SDLG.levels; i++) {
         var r = rows[i] || scRow();
         html += '<div class="m3c-scr2' + (basis === 'qty' ? ' qty' : '') + '" data-set="' + st.k + '" data-i="' + i + '">';
         if (basis === 'qty') {
-          html += '<div class="qty">'
+          html += '<div class="qty' + (r.opA === '회' ? ' exact' : '') + '">'
             + '<input type="text" inputmode="decimal" data-k="a" value="' + esc(r.a) + '" placeholder="숫자" aria-label="' + (i + 1) + '단계 하한">'
             + '<select data-k="opA" aria-label="' + (i + 1) + '단계 하한 기준">'
             + '<option value="이상"' + (r.opA === '이상' ? ' selected' : '') + '>이상</option>'
-            + '<option value="초과"' + (r.opA === '초과' ? ' selected' : '') + '>초과</option></select>'
+            + '<option value="초과"' + (r.opA === '초과' ? ' selected' : '') + '>초과</option>'
+            + '<option value="회"' + (r.opA === '회' ? ' selected' : '') + '>회</option></select>'
             + '<span class="tilde">~</span>'
             + '<input type="text" inputmode="decimal" data-k="b" value="' + esc(r.b) + '" placeholder="숫자" aria-label="' + (i + 1) + '단계 상한">'
             + '<select data-k="opB" aria-label="' + (i + 1) + '단계 상한 기준">'
@@ -23228,37 +23476,57 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
         } else {
           html += '<input type="text" class="lv" data-k="lv" maxlength="40" value="' + esc(r.lv) + '" placeholder="예: 동작이 정확하고 리듬에 맞게 한다" aria-label="' + (i + 1) + '단계 수행수준">';
         }
-        html += '<input type="text" class="sc" data-k="sc" maxlength="6" inputmode="decimal" value="' + esc(r.sc) + '" placeholder="' + (basis === 'qty' ? '배점' : '점수') + '" aria-label="' + (i + 1) + '단계 배점">';
+        html += '<input type="text" class="sc" data-k="sc" maxlength="6" inputmode="decimal" value="' + esc(r.sc) + '" placeholder="' + scScPh(rows, i, SDLG.levels) + '" aria-label="' + (i + 1) + '단계 배점">';
         html += '</div>';
       }
       html += '</div>';
     });
-    if (basis === 'qty') {
-      html += '<div class="m3c-schnote">숫자 두 칸 중 <b>한쪽만</b> 써도 됩니다. (예: 5' + esc(scTrim(SDLG.runit) || '회') + ' 이상 / 7' + esc(scTrim(SDLG.runit) || '회') + ' 미만)<br>'
-        + '판정이 <b>성공 횟수</b>면 기록된 성공 개수를, <b>수치</b>면 기록한 숫자를 이 기준에 견줍니다.</div>';
-    } else {
-      html += '<div class="m3c-schnote">수행수준을 글로 적고 배점을 적습니다. 글 안에 <b>8.5초 이하</b> · <b>5회 이상</b>처럼 숫자 기준을 넣으면 그 기준으로 배점을 자동 계산합니다.</div>';
-    }
-    html += '<div class="m3c-schnote">위에서부터 <b>높은 배점</b> 순서로 적으면, 기록과 맞는 줄의 배점이 자동으로 붙습니다.</div>';
     box.innerHTML = html;
+    scWarnPaint();
   }
-  function clearScaleDialog() {
+  function deleteScaleDialog() {
     if (!SDLG) return false;
     var ar = areaById(SDLG.key, SDLG.areaId);
-    if (ar) { delete ar.scale; save(); renderEval(); }
-    toast('이 영역의 배점표를 지웠습니다.', 2400);
-    return true;
+    if (!ar) return true;
+    var nm = ar.n || '영역';
+    var has = !!ar.scale;
+    if (!has) { toast('이 영역에는 지울 배점표가 없습니다.', 2400); return true; }
+    dialogTop({
+      icon: '🗑', title: '배점표 삭제',
+      body: '<p><b>' + esc(SDLG.name) + '</b> 영역의 📊 배점표를 지웁니다.</p>'
+        + '<p class="hint">지우면 평가 탭의 배점 칸이 비고, 배점표로 잠기던 회차도 풀립니다. 되돌릴 수 없으니 필요하면 먼저 화면을 확인하세요.</p>',
+      buttons: [
+        { label: '취소' },
+        {
+          label: '삭제', cls: 'danger', onClick: function () {
+            var a2 = areaById(SDLG.key, SDLG.areaId);
+            if (a2) { delete a2.scale; save(); renderEval(); }
+            SDLG = null;
+            closeDialog();
+            toast('배점표를 삭제했습니다.', 2400);
+          }
+        }
+      ]
+    });
+    return false;
   }
   function saveScaleDialog() {
     if (!SDLG) return false;
     var ar = areaById(SDLG.key, SDLG.areaId);
     if (!ar) { toast('영역을 찾지 못했습니다.', 2600); return false; }
+    /* v3.3.18 : 범위가 겹치면 저장하지 않는다 */
+    var ovl = scOverlapList();
+    if (ovl.length) {
+      scWarnPaint();
+      toast('배점 범위가 겹칩니다 — 빨간 글씨를 보고 고친 뒤 저장해 주세요.', 3400);
+      return false;
+    }
     var sets = {};
     ['common', 'male', 'female'].forEach(function (k) {
       sets[k] = scFitRows(SDLG.sets[k], SDLG.levels).map(function (r) {
         return {
           lv: scTrim(r.lv).slice(0, 40), sc: scTrim(r.sc).slice(0, 6),
-          a: scTrim(r.a), opA: r.opA === '초과' ? '초과' : '이상',
+          a: scTrim(r.a), opA: (r.opA === '초과' || r.opA === '회') ? r.opA : '이상',
           b: scTrim(r.b), opB: r.opB === '미만' ? '미만' : '이하'
         };
       });
@@ -23274,60 +23542,12 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     }
     ar.scale = {
       ver: 2, gender: SDLG.gender, basis: SDLG.basis, judge: SDLG.judge, levels: SDLG.levels,
-      unit: scTrim(SDLG.unit) || '점', runit: scTrim(SDLG.runit) || '회', sets: sets
+      unit: '점', runit: '회', sets: sets
     };
     save();
     renderEval();
     toast('영역 ‘' + (ar.n || '영역') + '’의 배점표를 저장했습니다 · ' + SDLG.levels + '단계', 2800);
     return true;
-  }
-
-  /* ---------- 배점 칸에서 단계 직접 고르기 (정량 글 기준을 쓸 때) ---------- */
-  function openScorePick(no) {
-    var key = activeKey(), ar = curArea(key), sel = evalSel(key);
-    if (!key || !ar) return;
-    var rub = rubricOf(ar);
-    if (!rub) { toast('먼저 📊 배점표를 만들어 주세요.', 2800); return; }
-    var rows = scRows(rub, sexOf(key, no));
-    if (!rows.length) { toast('이 학생에게 쓸 배점 기준이 없습니다.', 2600); return; }
-    var sc = scoreRound(key, ar, sel.r, no);
-    var rec = evGet(key, no);
-    var man = scManualIdx(rec, ar.id, sel.r, rows.length);
-    var html = '<div class="m3c-who"><b>' + esc(no + '. ' + studentName(key, no)) + '</b>'
-      + '<span class="m3c-who-note">' + esc(ar.n) + ' · ' + (sel.r + 1) + '회차</span></div>';
-    html += '<div class="m3c-picklist">';
-    html += '<button type="button" class="m3c-pickrow' + (man == null ? ' on' : '') + '" data-scauto="1">'
-      + '<span class="t">자동 계산</span><span class="v">' + esc(sc && !sc.empty ? (scTrim(sc.score) ? (scTrim(sc.score) + scTrim(rub.unit)) : '기준 없음') : '기록 없음') + '</span></button>';
-    rows.forEach(function (r, i) {
-      html += '<button type="button" class="m3c-pickrow' + (man === i ? ' on' : '') + '" data-scpick="' + i + '">'
-        + '<span class="t">' + esc(scLabel(r, rub) || ((i + 1) + '단계')) + '</span>'
-        + '<span class="v">' + esc(scTrim(r.sc) || '-') + '</span></button>';
-    });
-    html += '</div>';
-    html += '<div class="hint" style="margin-top:8px">정량 기준처럼 글로만 적은 배점표는 여기서 그 회차의 단계를 직접 골라도 됩니다. '
-      + '고른 단계가 <b>가장 높은 배점</b>이면 다음 회차부터 그 학생의 평가칸이 잠깁니다.</div>';
-    dialog({
-      icon: '🎯', title: '배점 고르기', body: html,
-      buttons: [{ label: '닫기', cls: 'yes' }],
-      after: function () {
-        var box = $('m3cDlgBody');
-        if (!box) return;
-        box.addEventListener('click', function (e) {
-          var b = e.target.closest('[data-scpick],[data-scauto]');
-          if (!b) return;
-          var r2 = evRec(key, no);
-          if (!r2.scp || typeof r2.scp !== 'object') r2.scp = {};
-          var pk = String(ar.id) + '|' + sel.r;
-          if (b.getAttribute('data-scauto')) delete r2.scp[pk];
-          else r2.scp[pk] = +b.getAttribute('data-scpick');
-          if (!Object.keys(r2.scp).length) delete r2.scp;
-          r2.rec = nowStamp();
-          save(); renderEval();
-          toast(b.getAttribute('data-scauto') ? '이 회차 배점을 자동 계산으로 되돌렸습니다.' : '이 회차 배점을 직접 골랐습니다.', 2400);
-          closeDialog();
-        });
-      }
-    });
   }
 
   /* ---------- 영역 추가 · 수정 ---------- */
@@ -24301,7 +24521,10 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     var key = activeKey(), list = studentsOf(key);
     fillPapsSelects();
     var chip = $('m3cPapsChip');
-    if (chip) chip.textContent = key ? (C.active.grade + '학년 ' + C.active.cls + '반 · ' + list.length + '명') : '학급 없음';
+    /* v3.3.18 : 학급 이름과 인원 — 좁은 화면에서는 평가 탭과 같이 ' · N명'을 접는다 */
+    if (chip) chip.innerHTML = key
+      ? (esc(C.active.grade + '학년 ' + C.active.cls + '반') + '<span class="c"> · ' + list.length + '명</span>')
+      : '학급 없음';
     var cnt = $('m3cPapsCount');
     if (cnt) cnt.innerHTML = list.length ? papsCountText(key, list) : '';
     var yr = $('m3cPapsYear');
@@ -26858,9 +27081,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       if (emp) { openAreaDialog(-1); return; }
       var cell = e.target.closest('[data-act="cell"]');
       if (cell) { padOpen(+cell.getAttribute('data-no'), +cell.getAttribute('data-ix')); return; }
-      /* v3.3.17 : 배점 칸 — 단계 직접 고르기. 잠긴 칸은 알려만 준다 */
-      var scb = e.target.closest('[data-act="score"]');
-      if (scb) { openScorePick(+scb.getAttribute('data-no')); return; }
+      /* v3.3.18 : 배점 칸은 더 이상 누를 수 없다 (배점표로만 자동 계산) — 잠긴 칸 안내만 남긴다 */
       var pfl = e.target.closest('[data-act="pflock"]');
       if (pfl) {
         var core = +pfl.getAttribute('data-core') || 0;
@@ -27176,7 +27397,6 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     openArea: function (ix) { openAreaDialog(typeof ix === 'number' ? ix : -1); },
     padOpen: padOpen, padPress: padPress, padCommit: padCommit, padClose: padClose,
     setWeight: setWeight,
-    openScore: openScorePick,
     rubric: function (ar) { return rubricOf(ar || curArea(activeKey())); },
     scoreRound: function (no, ri) { return scoreRound(activeKey(), curArea(activeKey()), ri == null ? evalSel(activeKey()).r : ri, no); },
     openHelp: openHelpDialog,
