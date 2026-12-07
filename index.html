@@ -13079,7 +13079,8 @@ function syncRecConsult(){
       out[key] = {
         '키':key, '번호':+no, '이름':syncStudentName(no),
         '일시':r.date || '', '분류':r.cat || '', '내용':r.text || '',
-        '녹음여부':r.audioId ? '있음' : '없음'
+        /* v3.3.11 : 시트에서 복원한 기록은 소리 파일이 없어도 '있음' 표시를 그대로 유지한다 */
+        '녹음여부':(r.audioId || r.audioFromSheet) ? '있음' : '없음'
       };
     });
   });
@@ -13535,13 +13536,15 @@ function rstrRecFromSheet(type, o){
   if(type === '출결'){
     return { '키':s('키'), '날짜':s('날짜'), '번호':rstrNum(o['번호']), '이름':s('이름'),
       '구분':s('구분'), '세부사유':s('세부사유'),
-      '교시(부터)':s('교시(부터)'), '교시(까지)':s('교시(까지)'),
+      '교시(부터)':String(s('교시(부터)')), '교시(까지)':String(s('교시(까지)')),
       '사유':s('사유'), '기록시각':s('기록시각'), '출결종류':s('출결종류'), '사유구분':s('사유구분') };
   }
   if(type === '생활지도'){
+    /* v3.3.11 : 이 앱은 '자동'(Y/N) 대신 '분류'(출결/생활지도) 열을 씁니다.
+       예전 시트의 '자동' 열도 함께 읽습니다. */
     return { '키':s('키'), '번호':rstrNum(o['번호']), '이름':s('이름'),
       '날짜':s('날짜'), '시각':s('시각'), '구분':s('구분'), '내용':s('내용'),
-      '자동':s('자동'), '기록시각':s('기록시각') };
+      '분류':s('분류') || s('자동'), '기록시각':s('기록시각') };
   }
   if(type === '상담기록'){
     return { '키':s('키'), '번호':rstrNum(o['번호']), '이름':s('이름'),
@@ -13606,16 +13609,18 @@ function rstrGuideApply(rec){
   if(id){
     for(var i = 0; i < list.length; i++){ if(list[i] && list[i].id === id){ ex = list[i]; break; } }
   }
+  var cls = rstrStr(rec['분류']).trim();
+  var auto = (cls === '출결') || (rstrStr(rec['자동']).trim() === 'Y');
   if(ex){
     ex.date = date; ex.time = time; ex.kind = kind;
     ex.text = rstrStr(rec['내용']);
-    ex.auto = (rstrStr(rec['자동']).trim() === 'Y');
+    ex.auto = auto;
     return true;
   }
   list.push({
     id: id || uid(), date: date, time: time, kind: kind,
     text: rstrStr(rec['내용']),
-    auto: (rstrStr(rec['자동']).trim() === 'Y'),
+    auto: auto,
     at: date + 'T' + time + ':00'
   });
   list.sort(function(a, b){
@@ -13640,11 +13645,15 @@ function rstrConsultApply(rec){
   }
   var cat = rstrStr(rec['분류']).trim() || '기타';
   var text = rstrStr(rec['내용']);
+  /* 시트에는 '녹음여부'만 있어요. 소리 파일은 기기에만 있으므로 '있음' 표시만 살립니다. */
+  var hadAudio = (rstrStr(rec['녹음여부']).trim() === '있음');
   if(ex){
     ex.date = stamp; ex.cat = cat; ex.text = text;
+    if(hadAudio) ex.audioFromSheet = true;
     return true;
   }
-  list.push({ id: id || uid(), date: stamp, cat: cat, text: text, audioId: null, audioMs: 0 });
+  list.push({ id: id || uid(), date: stamp, cat: cat, text: text, audioId: null, audioMs: 0,
+              audioFromSheet: hadAudio });
   list.sort(function(a, b){ return rstrStr(a.date) < rstrStr(b.date) ? -1 : (rstrStr(a.date) > rstrStr(b.date) ? 1 : 0); });
   return true;
 }
