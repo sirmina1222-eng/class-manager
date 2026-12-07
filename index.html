@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.3.15</title>
+<title>학급관리 v3.3.16</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -1183,6 +1183,14 @@ iframe.preview{position:absolute;top:0;left:0;border:0;background:#fff;box-shado
 }
 
 /* ============================================================
+   v3.3.16 : 수업 과정 → 진도표 탭 신설 (시간표 · 출결 · 진도표 · 평가 · PAPS · 교사관리)
+            · 출결 💾 저장한 수업이 그 학급 진도표에 날짜순 1차시·2차시… 로 쌓인다
+              (날짜는 YY.M.D.(요일) — 예: 26.11.4.(수)) · 차시·날짜를 누르면 그 날짜·교시 출결로 이동
+            · 수업내용 칸 맨 앞 🎙 받아쓰기 (v3.3.15 중복 입력 방지 그대로) · 이 기기(course_v1)·백업에 저장
+            수업 과정 → 평가
+            · 📊 배점표 — 지금 고른 영역의 만점 기준·단계별 배점표를 적어 영역에 저장 (만점 체크와 따로)
+            · 영역 추가·수정 팝업 : '총 회차 수 → 회차', '회차마다 평가 횟수 → 평가횟수' (칸 위 가운데 정렬)
+            · 평가 칸 머리글 1차·2차 → 평가1·평가2 (저장된 이름이 기본값이면 화면에서만 바꿔 보여 준다)
    v3.3.15 : 받아쓰기 중복 입력 수정 — 안드로이드 크롬에서 한 문장을 말했는데 3~4번 적히던 문제
             (상담 · 전달사항 칠판 · 담임모드 도움·가중치 받아쓰기)
             · 인식기마다 이미 적은 확정 결과를 기억해 같은 칸의 같은 문장은 다시 적지 않는다
@@ -2551,6 +2559,43 @@ body.is-locked{overflow:hidden}
   font-size:12.5px; font-weight:800; color:#1c2434; padding:0 8px; outline:none;
 }
 .m3c-adrd .items input:focus{border-color:#3b5bdb; box-shadow:0 0 0 3px rgba(59,91,219,.12)}
+/* v3.3.16 : 영역 추가·수정 — '회차' · '평가횟수' 글자를 입력칸 위 정가운데로 */
+.m3c-adrow > label.m3c-adf{align-items:center; text-align:center}
+.m3c-adf .lb{display:block; width:100%; text-align:center; letter-spacing:-.2px}
+
+/* ---------- v3.3.16 : 평가 📊 배점표 팝업 ---------- */
+.m3c-scgrid{display:flex; flex-direction:column; gap:9px}
+.m3c-scname{font-size:13px; font-weight:900; color:#22408f; background:#eef3ff; border:1px solid #c9d6ff; border-radius:10px; padding:7px 11px}
+.m3c-scrow{display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end}
+.m3c-scrow > label{display:flex; flex-direction:column; gap:4px; align-items:center; font-size:11.5px; font-weight:900; color:#59637a}
+.m3c-scrow input[type=number],.m3c-scrow input[type=text]{
+  height:42px; border-radius:10px; border:1px solid #cdd8ef; background:#fff;
+  font-size:14px; font-weight:900; color:#1c2434; padding:0 8px; outline:none;
+}
+.m3c-scrow input[type=number]{width:104px; text-align:center}
+.m3c-scrow input[type=text]{width:124px}
+.m3c-scrow input:focus{border-color:#3b5bdb; box-shadow:0 0 0 3px rgba(59,91,219,.12)}
+.m3c-scrow > label.wide{flex:1 1 100%; align-items:stretch; text-align:left}
+.m3c-scrow > label.wide input{width:100%}
+.m3c-sclisthd{display:flex; align-items:center; gap:8px; margin-top:2px}
+.m3c-sclisthd b{font-size:12px; font-weight:900; color:#3d4657}
+.m3c-sclisthd .m3c-btn{margin-left:auto}
+.m3c-schead,.m3c-scr{display:grid; grid-template-columns:58px minmax(0,1.3fr) minmax(0,1fr) 30px; gap:5px; align-items:center}
+.m3c-schead{font-size:10.5px; font-weight:900; color:#8a94a8; padding:0 1px 4px; text-align:center}
+.m3c-scrows{max-height:36vh; overflow:auto; border:1px solid #eef1f7; border-radius:12px; background:#fbfcfe; padding:7px}
+.m3c-scr + .m3c-scr{margin-top:5px}
+.m3c-scr input{
+  width:100%; min-width:0; height:36px; border-radius:9px; border:1px solid #e3e9f4; background:#fff;
+  font-size:12.5px; font-weight:800; color:#1c2434; padding:0 7px; outline:none; text-align:center;
+}
+.m3c-scr input:focus{border-color:#3b5bdb; box-shadow:0 0 0 3px rgba(59,91,219,.12)}
+.m3c-scr .x{height:34px; border-radius:9px; border:1px solid #f2c9c9; background:#fff; color:#c62828; font-size:12px; font-weight:900}
+.m3c-scalei{
+  margin:0 0 8px; font-size:11.8px; font-weight:800; color:#22408f; background:#eef3ff;
+  border:1px solid #c9d6ff; border-radius:9px; padding:6px 10px; line-height:1.5;
+}
+.m3c-scalei[hidden]{display:none !important}
+.m3c-scalei b{color:#1740b8}
 @media (max-width:640px){
   .m3c-evalbar .m3c-field select{min-width:120px; max-width:52vw}
   .m3c-padcard{max-width:100%}
@@ -2785,6 +2830,61 @@ body.is-locked{overflow:hidden}
   color:#1c2434; font-size:13.5px; font-weight:800; padding:0 8px; outline:none; text-align:center;
 }
 .m3c-papsfoot .m3c-field select{min-width:112px}
+
+/* ============================================================
+   v3.3.16 : 수업 과정 → 진도표 (차시 · 날짜 · 수업내용)
+   ============================================================ */
+.m3c-progbar .m3c-field select{min-width:78px}
+.m3c-progt{
+  max-width:1080px; margin:0 auto; background:#fff; border:1px solid #dfe6f3; border-radius:12px;
+  display:grid; grid-template-columns:56px 120px minmax(0,1fr); overflow:hidden;
+  box-shadow:0 2px 10px rgba(24,38,70,.05);
+}
+.m3c-pgh{
+  position:sticky; top:0; z-index:2; min-height:36px; display:flex; align-items:center; justify-content:center;
+  background:#eef2f9; border-bottom:1.5px solid #cfd8e8;
+  font-size:11.5px; font-weight:900; color:#3b4557; letter-spacing:-.2px;
+}
+.m3c-pgh + .m3c-pgh{border-left:1px solid #dbe3f0}
+.m3c-pgh.c3{justify-content:flex-start; padding:0 10px}
+.m3c-pgc{
+  display:flex; align-items:center; justify-content:center; min-height:44px;
+  border-top:1px solid #eef1f7; background:#fff; font-size:12.5px; font-weight:800; color:#3d4657;
+}
+.m3c-pgc.c2,.m3c-pgc.c3{border-left:1px solid #eef1f7}
+.m3c-pgc.c3{justify-content:flex-start; gap:6px; padding:4px 8px 4px 6px}
+.m3c-pgc.c1{background:#fbfcff}
+button.m3c-pn{
+  min-width:34px; height:30px; padding:0 7px; border-radius:8px; border:1px solid #cdd8ef;
+  background:#eef3ff; color:#2f49ad; font-size:12.5px; font-weight:900;
+}
+button.m3c-pn:hover{background:#e3ebff; border-color:#b9c8f2}
+button.m3c-pd{
+  background:none; border:0; padding:3px 2px; color:#22408f; font-size:12.5px; font-weight:900;
+  text-decoration:underline; text-underline-offset:3px; white-space:nowrap;
+}
+button.m3c-pd:hover{background:#eef3ff; border-radius:8px; color:#1740b8}
+.m3c-pdict{
+  flex:0 0 auto; width:32px; height:32px; border-radius:9px; border:1.5px solid #b9c9f5; background:#eef3ff;
+  color:#2f49ad; font-size:14px; line-height:1; display:flex; align-items:center; justify-content:center;
+}
+.m3c-pdict:hover{background:#e3ebff}
+.m3c-pdict.rec-on{background:#ffe3e3; border-color:#e03131; color:#b42318; animation:m3cRecPulse 1.1s infinite}
+.m3c-ptx{
+  flex:1 1 auto; min-width:0; border:1px solid transparent; border-radius:8px; background:#fbfcfe;
+  font-size:12.8px; font-weight:700; color:#1c2434; padding:5px 8px; min-height:32px; max-height:120px;
+  resize:none; line-height:1.45; outline:none; overflow:auto;
+}
+.m3c-ptx:focus{background:#fff; border-color:#3b5bdb; box-shadow:0 0 0 2px rgba(59,91,219,.1)}
+.m3c-ptx::placeholder{color:#a8b2c2; font-weight:700}
+.m3c-prognote{margin:6px 12px 0}
+.m3c-prognote[hidden]{display:none !important}
+@media (max-width:600px){
+  .m3c-progt{grid-template-columns:44px 96px minmax(0,1fr)}
+  button.m3c-pd{font-size:11.5px}
+  .m3c-ptx{font-size:12.2px; padding:4px 6px}
+  .m3c-pdict{width:30px; height:30px; font-size:13px}
+}
 /* v3.2.0 : PAPS 영역 수정 팝업 — 처음엔 이름만, 누른 칸만 입력란으로 */
 .m3c-pnlist{display:flex; flex-direction:column; gap:6px}
 .m3c-pnrow{
@@ -2899,7 +2999,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 }
 @media (max-width:700px){
   .m3c-evalbar .m3c-evalacts{margin-left:0; width:100%; display:grid;
-    grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px}
+    grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px}
   .m3c-evalbar .m3c-evalacts .m3c-btn{width:100%; padding:0 2px; font-size:11.5px}
   #m3cEvalHelp .pg-tt b{font-size:14px}
   .eh-file{width:164px}
@@ -3379,7 +3479,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.3.15</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.3.16</span></h1>
       <p>쓸 모드를 고르세요. 어느 모드에서든 위쪽 <b>🏠</b> 버튼을 누르면 이 화면으로 돌아옵니다.</p>
     </div>
     <div class="m3-cards">
@@ -3418,7 +3518,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
       <button type="button" class="m3-big" id="m3SubjectClassBtn">
         <span class="m3-ic">🧑‍🏫</span>
         <span class="m3-tt">수업 과정</span>
-        <span class="m3-ds">시간표 · 출결 · 평가 · PAPS · 교사관리 — 주간 시간표, 학년·반 수업 출석·미지참과 복장위반 누적, 영역 평가와 생기부 가중치</span>
+        <span class="m3-ds">시간표 · 출결 · 진도표 · 평가 · PAPS · 교사관리 — 주간 시간표, 학년·반 수업 출석·미지참과 복장위반 누적, 수업 차시별 진도와 수업내용, 영역 평가·배점표와 생기부 가중치</span>
         <span class="m3-go">열기 →</span>
       </button>
       <button type="button" class="m3-big" id="m3SubjectPerfBtn">
@@ -3679,6 +3779,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   <div class="sub-tabs m3-subtabs" id="m3CourseTabs" role="tablist" aria-label="수업 과정 종류">
     <button type="button" class="sub-tab on" data-m3ctab="tt" role="tab" aria-selected="true"><span class="em">🗓</span>시간표</button>
     <button type="button" class="sub-tab" data-m3ctab="att" role="tab" aria-selected="false"><span class="em">✅</span>출결</button>
+    <button type="button" class="sub-tab" data-m3ctab="prog" role="tab" aria-selected="false"><span class="em">📘</span>진도표</button>
     <button type="button" class="sub-tab" data-m3ctab="eval" role="tab" aria-selected="false"><span class="em">📝</span>평가</button>
     <button type="button" class="sub-tab" data-m3ctab="paps" role="tab" aria-selected="false"><span class="em">💪</span>PAPS</button>
     <button type="button" class="sub-tab" data-m3ctab="teacher" role="tab" aria-selected="false"><span class="em">⚙️</span>교사관리</button>
@@ -3727,6 +3828,27 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
       </div>
     </section>
 
+    <!-- ---------- 진도표 (v3.3.16) ---------- -->
+    <section class="m3c-panel" id="m3cPanelProg" hidden>
+      <div class="m3c-bar m3c-progbar">
+        <span class="m3c-chip" id="m3cProgChip" title="출결 탭에서 💾 저장한 수업이 날짜순으로 1차시·2차시… 가 됩니다. 차시·날짜를 누르면 그 수업의 출결로 갑니다.">📘 진도표</span>
+        <label class="m3c-field">학년<select id="m3cProgGrade" aria-label="학년"></select></label>
+        <label class="m3c-field">반<select id="m3cProgClass" aria-label="반"></select></label>
+        <span class="m3c-spacer"></span>
+        <span class="m3c-sum" id="m3cProgSum"></span>
+      </div>
+      <div class="m3c-srnote m3c-prognote" id="m3cProgNote" hidden></div>
+      <div class="m3c-listwrap">
+        <div class="m3c-empty" id="m3cProgEmpty" hidden>
+          <div class="ic">📘</div>
+          <h3>진도표가 비어 있습니다</h3>
+          <p><b>출결</b> 탭에서 학년·반을 고르고 <b>💾 저장</b>을 누르면 그 수업이 <b>1차시</b>부터 날짜순으로 여기에 쌓입니다.<br>차시 번호나 날짜를 누르면 그 수업의 출결로 바로 갑니다.</p>
+          <button type="button" class="m3c-btn primary" id="m3cProgGoAtt">출결 탭 열기</button>
+        </div>
+        <div class="m3c-progt" id="m3cProgTable"></div>
+      </div>
+    </section>
+
     <!-- ---------- 평가 ---------- -->
     <section class="m3c-panel" id="m3cPanelEval" hidden>
       <div class="m3c-bar m3c-evalbar">
@@ -3739,11 +3861,13 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
           <button type="button" class="m3c-btn primary" id="m3cAreaAdd">＋ 영역 추가</button>
           <button type="button" class="m3c-btn" id="m3cAreaEdit" title="지금 고른 영역의 이름·회차·평가칸 명칭을 고칩니다">✏️ 영역 수정</button>
           <button type="button" class="m3c-btn danger" id="m3cAreaDel" title="지금 고른 영역과 그 기록을 지웁니다">🗑 영역 삭제</button>
+          <button type="button" class="m3c-btn" id="m3cEvalScale" title="지금 고른 영역의 만점 기준과 단계별 배점표를 적어 둡니다 (평가 기록·만점 체크와 따로 저장)">📊 배점표</button>
         </span>
       </div>
       <div class="m3c-evalwrap" id="m3cEvalWrap">
         <div class="m3c-evalgrid" id="m3cEvalGrid"></div>
         <div class="m3c-legend" id="m3cEvalLegend">
+          <div class="m3c-scalei" id="m3cEvalScaleInfo" hidden></div>
           <b>칸을 누르면</b> 화면 키패드가 떠서 숫자(예: 8.5, 음수는 <b>-</b> 로 부호) 또는 <b>성공 · 실패</b>를 넣고 <b>저장</b>을 누릅니다. 태블릿 키보드는 뜨지 않습니다.
           칸 끝 <b>만점</b>에 체크하면 그 회차에서 평가가 마무리되고, <b>다음 회차부터 그 학생의 평가칸이 잠깁니다</b> (잠긴 칸에는 <b>1회차 만점</b>처럼 몇 회차에서 마무리됐는지 나옵니다).
           만점을 받은 회차로 돌아가 체크를 다시 누르면 잠금이 풀립니다. 맨 오른쪽 <b>생기부 가중치</b>는 칸을 누르면 <b>최상 · 상 · 중 · 하 · 최하 · 없음</b>이 한 번에 떠서 바로 고릅니다 (만점·잠금과 상관없이 계속 적을 수 있습니다).
@@ -5207,7 +5331,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-07 v3.3.15';
+var APP_VERSION = '2026-12-07 v3.3.16';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
@@ -14262,7 +14386,7 @@ function syncInit(){
    ============================================================ */
 function dictOnce(r, ev){
   var list = (ev && ev.results) ? ev.results : [];
-  var out = [], interim = '';
+  var out = [], fulls = [], interim = '';
   if(!r._srSeen) r._srSeen = {};
   for(var i = 0; i < list.length; i++){
     var res = list[i];
@@ -14273,18 +14397,18 @@ function dictOnce(r, ev){
     var t = txt.replace(/\s+/g, ' ').replace(/^ | $/g, '');
     if(!t) continue;
     var prev = r._srSeen[i];
-    if(prev === undefined){ r._srSeen[i] = t; out.push(t); continue; }
+    if(prev === undefined){ r._srSeen[i] = t; out.push(t); fulls.push(null); continue; }
     if(prev === t) continue;                              /* 같은 칸에 같은 문장 — 이미 적었다 */
     if(t.indexOf(prev) === 0){                            /* 같은 칸의 문장이 길어짐 — 늘어난 부분만 */
       var add = t.slice(prev.length).replace(/^\s+/, '');
       r._srSeen[i] = t;
       /* 마침표·쉼표만 더 붙은 경우는 적지 않는다 ("." 한 글자만 늘어나는 일 방지) */
-      if(add && !/^[\s.,!?~·…'”’\)\]]+$/.test(add)) out.push(add);
+      if(add && !/^[\s.,!?~·…'”’\)\]]+$/.test(add)) { out.push(add); fulls.push(t); }
       continue;
     }
-    r._srSeen[i] = t; out.push(t);                        /* 다른 문장으로 바뀜 — 그대로 적는다 */
+    r._srSeen[i] = t; out.push(t); fulls.push(null);       /* 다른 문장으로 바뀜 — 그대로 적는다 */
   }
-  return {finals: out, interim: interim};
+  return {finals: out, fulls: fulls, interim: interim};
 }
 var _dictLastPut = {};
 function dictRepeat(id, text, cur){
@@ -20666,6 +20790,8 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       evsel: {},
       plans: {},
       paps: { names: PAPS_DEF.slice(), rec: {}, year: 0 },
+      /* v3.3.16 : 수업 과정 → 진도표 — 차시별 수업내용 ('학급|날짜|교시' → 글) */
+      prog: {},
       /* v3.3.14 : 수업 과정 → 평가 도움자료 — 첨부한 PDF 목록({id,name,size,at,pages}) · 파일 본문은 IndexedDB */
       evalHelp: [],
       /* v3.2.0 : 수업 과정 시간표 — 교사 6명 이름 · 칸 · 본인 열 · 수정 상태 */
@@ -20705,6 +20831,8 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       /* v3.3.14 : 평가 도움자료 목록 */
       if (!Array.isArray(C.evalHelp)) C.evalHelp = [];
       C.evalHelp = C.evalHelp.filter(function (f) { return f && typeof f === 'object' && f.id; });
+      /* v3.3.16 : 진도표 수업내용 */
+      if (!C.prog || typeof C.prog !== 'object' || Array.isArray(C.prog)) C.prog = {};
       ensureTt();
       migrateLegacyEval();
       migrateRoundWeights();
@@ -21044,9 +21172,12 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       btns[i].classList.toggle('on', on);
       btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
     }
-    hide($('m3cPanelTt')); hide($('m3cPanelAtt')); hide($('m3cPanelEval')); hide($('m3cPanelPaps')); hide($('m3cPanelTeacher'));
+    /* v3.3.16 : 진도표를 떠나면 그 칸 받아쓰기는 멈춘다 (엉뚱한 칸에 적히지 않게) */
+    if (t !== 'prog' && typeof DICT !== 'undefined' && DICT.want) { try { dictStop(true); } catch (e) { } }
+    hide($('m3cPanelTt')); hide($('m3cPanelAtt')); hide($('m3cPanelProg')); hide($('m3cPanelEval')); hide($('m3cPanelPaps')); hide($('m3cPanelTeacher'));
     if (t === 'tt') { show($('m3cPanelTt')); renderTt(); }
     else if (t === 'att') { show($('m3cPanelAtt')); renderAtt(); }
+    else if (t === 'prog') { show($('m3cPanelProg')); renderProg(); }
     else if (t === 'eval') { show($('m3cPanelEval')); renderEval(); }
     else if (t === 'paps') { show($('m3cPanelPaps')); renderPaps(); }
     else { show($('m3cPanelTeacher')); renderTeacher(); }
@@ -21056,6 +21187,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     fillClassSelects();
     renderTt();
     renderAtt();
+    renderProg();
     renderEval();
     renderPaps();
     renderTeacher();
@@ -21086,6 +21218,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     var d = $('m3cDate');
     if (d && d.value !== C.active.date) d.value = C.active.date;
     fillPapsSelects();
+    fillProgSelects();   /* v3.3.16 : 진도표 학년·반 선택도 같은 학급을 가리킨다 */
   }
 
   /* ---------------- 출결 ---------------- */
@@ -21232,6 +21365,143 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     /* v3.3.9 : 저장하면 복장위반 누적 배지·합계도 바로 갱신 (저장한 수업만 세므로) */
     renderAtt();
     toast((C.active.grade + '학년 ' + C.active.cls + '반 · ' + date + ' · ' + pr + '교시 출결을 저장했습니다. (' + list.length + '명)'), 3200);
+  }
+
+  /* ============================================================
+     v3.3.16 : 진도표 — 출결 저장한 수업을 날짜순 차시로 보여 주고, 차시별 수업내용을 적는다
+     · 차시 = 그 학급의 수업 한 건(날짜 + 교시). 같은 날짜·교시를 다시 저장해도 한 차시로 덮어쓴다.
+     · 수업내용은 '학급|날짜|교시' 를 키로 이 기기(course_v1)에 저장 (백업·복원에 포함)
+     ============================================================ */
+  var PROG_ROWS = [];
+  var PROG_WD = ['일', '월', '화', '수', '목', '금', '토'];
+  function progKeyOf(key, date, pr) { return key + '|' + date + '|' + Math.min(7, Math.max(1, +pr || 1)); }
+  function progText(key, date, pr) {
+    if (!C.prog || typeof C.prog !== 'object') C.prog = {};
+    var v = C.prog[progKeyOf(key, date, pr)];
+    return typeof v === 'string' ? v : '';
+  }
+  function progSetText(key, date, pr, v) {
+    if (!C.prog || typeof C.prog !== 'object') C.prog = {};
+    var k = progKeyOf(key, date, pr), t = String(v == null ? '' : v);
+    if (t) C.prog[k] = t; else delete C.prog[k];
+  }
+  /* 26.11.4.(수) — 두 자리 연도 · 월/일 앞 0 없이 · 연·월·일마다 마침표 · 괄호 안 한글 요일 */
+  function progDateText(date) {
+    var p = String(date || '').split('-');
+    if (p.length < 3) return String(date || '');
+    var y = +p[0], m = +p[1], d = +p[2];
+    if (!y || !m || !d) return String(date || '');
+    var wd = PROG_WD[new Date(y, m - 1, d).getDay()] || '';
+    return String(p[0]).slice(-2) + '.' + m + '.' + d + '.(' + wd + ')';
+  }
+  /* 그 학급의 수업 목록 — 출결 저장한 날(저장한 교시) + 아직 저장 안 했어도 손댄 출결 기록 */
+  function progLessons(key) {
+    var out = [], saved = {}, loose = {};
+    if (!key) return out;
+    Object.keys(C.attDay || {}).forEach(function (k) {
+      var p = String(k).split('|');
+      if (p.length < 2 || p[1] !== key) return;
+      var d = C.attDay[k] || {};
+      saved[p[0]] = 1;
+      out.push({ date: p[0], pr: Math.min(7, Math.max(1, +d.pr || 1)) });
+    });
+    Object.keys(C.att || {}).forEach(function (k) {
+      var p = String(k).split('|');
+      if (p.length < 3 || p[1] !== key) return;
+      if (saved[p[0]]) return;                  /* 저장한 날은 저장한 교시 하나만 */
+      var r = normAtt(C.att[k]);
+      if (!r) return;
+      if (!r.rec && !r.helpOn) return;          /* 손대지 않은 기본 줄은 차시가 아니다 */
+      var pr = Math.min(7, Math.max(1, +r.pr || 1));
+      loose[p[0] + '|' + pr] = { date: p[0], pr: pr };
+    });
+    Object.keys(loose).forEach(function (k) { out.push(loose[k]); });
+    out.sort(function (a, b) {
+      return (a.date < b.date ? -1 : (a.date > b.date ? 1 : 0)) || (a.pr - b.pr);
+    });
+    return out;
+  }
+  /* 진도표의 학년·반 선택 — 수업 과정의 지금 학급(C.active)과 같은 값을 가리킨다 */
+  function fillProgSelects() {
+    var selG = $('m3cProgGrade'), selC = $('m3cProgClass');
+    if (!selG || !selC) return;
+    var list = classesList(), gs = [], seen = {};
+    list.forEach(function (c) { if (!seen[c.grade]) { seen[c.grade] = 1; gs.push(c.grade); } });
+    selG.innerHTML = gs.length
+      ? gs.map(function (g) { return '<option value="' + esc(g) + '">' + esc(g) + '학년</option>'; }).join('')
+      : '<option value="">학년</option>';
+    var cs = list.filter(function (c) { return String(c.grade) === String(C.active.grade); });
+    selC.innerHTML = cs.length
+      ? cs.map(function (c) { return '<option value="' + esc(c.cls) + '">' + esc(c.cls) + '반</option>'; }).join('')
+      : '<option value="">반</option>';
+    selG.value = String(C.active.grade || '');
+    selC.value = String(C.active.cls || '');
+  }
+  function growProgText(el) {
+    if (!el) return;
+    try {
+      el.style.height = 'auto';
+      el.style.height = Math.min(120, Math.max(32, el.scrollHeight)) + 'px';
+    } catch (e) { }
+  }
+  function renderProg() {
+    var key = activeKey();
+    if (!$('m3cProgTable')) return;
+    /* 다시 그리기 전에 이 칸에서 받아쓰고 있었으면 멈춘다 */
+    if (typeof DICT !== 'undefined' && DICT.want && String(DICT.box || '').indexOf('m3cProgText') === 0) { try { dictStop(true); } catch (e) { } }
+    fillProgSelects();
+    var list = progLessons(key);
+    PROG_ROWS = list;
+    var chip = $('m3cProgChip'), sum = $('m3cProgSum'), emp = $('m3cProgEmpty'), grid = $('m3cProgTable');
+    if (chip) {
+      chip.textContent = '📘 진도표' + (key ? (' · ' + C.active.grade + '학년 ' + C.active.cls + '반') : ' · 학급 없음');
+    }
+    if (!key || !list.length) {
+      grid.innerHTML = '';
+      grid.style.display = 'none';
+      show(emp);
+      if (sum) sum.innerHTML = key ? '<span>차시 <b>0</b></span>' : '';
+      return;
+    }
+    hide(emp);
+    grid.style.display = '';
+    var html = ['<div class="m3c-pgh c1">차시</div>',
+      '<div class="m3c-pgh c2">날짜</div>',
+      '<div class="m3c-pgh c3">수업내용</div>'];
+    var wrote = 0;
+    list.forEach(function (row, i) {
+      var tx = progText(key, row.date, row.pr);
+      if (String(tx).trim()) wrote++;
+      var dtxt = progDateText(row.date);
+      var tip = (i + 1) + '차시 · ' + dtxt + ' · ' + row.pr + '교시 — 누르면 이 수업의 출결로 갑니다';
+      html.push('<div class="m3c-pgc c1"><button type="button" class="m3c-pn" data-prog-open="1" data-date="' + esc(row.date) + '" data-pr="' + row.pr + '"'
+        + ' title="' + esc(tip) + '" aria-label="' + esc((i + 1) + '차시 출결 열기') + '">' + (i + 1) + '</button></div>');
+      html.push('<div class="m3c-pgc c2"><button type="button" class="m3c-pd" data-prog-open="1" data-date="' + esc(row.date) + '" data-pr="' + row.pr + '"'
+        + ' title="' + esc(tip) + '" aria-label="' + esc(dtxt + ' 출결 열기') + '">' + esc(dtxt) + '</button></div>');
+      html.push('<div class="m3c-pgc c3">'
+        + '<button type="button" class="m3c-pdict" id="m3cProgDict' + i + '" data-prog-dict="' + i + '" aria-pressed="false"'
+        + ' title="말한 내용을 이 차시 수업내용에 받아쓰기" aria-label="' + esc((i + 1) + '차시 수업내용 받아쓰기') + '">🎙</button>'
+        + '<textarea class="m3c-ptx" id="m3cProgText' + i + '" data-prog-text="' + i + '" rows="1" spellcheck="false"'
+        + ' placeholder="예: 축구 인사이드 패스 — 2인 1조 짧은 패스" aria-label="' + esc((i + 1) + '차시 수업내용') + '">' + esc(tx) + '</textarea>'
+        + '</div>');
+    });
+    grid.innerHTML = html.join('');
+    if (sum) sum.innerHTML = '<span>차시 <b>' + list.length + '</b></span><span>수업내용 <b>' + wrote + '</b>건</span>';
+    setTimeout(function () {
+      for (var i = 0; i < list.length; i++) growProgText($('m3cProgText' + i));
+    }, 0);
+  }
+  /* 차시·날짜를 누르면 그 날짜·교시 출결로 이동 */
+  function progGoAtt(date, pr) {
+    if (!date) return;
+    C.active.date = date;
+    C.active.period = Math.min(7, Math.max(1, +pr || 1));
+    save(true);
+    fillClassSelects();
+    setTab('att');
+    var p = String(date).split('-');
+    toast((C.active.grade + '학년 ' + C.active.cls + '반 · ' + (+p[1]) + '월 ' + (+p[2]) + '일(' +
+      (PROG_WD[new Date(+p[0], +p[1] - 1, +p[2]).getDay()] || '') + ') ' + C.active.period + '교시 출결로 이동했습니다.'), 3200);
   }
 
   function setStatus(no, st) {
@@ -21418,7 +21688,9 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
   function dictPaint() {
     var b = DICT.btn ? $(DICT.btn) : null;
     if (!b) return;
-    b.textContent = DICT.want ? '⏹️ 중지' : '🗣️ 받아쓰기';
+    /* v3.3.16 : 진도표 칸 버튼은 아이콘만 (🎙 ↔ ⏹) */
+    if (b.classList.contains('m3c-pdict')) b.textContent = DICT.want ? '⏹' : '🎙';
+    else b.textContent = DICT.want ? '⏹️ 중지' : '🗣️ 받아쓰기';
     b.classList.toggle('rec-on', !!DICT.want);
     b.setAttribute('aria-pressed', DICT.want ? 'true' : 'false');
   }
@@ -21432,17 +21704,31 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     else if (!navigator.onLine) dictNote(DICT_OFFLINE);
     else dictNote('');
   }
-  function dictAppend(text) {
+  function dictAppend(text, full) {
     var t = String(text || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
     if (!t) return;
     var box = dictBox();
     if (!box) return;
     var cur = box.value || '';
+    /* v3.3.16 : 앞서 적은 문장이 조금 길어져 다시 온 경우 — 그 문장을 통째로 바꿔 적는다.
+       (늘어난 토막만 이어 붙이면 "…연습 을 했다" 처럼 띄어쓰기가 어색해진다) */
+    var whole = String(full == null ? '' : full).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+    if (whole && whole.length > t.length && whole.slice(whole.length - t.length) === t) {
+      var tailOld = whole.slice(0, whole.length - t.length);
+      if (tailOld && cur.length >= tailOld.length && cur.slice(cur.length - tailOld.length) === tailOld) {
+        box.value = cur.slice(0, cur.length - tailOld.length) + whole;
+        try { box.scrollTop = box.scrollHeight; } catch (e) { }
+        try { box.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) { }
+        return;
+      }
+    }
     /* v3.3.15 : 방금 적은 문장과 같은 문장이 3초 안에 또 오면 적지 않는다 */
     if (dictRepeat('dm:' + (DICT.box || ''), t, cur)) return;
     var sep = (cur && !/\s$/.test(cur)) ? ' ' : '';
     box.value = cur + sep + t;
     try { box.scrollTop = box.scrollHeight; } catch (e) { }
+    /* v3.3.16 : 진도표처럼 값이 바뀔 때마다 저장하는 칸을 위해 input 이벤트를 알린다 */
+    try { box.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) { }
   }
   function dictStop(silent) {
     DICT.want = false;
@@ -21478,7 +21764,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       try {
         /* v3.3.15 : 확정 문장은 인식기마다 한 번만 적는다 (resultIndex 0 고정·결과 누적 대응) */
         var once = dictOnce(r, ev);
-        for (var k = 0; k < once.finals.length; k++) dictAppend(once.finals[k]);
+        for (var k = 0; k < once.finals.length; k++) dictAppend(once.finals[k], once.fulls ? once.fulls[k] : null);
         var interim = once.interim;
         /* 실제 문장이 들어오면 자동 재시작 한도를 되돌린다(침묵으로 끝난 재시작만 센다) */
         if (once.finals.length) DICT.restarts = 0;
@@ -21632,8 +21918,17 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
   }
   function defNames(n) {
     var out = [];
-    for (var i = 0; i < n; i++) out.push((i + 1) + '차');
+    for (var i = 0; i < n; i++) out.push('평가' + (i + 1));
     return out;
+  }
+  /* v3.3.16 : 칸 머리글 — 저장된 이름이 기본값(1차·2차…)이면 화면에서는 '평가1·평가2…' 로 보여 준다.
+     (저장된 자료·시트는 그대로 두고 보이는 글자만 바꾼다 — 기존 평가 기록과 어긋나지 않게) */
+  function itemLabel(nm, ix) {
+    var t = String(nm == null ? '' : nm).replace(/\s+/g, ' ').replace(/^ | $/g, '');
+    if (!t) return '평가' + (ix + 1);
+    var m = /^(\d+)\s*차$/.exec(t);
+    if (m && +m[1] === ix + 1) return '평가' + (ix + 1);
+    return t;
   }
   function areasOf(key) {
     if (!key) return [];
@@ -21729,6 +22024,21 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
         ? (ar.n + ' · ' + (sel.r + 1) + '/' + rounds.length + '회차 · 평가 ' + items.length + '칸')
         : '영역을 추가해 주세요';
     }
+    /* v3.3.16 : 📊 배점표에 적은 만점 기준을 표 아래 안내줄에 보여 준다 */
+    var scal = scaleOf(ar), si = $('m3cEvalScaleInfo');
+    if (si) {
+      if (scal) {
+        var sp = [];
+        if (scal.max != null) sp.push('만점 <b>' + esc(scal.max + scal.unit) + '</b>');
+        if (scal.base) sp.push(esc(scal.base));
+        if (scal.rows.length) sp.push('단계 ' + scal.rows.length + '줄');
+        si.innerHTML = '📊 배점표 · ' + sp.join(' · ');
+        si.hidden = false;
+      } else {
+        si.innerHTML = '';
+        si.hidden = true;
+      }
+    }
 
     var grid = $('m3cEvalGrid');
     if (!grid) return;
@@ -21752,7 +22062,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     html.push('<div class="m3c-eh n corner">번호</div>');
     html.push('<div class="m3c-eh nm2 corner">이름</div>');
     items.forEach(function (nm, ix) {
-      html.push('<div class="m3c-eh item" data-fit="' + ix + '"><span class="nm">' + esc(nm || ((ix + 1) + '차')) + '</span></div>');
+      html.push('<div class="m3c-eh item" data-fit="' + ix + '"><span class="nm">' + esc(itemLabel(nm, ix)) + '</span></div>');
     });
     /* v3.3.2 : 회차 평가칸과 생기부 가중치 사이에 만점 체크칸 */
     html.push('<div class="m3c-eh pf">만점</div>');
@@ -21771,7 +22081,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
         + '</div>');
       items.forEach(function (nm, ix) {
         var v = r.v[evCellKey(ar.id, sel.r, ix)];
-        var lab = (nm || ((ix + 1) + '차'));
+        var lab = itemLabel(nm, ix);
         /* v3.3.2 : 앞 회차에서 만점을 받은 학생은 이 회차의 평가칸이 잠긴다 */
         if (pfLocked) {
           html.push('<button type="button" class="m3c-ecell locked" data-act="pflock" data-no="' + st.no + '" data-core="' + (pfF + 1) + '"'
@@ -21911,7 +22221,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     if ($('m3cPadOks')) $('m3cPadOks').hidden = false;
     $('m3cPadTitle').textContent = '평가 입력';
     $('m3cPadSub').textContent = (C.active.grade + '학년 ' + C.active.cls + '반 · ') + no + '번 ' + studentName(key, no)
-      + ' · ' + ar.n + ' · ' + (sel.r + 1) + '회차 · ' + (items[ix] || ((ix + 1) + '차'));
+      + ' · ' + ar.n + ' · ' + (sel.r + 1) + '회차 · ' + itemLabel(items[ix], ix);
     padPaint();
     show($('m3cPad'));
     try { $('m3cPad').scrollTop = 0; } catch (e) { }
@@ -22114,6 +22424,129 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     saveWeight(key, no, lv, wtReason(key, no), !lv);
   }
 
+  /* ---------- v3.3.16 : 📊 배점표 — 지금 고른 영역의 만점 기준·단계별 배점 ---------- */
+  var SDLG = null;
+  function scaleOf(ar) {
+    var sc = (ar && ar.scale && typeof ar.scale === 'object') ? ar.scale : null;
+    if (!sc) return null;
+    var rows = Array.isArray(sc.rows) ? sc.rows.filter(function (r) {
+      return r && (String(r.s == null ? '' : r.s).trim() || String(r.c || '').trim() || String(r.m || '').trim());
+    }) : [];
+    var mx = (sc.max === '' || sc.max == null || isNaN(+sc.max)) ? null : +sc.max;
+    return { max: mx, unit: String(sc.unit || '점'), base: String(sc.base || ''), rows: rows };
+  }
+  function renderScaleRows() {
+    var box = $('m3cScRows');
+    if (!box || !SDLG) return;
+    box.innerHTML = SDLG.rows.map(function (r, i) {
+      return '<div class="m3c-scr" data-sr="' + i + '">'
+        + '<input type="text" data-sf="s" inputmode="decimal" maxlength="8" value="' + esc(r.s) + '" placeholder="20" aria-label="' + (i + 1) + '단계 점수">'
+        + '<input type="text" data-sf="c" maxlength="24" value="' + esc(r.c) + '" placeholder="8회 이상" aria-label="' + (i + 1) + '단계 기준">'
+        + '<input type="text" data-sf="m" maxlength="24" value="' + esc(r.m) + '" placeholder="메모" aria-label="' + (i + 1) + '단계 메모">'
+        + '<button type="button" class="x" data-sdel="' + i + '" title="이 줄 지우기" aria-label="' + (i + 1) + '단계 지우기">✕</button>'
+        + '</div>';
+    }).join('') || '<div class="m3c-help" style="margin:0">아래 <b>＋ 줄 추가</b>를 눌러 단계를 넣으세요.</div>';
+  }
+  function openScaleDialog() {
+    var key = activeKey(), ar = curArea(key);
+    if (!key) { toast('학급을 먼저 골라 주세요.', 2600); return; }
+    if (!ar) { toast('영역을 먼저 골라 주세요. (＋ 영역 추가)', 2800); return; }
+    var sc = scaleOf(ar) || { max: null, unit: '점', base: '', rows: [] };
+    SDLG = {
+      key: key, areaId: ar.id,
+      max: sc.max == null ? '' : String(sc.max), unit: sc.unit || '점', base: sc.base || '',
+      rows: (sc.rows.length ? sc.rows : [{ s: '', c: '', m: '' }]).map(function (r) {
+        return { s: String(r.s == null ? '' : r.s), c: String(r.c || ''), m: String(r.m || '') };
+      })
+    };
+    var html = '<div class="m3c-scgrid">'
+      + '<div class="m3c-scname">📊 ' + esc(ar.n || '영역') + ' — 만점 기준과 단계별 배점</div>'
+      + '<div class="m3c-scrow">'
+      + '<label><span>만점 기준</span><input type="number" id="m3cScMax" inputmode="decimal" step="0.1" min="0" placeholder="예: 20" aria-label="만점 기준 점수"></label>'
+      + '<label><span>단위</span><input type="text" id="m3cScUnit" maxlength="4" placeholder="점" aria-label="만점 기준 단위"></label>'
+      + '</div>'
+      + '<div class="m3c-scrow"><label class="wide"><span>만점 기준 설명</span><input type="text" id="m3cScBase" maxlength="60" placeholder="예: 40초 이내 8회 성공" aria-label="만점 기준 설명"></label></div>'
+      + '<div class="m3c-sclisthd"><b>단계별 배점표</b><button type="button" class="m3c-btn sm" id="m3cScAdd">＋ 줄 추가</button></div>'
+      + '<div class="m3c-schead"><span>점수</span><span>기준</span><span>메모</span><span></span></div>'
+      + '<div class="m3c-scrows" id="m3cScRows"></div>'
+      + '<div class="m3c-help">여기 적은 배점 기준은 그 영역에 함께 저장되어 새로고침·백업에도 남습니다. 평가 칸 입력과 <b>만점 체크</b>(회차 마무리)는 그대로 따로 동작합니다.</div>'
+      + '</div>';
+    dialog({
+      icon: '📊', title: '배점표', wide: true, body: html,
+      buttons: [
+        { label: '🗑 비우기', cls: '', onClick: clearScaleDialog },
+        { label: '저장', cls: 'yes', onClick: saveScaleDialog }
+      ],
+      after: function () {
+        $('m3cScMax').value = SDLG.max;
+        $('m3cScUnit').value = SDLG.unit;
+        $('m3cScBase').value = SDLG.base;
+        renderScaleRows();
+        $('m3cScAdd').addEventListener('click', function () {
+          SDLG.rows.push({ s: '', c: '', m: '' });
+          renderScaleRows();
+          var last = $('m3cScRows').querySelector('.m3c-scr[data-sr="' + (SDLG.rows.length - 1) + '"] input');
+          if (last) { try { last.focus(); } catch (e) { } }
+        });
+        $('m3cScRows').addEventListener('input', function (e) {
+          var t = e.target;
+          if (!t || !t.getAttribute || !t.getAttribute('data-sf')) return;
+          var row = t.closest('.m3c-scr');
+          if (!row || !SDLG) return;
+          var i = +row.getAttribute('data-sr');
+          if (!SDLG.rows[i]) return;
+          SDLG.rows[i][t.getAttribute('data-sf')] = String(t.value || '');
+        });
+        $('m3cScRows').addEventListener('click', function (e) {
+          var b = e.target.closest('[data-sdel]');
+          if (!b || !SDLG) return;
+          var i = +b.getAttribute('data-sdel');
+          if (!SDLG.rows[i]) return;
+          SDLG.rows.splice(i, 1);
+          if (!SDLG.rows.length) SDLG.rows.push({ s: '', c: '', m: '' });
+          renderScaleRows();
+        });
+        dlgFocusCard();
+      }
+    });
+  }
+  function clearScaleDialog() {
+    if (!SDLG) return false;
+    var ar = areaById(SDLG.key, SDLG.areaId);
+    if (ar) { delete ar.scale; save(); renderEval(); }
+    toast('이 영역의 배점표를 지웠습니다.', 2400);
+    return true;
+  }
+  function saveScaleDialog() {
+    if (!SDLG) return false;
+    var ar = areaById(SDLG.key, SDLG.areaId);
+    if (!ar) { toast('영역을 찾지 못했습니다.', 2600); return false; }
+    var maxTx = String(($('m3cScMax') || {}).value || '').trim();
+    var unit = String(($('m3cScUnit') || {}).value || '').replace(/\s+/g, '').trim() || '점';
+    var base = String(($('m3cScBase') || {}).value || '').replace(/\s+/g, ' ').trim();
+    var rows = SDLG.rows.map(function (r) {
+      return {
+        s: String(r.s || '').replace(/[^0-9.\-]/g, '').trim(),
+        c: String(r.c || '').replace(/\s+/g, ' ').trim(),
+        m: String(r.m || '').replace(/\s+/g, ' ').trim()
+      };
+    }).filter(function (r) { return r.s || r.c || r.m; });
+    if (!maxTx && !base && !rows.length) {
+      delete ar.scale;
+      save(); renderEval();
+      toast('배점표를 비웠습니다.', 2400);
+      return true;
+    }
+    ar.scale = {
+      max: (maxTx === '' || isNaN(+maxTx)) ? null : +maxTx,
+      unit: unit, base: base, rows: rows
+    };
+    save();
+    renderEval();
+    toast('영역 ‘' + (ar.n || '영역') + '’의 배점표를 저장했습니다.' + (rows.length ? (' (단계 ' + rows.length + '줄)') : ''), 2800);
+    return true;
+  }
+
   /* ---------- 영역 추가 · 수정 ---------- */
   var ADLG = null;
   function openAreaDialog(ix) {
@@ -22135,11 +22568,11 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     var html = '<div class="m3c-adgrid">'
       + '<div class="m3c-adrow adname"><label>영역명<input type="text" id="m3cADName" maxlength="30" autocomplete="off" placeholder="예: 축구 롱킥, 배구 언더핸드"></label></div>'
       + '<div class="m3c-adrow adnum">'
-      + '<label>총 회차 수<input type="number" id="m3cADRoundN" min="1" max="30" step="1" value="' + rounds.length + '"></label>'
-      + '<label>회차마다 평가 횟수<input type="number" id="m3cADCount" min="1" max="30" step="1" value="' + rounds[0].items.length + '"></label>'
-      + '<button type="button" class="m3c-btn sm" id="m3cADApplyAll" title="위 회차마다 평가 횟수를 모든 회차에 똑같이 적용합니다">적용</button>'
+      + '<label class="m3c-adf"><span class="lb">회차</span><input type="number" id="m3cADRoundN" min="1" max="30" step="1" value="' + rounds.length + '" aria-label="회차"></label>'
+      + '<label class="m3c-adf"><span class="lb">평가횟수</span><input type="number" id="m3cADCount" min="1" max="30" step="1" value="' + rounds[0].items.length + '" aria-label="평가횟수"></label>'
+      + '<button type="button" class="m3c-btn sm" id="m3cADApplyAll" title="위 평가횟수를 모든 회차에 똑같이 적용합니다">적용</button>'
       + '</div>'
-      + '<div class="m3c-help">회차마다 평가 횟수를 다르게 하려면 아래 <b>회차별 칸</b>에서 직접 고치세요. 칸 이름(기본 1차·2차…)은 표 맨 위 머리글에 그대로 나옵니다.</div>'
+      + '<div class="m3c-help">회차마다 평가 횟수를 다르게 하려면 아래 <b>회차별 칸</b>에서 직접 고치세요. 칸 이름(기본 평가1·평가2…)은 표 맨 위 머리글에 그대로 나옵니다.</div>'
       + '<div class="m3c-adrounds" id="m3cADRounds"></div>'
       + '</div>';
     dialog({
@@ -22261,8 +22694,8 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       for (var i = 0; i < src.length; i++) if (src[i] && src[i].id === id) ar = src[i];
       if (!ar) return;
       var rounds = (ar.rounds || []).map(function (rd, r) {
-        var items = (rd.items || []).map(function (nm, i) { return String(nm || ((i + 1) + '차')); });
-        return { items: items.length ? items : ['1차'] };
+        var items = (rd.items || []).map(function (nm, i) { return itemLabel(nm, i); });
+        return { items: items.length ? items : ['평가1'] };
       });
       dst.push({ id: newAreaId(), n: String(ar.n || '영역'), rounds: rounds.length ? rounds : [{ items: defNames(8) }] });
       n++;
@@ -22286,7 +22719,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
         + '<span class="hint" style="font-size:11px;color:#8a94a8;font-weight:800">칸 이름을 고치면 표 머리글에 그대로 나옵니다</span></div>');
       html.push('<div class="items">');
       rd.items.forEach(function (nm, i) {
-        html.push('<label>' + (i + 1) + '<input type="text" data-f="nm" data-r="' + r + '" data-i="' + i + '" maxlength="14" value="' + esc(nm) + '"></label>');
+        html.push('<label>' + (i + 1) + '<input type="text" data-f="nm" data-r="' + r + '" data-i="' + i + '" maxlength="14" value="' + esc(itemLabel(nm, i)) + '"></label>');
       });
       html.push('</div></div>');
     });
@@ -22296,7 +22729,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     if (!ADLG || !ADLG.rounds[r]) return;
     n = Math.max(1, Math.min(30, +n || 1));
     var items = ADLG.rounds[r].items;
-    while (items.length < n) items.push((items.length + 1) + '차');
+    while (items.length < n) items.push('평가' + (items.length + 1));
     if (items.length > n) items.length = n;
     renderAreaDialog();
   }
@@ -22316,7 +22749,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       if (!ADLG) return;
       var n = Math.max(1, Math.min(30, +($('m3cADCount') || {}).value || 1));
       ADLG.rounds.forEach(function (rd) {
-        while (rd.items.length < n) rd.items.push((rd.items.length + 1) + '차');
+        while (rd.items.length < n) rd.items.push('평가' + (rd.items.length + 1));
         if (rd.items.length > n) rd.items.length = n;
       });
       renderAreaDialog();
@@ -22347,9 +22780,9 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     for (var r = 0; r < ADLG.rounds.length; r++) {
       var items = (ADLG.rounds[r].items || []).map(function (v, i) {
         var t = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
-        return t || ((i + 1) + '차');
+        return t || ('평가' + (i + 1));
       });
-      if (!items.length) items = ['1차'];
+      if (!items.length) items = ['평가1'];
       rounds.push({ items: items });
     }
     if (!rounds.length) { toast('회차를 1개 이상 만들어 주세요.', 2800); return false; }
@@ -24597,12 +25030,12 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     dialog({
       icon: '🗑️', title: '학생 정보 비우기',
       body: '<p>모든 학급(' + list.length + '개)의 명렬 ' + total + '명과 그 학생들의 <b>출결·평가·분류 기록</b>을 지웁니다.</p>'
-        + '<p class="hint">학급별 평가 영역(회차·칸)과 출결 저장 표시도 함께 지워집니다. 구글 시트 연결·비밀번호는 그대로 남습니다. 되돌릴 수 없으니 먼저 백업해 두세요.</p>',
+        + '<p class="hint">학급별 평가 영역(회차·칸·배점표)과 출결 저장 표시, 진도표 수업내용도 함께 지워집니다. 구글 시트 연결·비밀번호는 그대로 남습니다. 되돌릴 수 없으니 먼저 백업해 두세요.</p>',
       buttons: [
         {
           label: '비우기', cls: 'danger', onClick: function () {
             C.classes = {}; C.att = {}; C.ev = {}; C.cls = {}; C.clsRec = {};
-            C.areas = {}; C.evsel = {}; C.attDay = {};
+            C.areas = {}; C.evsel = {}; C.attDay = {}; C.prog = {};
             C.active.grade = ''; C.active.cls = '';
             save(); renderAll();
             toast('학생 정보를 비웠습니다.');
@@ -25314,6 +25747,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       app: 'class-course', version: 1, at: nowStamp(),
       data: {
         classes: C.classes, cls: C.cls, att: C.att, attDay: C.attDay, ev: C.ev, areas: C.areas, evsel: C.evsel, plans: C.plans, paps: C.paps,
+        prog: C.prog,   /* v3.3.16 : 진도표 차시별 수업내용 */
         tt: C.tt,   /* v3.2.2 : 시간표(교사 이름·칸·과목·본인 열) */
         img: C.img, active: C.active, pin: C.pin, sync: { url: C.sync.url, auto: C.sync.auto, autoRoster: C.sync.autoRoster }
       }
@@ -25341,7 +25775,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       var url = C.sync.url, token = C.sync.token;
       C = defaults();
       C.sync.url = url; C.sync.token = token;
-      ['classes', 'cls', 'att', 'attDay', 'ev', 'areas', 'evsel', 'plans', 'paps', 'tt', 'img', 'active', 'pin'].forEach(function (k) {
+      ['classes', 'cls', 'att', 'attDay', 'ev', 'areas', 'evsel', 'plans', 'paps', 'tt', 'prog', 'img', 'active', 'pin'].forEach(function (k) {
         if (d[k] !== undefined && d[k] !== null) C[k] = d[k];
       });
       if (j && j.data && j.data.sync && j.data.sync.auto !== undefined) C.sync.auto = !!j.data.sync.auto;
@@ -25355,6 +25789,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       if (!Array.isArray(C.paps.names)) C.paps.names = PAPS_DEF.slice();
       while (C.paps.names.length < PAPS_COLS) C.paps.names.push('');
       if (!C.paps.rec || typeof C.paps.rec !== 'object' || Array.isArray(C.paps.rec)) C.paps.rec = {};
+      if (!C.prog || typeof C.prog !== 'object' || Array.isArray(C.prog)) C.prog = {};
       save(true);
       renderAll(); fitEvalHeaders();
       toast('백업을 불러왔습니다 · ' + classesList().length + '개 학급', 3400);
@@ -25366,7 +25801,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     var linked = !!(C.sync.url && C.sync.token);
     dialog({
       icon: '⚠️', title: '전체 초기화',
-      body: '<p>수업 과정의 <b>명렬표 · 출결 · 평가 · 분류 · 평가계획 · PAPS</b>를 모두 지웁니다.' +
+      body: '<p>수업 과정의 <b>명렬표 · 출결 · 진도표(수업내용) · 평가 · 분류 · 평가계획 · PAPS</b>를 모두 지웁니다.' +
         (n ? ' (학급 ' + n + '개)' : '') +
         '<br>구글 시트가 연결돼 있으면 <b>수업_출결 · 수업_출결_누계 · 수업_평가 · 수업_평가_요약 · 수업_학생분류</b>의 기록 행(2행~)도 함께 비웁니다. ' +
         '<b>수업_입력양식 · 안내 시트 · 1행 머리글은 그대로</b> 남습니다.</p>' +
@@ -25474,6 +25909,47 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     });
     $('m3cAttSave').addEventListener('click', saveAttDay);
 
+    /* 진도표 (v3.3.16) — 학년·반은 수업 과정의 지금 학급과 같은 값을 쓴다 */
+    $('m3cProgGrade').addEventListener('change', function () {
+      C.active.grade = this.value; C.active.cls = '';
+      fillClassSelects(); save(true); renderAtt(); renderEval(); renderProg();
+    });
+    $('m3cProgClass').addEventListener('change', function () {
+      C.active.cls = this.value;
+      var d = attDayOf(C.active.date || today(), activeKey());
+      if (d && d.pr) C.active.period = +d.pr;
+      fillClassSelects(); save(true); renderAtt(); renderEval(); renderProg();
+    });
+    if ($('m3cProgGoAtt')) $('m3cProgGoAtt').addEventListener('click', function () { setTab('att'); });
+    $('m3cProgTable').addEventListener('click', function (e) {
+      var open = e.target.closest('[data-prog-open]');
+      if (open) { progGoAtt(open.getAttribute('data-date'), +open.getAttribute('data-pr')); return; }
+      var d = e.target.closest('[data-prog-dict]');
+      if (d) {
+        var i = d.getAttribute('data-prog-dict');
+        var box = 'm3cProgText' + i, btn = 'm3cProgDict' + i;
+        if (DICT.btn === btn && DICT.want) { dictStop(); return; }
+        dictHold(box, btn, 'm3cProgNote');
+        dictStart();
+      }
+    });
+    $('m3cProgTable').addEventListener('input', function (e) {
+      var t = e.target;
+      if (!t || !t.getAttribute || t.getAttribute('data-prog-text') === null) return;
+      var i = +t.getAttribute('data-prog-text');
+      var row = PROG_ROWS[i];
+      if (!row) return;
+      progSetText(activeKey(), row.date, row.pr, t.value);
+      saveSoon();
+      growProgText(t);
+    });
+    $('m3cProgTable').addEventListener('change', function (e) {
+      var t = e.target;
+      if (!t || !t.getAttribute || t.getAttribute('data-prog-text') === null) return;
+      if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+      save();
+    });
+
     $('m3cAttRows').addEventListener('click', function (e) {
       var b = e.target.closest('button');
       if (!b) return;
@@ -25514,6 +25990,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       openAreaDialog(evalSel(key).a);
     });
     $('m3cAreaDel').addEventListener('click', askDeleteArea);
+    $('m3cEvalScale').addEventListener('click', openScaleDialog);
     $('m3cEvalGrid').addEventListener('click', function (e) {
       var emp = e.target.closest('#m3cEvalEmptyAdd');
       if (emp) { openAreaDialog(-1); return; }
