@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.3.11</title>
+<title>학급관리 v3.3.12</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -1852,8 +1852,21 @@ body.is-locked{overflow:hidden}
 
 /* 상단 바의 모드 선택 버튼 (학급관리 본체 appbar 안) : 위의 .m3-home 과 같은 규칙을 함께 쓴다 */
 
-/* v3.0.2 : 조회 탭 맨 아래 ‘내보내기’ 버튼을 카드 오른쪽 끝으로 */
-#panel-class .sec.row-flex > #overviewExportBtn{order:2; margin-left:auto}
+/* v3.3.12 : ‘저장/내보내기’ 버튼을 좌석배치도 카드의 적용 일자 줄 오른쪽 끝으로 */
+.apply-range .apply-export{
+  flex:0 0 auto; margin-left:auto; min-height:34px; padding:0 12px; border-radius:9px;
+  font-size:12.5px; font-weight:800; letter-spacing:-.2px; white-space:nowrap;
+}
+@media (max-width:430px){
+  /* 아주 좁은 화면 : 적용 일자 두 칸이 한 줄에 서고 버튼은 아래 한 줄을 통째로 쓴다 */
+  .apply-range{gap:6px 5px; padding:8px 9px; margin:10px 10px 2px}
+  .apply-range input[type=date]{min-height:34px; padding:4px 5px; font-size:12px}
+  .apply-range .apply-export{flex:1 1 100%; margin-left:0}
+}
+@media (max-width:380px){
+  /* 아주 작은 화면 : '적용 일자' 라벨을 첫 줄에 두고 날짜 두 칸을 한 줄에 모은다 */
+  .apply-range > span:first-child{flex:1 1 100%}
+}
 
 /* ============================================================
    v3.0.2 : 태블릿 세로모드 — 전달사항 칠판(보드) 높이
@@ -3315,7 +3328,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.3.11</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.3.12</span></h1>
       <p>쓸 모드를 고르세요. 어느 모드에서든 위쪽 <b>🏠</b> 버튼을 누르면 이 화면으로 돌아옵니다.</p>
     </div>
     <div class="m3-cards">
@@ -4011,6 +4024,8 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
         <label class="rg"><input type="date" id="applyFrom"></label>
         <span>~</span>
         <label class="rg"><input type="date" id="applyTo"></label>
+        <!-- v3.3.12 : 기존 ‘내보내기’를 ‘저장/내보내기’로 바꾸고 적용 일자 오른쪽으로 옮겼다 -->
+        <button class="btn primary apply-export" id="overviewExportBtn" title="좌석·학생 정보·담당 역할을 A4 가로 1장 PDF로 저장하고, 구글 시트 '자리 및 역할 기록'에도 함께 저장합니다. (적용 일자 기간 포함)">💾 저장/내보내기</button>
       </div>
       <div class="seat-body cfg-collapsed" id="seatBody">
         <div class="board-area">
@@ -4063,12 +4078,6 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
     </div>
   </div>
 
-  <div class="card" style="margin-top:12px">
-    <div class="sec row-flex" style="align-items:center">
-      <button class="btn primary" id="overviewExportBtn">🖨️ 내보내기</button>
-      <span class="help" style="flex:1 1 240px;margin:0">좌석·학생 정보·담당 역할을 A4 가로 1장 PDF로 바로 저장합니다. (적용 일자 기간 포함)</span>
-    </div>
-  </div>
 </section>
 
 <!-- ================= 탭 2 ================= -->
@@ -4816,9 +4825,9 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
       </div>
     </div>
     <div class="sheet-foot">
-      <div class="grow help">[🖨 내보내기]는 <b>A4 한 장 PDF</b>로 저장하며 구글 시트 <b>'자리 및 역할 기록'</b>에도 함께 저장됩니다. [🖼️ 이미지 저장]은 같은 화면을 <b>PNG 그림</b>으로 저장합니다. (닫기는 오른쪽 위 ✕)</div>
+      <div class="grow help">[💾 저장/내보내기]는 <b>A4 한 장 PDF</b>로 저장하며 구글 시트 <b>'자리 및 역할 기록'</b>에도 함께 저장됩니다. [🖼️ 이미지 저장]은 같은 화면을 <b>PNG 그림</b>으로 저장합니다. (닫기는 오른쪽 위 ✕)</div>
       <button class="btn" id="docPreviewPng" title="미리보기와 같은 화면을 선명한 PNG 그림으로 저장합니다">🖼️ 이미지 저장</button>
-      <button class="btn primary" id="docPreviewPrint">🖨 내보내기</button>
+      <button class="btn primary" id="docPreviewPrint">💾 저장/내보내기</button>
     </div>
   </div>
 </div>
@@ -5108,7 +5117,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-07 v3.3.11';
+var APP_VERSION = '2026-12-07 v3.3.12';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
@@ -7103,7 +7112,7 @@ function seatRoleRecords(){
 }
 /* 미리보기 안내줄 */
 function docSaveHead(){
-  return '⬇ PDF 내보내기 시 구글 시트 <b>자리 및 역할 기록</b>에 함께 저장됩니다';
+  return '💾 저장/내보내기를 누르면 구글 시트 <b>자리 및 역할 기록</b>에 함께 저장됩니다';
 }
 function docSaveNote(html, cls){
   var n = el('docPreviewSaveNote');
@@ -11330,7 +11339,7 @@ function bindTeacher(){
 
   el('overviewExportBtn').addEventListener('click', function(){
     if(!state.students.length){ toast('먼저 ☁️ 입력양식에서 학생 정보를 불러와 주세요.'); return; }
-    openDocPreview(overviewDocHTML(), '내보내기 미리보기',
+    openDocPreview(overviewDocHTML(), '저장/내보내기 미리보기',
       '왼쪽 학생 정보 + 오른쪽 자리 배치도 · A4 가로 1장 · 담당 역할(학급역할 + 봉사활동1)', 1123, 794);
     docSaveNote(docSaveIdleNote(), '');
   });
