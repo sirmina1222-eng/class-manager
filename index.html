@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.3.18</title>
+<title>학급관리 v3.3.19</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -1183,6 +1183,10 @@ iframe.preview{position:absolute;top:0;left:0;border:0;background:#fff;box-shado
 }
 
 /* ============================================================
+   v3.3.19 : 평가 탭 상단 바 폭 조정 — 800px 안팎 태블릿에서도 '1학년 11반 ~ 📊 배점표'가 한 줄
+             · 영역·회차 칸 너비를 화면 폭에 맞춰 줄임(clamp) — 영역 186→150→126px, 회차 92→84→70px
+             · 다섯 버튼의 좌우 여백·글자·간격도 화면 폭에 맞춰 조임 — 900px 이하 한 줄 유지
+             · 학급 배지의 ' · N명'은 1200px 이하에서 접고, 700px 이하에서만 두 줄로 접힘
    v3.3.18 : 진도표 · 평가 표 다듬기 · 배점표 단순화
              · 진도표 — '수업내용' 머리글 가운데, 직접 쓸 수 있는 긴 네모 입력 박스(테두리·배경·여백),
                날짜 오른쪽에 그 수업의 교시(26.11.4.(수) 3교시)
@@ -2404,26 +2408,33 @@ body.is-locked{overflow:hidden}
 /* ---------- 평가 상단 바 ---------- */
 /* v3.3.18 : 데스크톱·태블릿 넓은 화면에서 영역·회차·다섯 버튼이 한 줄(동일 선상)에 오도록
    — 회차 고르는 칸의 좌우 길이를 줄이고, 학급 칩은 남는 자리에서 줄임표로 */
-.m3c-evalbar{flex-wrap:nowrap; gap:6px}
+/* v3.3.19 : 800px 안팎 태블릿에서도 '1학년 11반 ~ 📊 배점표'가 한 줄에 다 들어오도록
+   영역·회차 칸 너비와 다섯 버튼의 여백·글자를 화면 폭에 맞춰 줄인다 (clamp) */
+.m3c-evalbar{flex-wrap:nowrap; gap:clamp(4px,.45vw,6px)}
 .m3c-evalbar .m3c-chip{flex:0 1 auto; min-width:0; max-width:min(30vw,240px);
   display:inline-block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-.m3c-evalbar .m3c-field select{min-width:150px; max-width:min(44vw,320px)}
-.m3c-evalbar .m3c-field #m3cAreaSel{width:min(24vw,196px); min-width:118px; max-width:196px}
-.m3c-evalbar .m3c-field #m3cRoundSel{width:96px; min-width:84px; max-width:96px}
-.m3c-evalbar .m3c-evalacts{gap:5px}
-.m3c-evalbar .m3c-btn{padding:0 10px; white-space:nowrap}
+.m3c-evalbar .m3c-field{flex:0 1 auto; min-width:0}
+.m3c-evalbar .m3c-field select{min-width:0; max-width:min(44vw,320px)}
+.m3c-evalbar .m3c-field #m3cAreaSel{width:clamp(108px,13vw,186px); min-width:0; max-width:186px;
+  text-overflow:ellipsis}
+.m3c-evalbar .m3c-field #m3cRoundSel{width:clamp(72px,7vw,92px); min-width:0; max-width:92px}
+.m3c-evalbar .m3c-evalacts{gap:clamp(3px,.35vw,5px); min-width:0}
+.m3c-evalbar .m3c-btn{padding:0 clamp(6px,.8vw,10px); white-space:nowrap}
 .m3c-evalbar .m3c-chip.gray{max-width:min(40%,380px)}
+@media (max-width:1200px){
+  /* v3.3.19 : 좁은 화면에서는 ' · N명'을 접어 학급 이름과 버튼 자리를 비켜 준다 */
+  .m3c-evalbar .m3c-chip .c,
+  .m3c-papsbar .m3c-chip .c{display:none}
+}
 @media (max-width:1100px){
   /* 글자 이름표(영역·회차)는 접고 선택 상자 글자만 (aria-label 은 그대로) */
   .m3c-evalbar .m3c-field{font-size:0; gap:0}
   .m3c-evalbar .m3c-spacer{display:none}
-  .m3c-evalbar .m3c-btn{padding:0 8px; font-size:12.5px}
+  .m3c-evalbar .m3c-btn{padding:0 clamp(5px,.7vw,8px); font-size:12.5px}
 }
 @media (max-width:900px){
-  .m3c-evalbar .m3c-field #m3cAreaSel{width:min(30vw,168px); min-width:104px}
-  .m3c-evalbar .m3c-chip{flex:0 0 auto; max-width:min(30vw,180px)}
-  .m3c-evalbar .m3c-chip .c,
-  .m3c-papsbar .m3c-chip .c{display:none}
+  .m3c-evalbar .m3c-field #m3cAreaSel{width:clamp(104px,15vw,168px); max-width:168px}
+  .m3c-evalbar .m3c-chip{flex:0 1 auto; min-width:0; max-width:min(30vw,180px)}
 }
 
 /* ---------- 평가 표 (열 수는 화면에서 정한다) ---------- */
@@ -2722,7 +2733,7 @@ body.is-locked{overflow:hidden}
   .m3c-scr2 .qty select{font-size:10.5px}
 }
 @media (max-width:640px){
-  .m3c-evalbar .m3c-field select{min-width:120px; max-width:52vw}
+  .m3c-evalbar .m3c-field select{min-width:0; max-width:52vw}
   .m3c-padcard{max-width:100%}
 }
 
@@ -2881,19 +2892,30 @@ body.is-locked{overflow:hidden}
 }
 @media (max-width:960px){
   .m3c-evalbar{gap:5px; flex-wrap:nowrap}
-  .m3c-evalbar .m3c-evalacts{margin-left:auto; gap:5px}
+  .m3c-evalbar .m3c-evalacts{margin-left:auto; gap:4px}
   .m3c-evalbar .m3c-spacer{display:none}
   /* 영역·회차 이름표는 접고(aria-label 은 그대로) 선택 박스 글자를 가운데로 */
-  .m3c-evalbar .m3c-field{font-size:0; gap:0; flex:0 0 auto}
+  .m3c-evalbar .m3c-field{font-size:0; gap:0; flex:0 1 auto; min-width:0}
   .m3c-evalbar .m3c-field select{
-    min-width:118px; max-width:min(34vw,220px); height:34px; font-size:12.5px; padding:0 6px;
+    min-width:0; max-width:min(34vw,220px); height:34px; font-size:12.5px; padding:0 6px;
     text-align:center; text-align-last:center;
   }
-  .m3c-evalbar .m3c-btn{padding:0 8px; font-size:12.5px; min-height:34px}
+  /* v3.3.19 : 태블릿 폭에서는 영역·회차 칸과 버튼 여백·글자를 한 단계 더 조인다 */
+  .m3c-evalbar .m3c-field #m3cAreaSel{width:clamp(100px,15vw,150px); max-width:150px}
+  .m3c-evalbar .m3c-field #m3cRoundSel{width:clamp(70px,8.5vw,84px); max-width:84px}
+  .m3c-evalbar .m3c-btn{padding:0 7px; font-size:12px; min-height:34px}
   .m3c-evalbar .m3c-chip{font-size:11.5px; padding:3px 8px}
   /* 오른쪽 요약 칩은 줄을 넘기지 않고 남는 자리에서 줄임표로 */
   .m3c-evalbar #m3cEvalChip{flex:0 1 auto; min-width:0; max-width:min(34vw,220px);
     overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:inline-block}
+}
+@media (max-width:760px){
+  /* v3.3.19 : 700~760px 한 줄 구간 — 버튼 여백·글자를 한 번 더 조여 넘침을 막는다 */
+  .m3c-evalbar{gap:4px}
+  .m3c-evalbar .m3c-evalacts{gap:3px}
+  .m3c-evalbar .m3c-btn{padding:0 5px; font-size:11.5px}
+  .m3c-evalbar .m3c-field #m3cAreaSel{width:clamp(96px,14vw,126px); max-width:126px}
+  .m3c-evalbar .m3c-field #m3cRoundSel{width:70px; max-width:70px}
 }
 
 /* ============================================================
@@ -3615,7 +3637,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.3.18</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.3.19</span></h1>
       <p>쓸 모드를 고르세요. 어느 모드에서든 위쪽 <b>🏠</b> 버튼을 누르면 이 화면으로 돌아옵니다.</p>
     </div>
     <div class="m3-cards">
@@ -5467,7 +5489,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-07 v3.3.18';
+var APP_VERSION = '2026-12-07 v3.3.19';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
