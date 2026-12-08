@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.3.26</title>
+<title>학급관리 v3.3.27</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -375,20 +375,26 @@ table.roster tr:hover td{background:#fafbfe}
 .role-btn .rl{display:block; min-width:0; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .roster-count{font-size:11.5px;color:var(--ink-3);padding:8px 12px;border-top:1px solid var(--line)}
 /* v3.3.26 : 담당역할 맨 오른쪽 '가중치' 칸 — 교과모드 생기부 가중치와 같은 파란 계열 5단계 */
-table.roster thead th.wt-th{background:#eef3ff; color:#22408f}
-.wt-cell{padding:2px 2px !important}
+/* v3.3.27 : 제목을 '생기부 가중치'로 바꾸고, 헤더·열 배경을 교과모드 평가탭(.m3c-eh.total)의 민트로 —
+   앞의 학급역할·봉사활동1~3(회색 헤더 · 흰 바탕)과 한눈에 갈라지게 한다. */
+table.roster thead th.wt-th{
+  background:#eaf8f1; color:#0f7a56; border-bottom:1px solid #bfe8db;
+  line-height:1.22; padding:6px 4px; white-space:normal; word-break:keep-all;
+}
+table.roster td.wt-cell{padding:2px 2px !important; background:#f5fbf8; border-left:1px solid #d5eee2}
+table.roster tr:hover td.wt-cell{background:#eef8f3}
 .wt-btn{
   min-width:0; max-width:100%;
   display:inline-flex; align-items:center; justify-content:center; gap:2px; text-align:center;
   width:100%; padding:6px 5px; border-radius:8px; box-sizing:border-box;
-  border:1px dashed #d7dfec; background:#fcfdff; min-height:36px;
-  font-size:11px; font-weight:700; color:var(--ink-2); letter-spacing:-.2px;
+  border:1px solid #cce6da; background:#ffffff; min-height:36px;
+  font-size:11px; font-weight:700; color:#7d9489; letter-spacing:-.2px;
   white-space:nowrap; overflow:hidden;
 }
 .wt-btn .rl{display:block; min-width:0; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .wt-btn .nt{flex:0 0 auto; font-size:9.5px; line-height:1}
-.wt-btn:hover{border-color:var(--brand); background:#f2f6ff}
-.wt-btn.lv0{color:#a9b2c4}
+.wt-btn:hover{border-color:#8fcfb4; background:#f2faf6}
+.wt-btn.lv0{color:#7d9489}
 .wt-btn.lv1{background:#f4f6fa; border-style:solid; border-color:#dee4ef; color:#5c6b80}
 .wt-btn.lv2{background:#eef2fb; border-style:solid; border-color:#d3ddf0; color:#4a5a7a}
 .wt-btn.lv3{background:#e6edfc; border-style:solid; border-color:#c3d3ef; color:#33508f}
@@ -3835,7 +3841,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.3.26</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.3.27</span></h1>
       <!-- v3.3.22 : 제목 아래 안내 문구('쓸 모드를 고르세요…') 삭제 — 첫 화면을 더 깔끔하게 (여백은 .m3-mode-inner gap:26px 그대로) -->
     </div>
     <div class="m3-cards">
@@ -4588,7 +4594,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
               <th>봉사활동1</th>
               <th>봉사활동2</th>
               <th>봉사활동3</th>
-              <th class="wt-th">가중치</th>
+              <th class="wt-th">생기부<br>가중치</th>
             </tr>
           </thead>
           <tbody id="rosterBody"></tbody>
@@ -5593,7 +5599,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-08 v3.3.26';
+var APP_VERSION = '2026-12-08 v3.3.27';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
@@ -6288,8 +6294,8 @@ function wtCellHtml(no){
   var cls = 'wt-btn lv' + o.w + (o.wr ? ' hasnote' : '');
   return '<td class="role-cell wt-cell"><button type="button" class="' + cls + '" data-rwt="' + no + '"'
     + ' aria-pressed="' + (o.w ? 'true' : 'false') + '"'
-    + ' aria-label="' + esc((studentByNo(no) ? studentByNo(no).name : no + '번') + ' 가중치 ' + roleWLabel(o.w)) + '"'
-    + ' title="' + esc('가중치' + (o.w ? ' ' + ROLE_WT_LABEL[o.w] : '') + (o.wr ? (' · 사유: ' + o.wr) : '')
+    + ' aria-label="' + esc((studentByNo(no) ? studentByNo(no).name : no + '번') + ' 생기부 가중치 ' + roleWLabel(o.w)) + '"'
+    + ' title="' + esc('생기부 가중치' + (o.w ? ' ' + ROLE_WT_LABEL[o.w] : '') + (o.wr ? (' · 사유: ' + o.wr) : '')
       + ' — 눌러서 최상·상·중·하·최하와 사유를 고릅니다') + '">'
     + '<span class="rl">' + esc(roleWLabel(o.w) || '가중치') + '</span>'
     + (o.wr ? '<span class="nt" aria-hidden="true">📝</span>' : '')
@@ -15689,7 +15695,7 @@ var HELP = {
       '<p>기간 오른쪽 <b>💾 저장/내보내기</b> 버튼으로 바로 저장·내보내기할 수 있습니다.</p>' +
       '<h3>③ 학생 정보 · 담당 역할</h3>' +
       '<p>역할 칸은 <b>학급역할 · 봉사활동1 · 봉사활동2 · 봉사활동3</b> 네 개입니다. 칸을 누르면 역할 목록과 설명이 뜹니다.</p>' +
-      '<p>맨 오른쪽 <b>가중치</b> 칸은 칸을 누르면 <b>최상 · 상 · 중 · 하 · 최하</b>와 <b>관찰 사유</b>를 적는 팝업이 열립니다. 같은 단계를 다시 누르면 해제되고, 사유를 적으면 칸에 <b>📝</b>가 붙습니다. 저장한 가중치·사유는 <b>구글 시트 [자리 및 역할 기록]의 가중치 · 가중치사유 열</b>로 함께 저장됩니다.</p>' +
+      '<p>맨 오른쪽 <b>생기부 가중치</b> 칸은 앞의 역할 칸과 달리 <b>민트색</b>으로 구분해 두었습니다. 칸을 누르면 <b>최상 · 상 · 중 · 하 · 최하</b>와 <b>관찰 사유</b>를 적는 팝업이 열립니다. 같은 단계를 다시 누르면 해제되고, 사유를 적으면 칸에 <b>📝</b>가 붙습니다. 저장한 가중치·사유는 <b>구글 시트 [자리 및 역할 기록]의 가중치 · 가중치사유 열</b>로 함께 저장됩니다.</p>' +
       '<p>자치회장·부회장은 <b>이름 앞에 세로로</b> 회장/부회장 글자가 붙고, 자리 배치도에서는 <b>이름 위에</b> 배지가 보입니다.</p>' +
       '<h3>④ 저장/내보내기</h3>' +
       '<p>좌석 배치도 카드의 <b>적용 일자 줄 오른쪽</b>에 있는 <b>💾 저장/내보내기</b>를 누르면 <b>왼쪽에 학생 정보, 오른쪽에 자리 배치도</b>를 놓은 A4 가로 1장 미리보기가 열립니다. 역할은 <b>학급역할과 봉사활동1</b>(최대 2개) 인쇄됩니다.</p>' +
