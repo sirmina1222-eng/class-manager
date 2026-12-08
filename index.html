@@ -7812,6 +7812,17 @@ function seatRoleSave(){
   }
   var recs = seatRoleRecords();
   if(!recs.length) return;
+  /* v3.3.26 : Apps Script가 v3.0.10보다 예전이면 시트로 보내지 않는다.
+     예전 스크립트는 '자리 및 역할 기록'을 18열 기준으로만 알아, 보내면 예전 줄의 열이 어긋난다.
+     (PDF는 그대로 저장되고, 안내만 남긴다) */
+  var need = '3.0.10';
+  if(sync.ver && !scriptAtLeast(sync.ver, need)){
+    var vhint = 'Apps Script가 v' + sync.ver + '입니다. 담당역할 가중치를 시트로 보내려면 v' + need + '으로 올려 주세요. '
+      + '(교사관리 → 🧩 Apps Script 코드 보기/복사 → 붙여넣고 새 버전으로 배포 → setupAll() → 연결 테스트)';
+    docSaveNote(docSaveHead() + '<br><b>' + esc(vhint) + '</b>', 'err');
+    toast(vhint, 7600);
+    return;
+  }
   var keys = recs.map(function(r){ return String(r['키']); });
   var p = seatRolePeriod();
   var head = docSaveHead() + '<span class="doc-note-sub"> · 적용 기간 ' + esc(seatRolePeriodText(p)) +
@@ -13560,6 +13571,8 @@ var sync = {
   lastAt:0, lastOk:false, lastErr:'',
   /* v3.3.10 : 마지막 자동 동기화 시각 — 1시간이 지났는지 견주는 기준 */
   lastAutoAt:0,
+  /* v3.3.26 : 연결 테스트·저장 응답에서 확인한 Apps Script 버전 (시트 열이 맞는지 견줄 때 쓴다) */
+  ver:'',
   sending:false, ready:false, timer:null, booted:false
 };
 var SYNC_AUTO_EVERY = 3600000;      /* 1시간 */
@@ -13586,6 +13599,7 @@ function syncLoad(){
         sync.lastOk = !!o.lastOk;
         sync.lastErr = String(o.lastErr || '');
         sync.lastAutoAt = +o.lastAutoAt || 0;
+        sync.ver = String(o.ver || '');
       }
     }
   }catch(e){}
@@ -13597,7 +13611,7 @@ function syncSave(){
       url:sync.url, token:sync.token, auto:sync.auto,
       queue:sync.queue, base:sync.base,
       lastAt:sync.lastAt, lastOk:sync.lastOk, lastErr:sync.lastErr,
-      lastAutoAt:sync.lastAutoAt
+      lastAutoAt:sync.lastAutoAt, ver:sync.ver
     }));
   }catch(e){}
 }
@@ -13839,6 +13853,7 @@ function syncPost(type, records){
     var j;
     try{ j = JSON.parse(txt); }catch(e){ throw new Error('응답을 해석하지 못했습니다. 웹앱 배포 주소인지 확인해 주세요.'); }
     if(!j.ok) throw new Error(j.error || '시트 저장에 실패했습니다.');
+    if(j.version) sync.ver = String(j.version);
     return j;
   });
 }
@@ -13957,9 +13972,14 @@ function syncTest(){
     sync.lastOk = true; sync.lastAt = Date.now(); sync.lastErr = '';
     syncSave(); syncRenderStatus();
     var sheets = (j.sheets || []).join(' · ');
+    if(j.version) sync.ver = String(j.version);
     var fresh = scriptAtLeast(j.version, '2.9');
+    /* v3.3.26 : '자리 및 역할 기록'이 19열(가중치·가중치사유)이 되었으므로 버전을 함께 알린다 */
+    var seatOk = !j.version || scriptAtLeast(j.version, '3.0.10');
     if(!fresh){
       toast('연결은 되었지만 Apps Script가 v' + j.version + '입니다. 자리 및 역할 기록·생활지도 누계·시트 기록 초기화를 쓰려면 최신(v' + SCRIPT_VERSION + ') 코드로 업데이트해 주세요.', 6200);
+    } else if(!seatOk){
+      toast('연결되었습니다 · Apps Script v' + j.version + '. 담당역할 가중치를 시트로 보내려면 v3.0.10으로 올려 주세요. (지금은 시트로 보내지 않습니다)', 6800);
     } else {
       toast('연결되었습니다 · Apps Script v' + (j.version || '?') + (sheets ? ' · ' + sheets : ''), 2600);
     }
