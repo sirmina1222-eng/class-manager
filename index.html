@@ -2120,107 +2120,6 @@ body.is-locked{overflow:hidden}
 .m3-err{background:#fff5f5; border:1px solid #f2c9c9; color:#b42318; border-radius:12px; padding:10px 12px; font-size:13px; font-weight:700; line-height:1.6; margin-top:8px}
 .m3-err[hidden]{display:none !important}
 
-/* ---------- v3.3.29 : 생활규정 조항 보기 — PAPS 도움자료와 같은 전면 페이저 ----------
-   v3.3.23 의 가운데 팝업(.m3-rule-modal)은 없앴다. 화면을 꽉 채우고 100dvh · 안전영역(노치)을 따른다. */
-.m3-hl{background:#ffe6a3; color:inherit; border-radius:3px; padding:0 1px; box-shadow:inset 0 -2px 0 #f0b429}
-.rv-guide{
-  padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right))
-          max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));
-}
-.rv-guide .pg-card{height:min(100%,calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
-.rv-tt b,.rv-tt span{display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.rv-modes{display:flex; flex:0 0 auto; border:1px solid #35456a; border-radius:10px; overflow:hidden; background:#16213a}
-.rv-modes button{min-height:36px; padding:0 12px; font-size:12.5px; font-weight:900; color:#9fb0d0}
-.rv-modes button+button{border-left:1px solid #2a3a5c}
-.rv-modes button.on{background:#3b5bdb; color:#fff}
-.rv-body{touch-action:pan-x pan-y; overscroll-behavior:contain}
-#rvStage{position:relative}
-.rv-stage{display:block; width:100%; min-width:100%; min-height:100%}
-.rv-body.is-pdf .rv-stage{display:flex; align-items:flex-start; justify-content:center; width:max-content; min-width:100%}
-.rv-paper{max-width:900px; margin:0 auto}
-.rv-paper .m3-doc{box-shadow:none; border-color:#dfe6f5}
-.rv-paper .m3-artbtn,.rv-paper .m3-secbtn{margin:4px 0}
-/* 글자 확대 — 글자 크기만 키우고 줄은 화면 폭에 맞춰 다시 흐른다 */
-#rvPaper{--rvz:1}
-#rvPaper .m3-crumb{font-size:calc(11.5px * var(--rvz))}
-#rvPaper .m3-doc-head h2{font-size:calc(20px * var(--rvz))}
-#rvPaper .m3-tag{font-size:calc(11.5px * var(--rvz))}
-#rvPaper .m3-body p.m3-l0{font-size:calc(15px * var(--rvz))}
-#rvPaper .m3-body p.m3-l1{font-size:calc(14.5px * var(--rvz))}
-#rvPaper .m3-body p.m3-l2{font-size:calc(14px * var(--rvz)); padding-left:calc(18px * var(--rvz))}
-#rvPaper .m3-body p.m3-l3{font-size:calc(13.6px * var(--rvz)); padding-left:calc(36px * var(--rvz))}
-#rvPaper .m3-body p.m3-l10{font-size:calc(13.2px * var(--rvz))}
-#rvPaper .m3-body p.m3-l9{font-size:calc(13px * var(--rvz))}
-#rvPaper .rl-tbl{font-size:calc(12.3px * var(--rvz))}
-#rvPaper .rl-tbl thead th{font-size:calc(12px * var(--rvz))}
-#rvPaper .m3-artbtn{font-size:calc(13px * var(--rvz))}
-#rvPaper .m3-artbtn .m3-no{min-width:calc(52px * var(--rvz))}
-#rvCanvas{display:block; border-radius:4px; background:#fff; box-shadow:0 10px 30px rgba(0,0,0,.45)}
-#rvCanvas[hidden]{display:none !important}
-.rv-load{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-  color:#c7d4ee; font-size:13px; font-weight:800; background:rgba(11,18,32,.55)}
-.rv-load[hidden]{display:none !important}
-.rv-need{max-width:470px; margin:auto; text-align:center; color:#9fb0d0; font-size:13px; line-height:1.75; padding:26px 16px}
-.rv-need .ic{font-size:38px; line-height:1; margin-bottom:10px}
-.rv-need b{display:block; font-size:15.5px; font-weight:900; color:#eaf0ff; margin-bottom:7px}
-.rv-need p{margin:0 0 6px}
-.rv-need .nm{display:block; margin:0 0 14px; font-size:12px; font-weight:800; color:#8fa4cc; word-break:break-all}
-.rv-need .hint{display:block; margin-top:12px; font-size:11.5px; color:#7f92b8}
-.rv-need[hidden]{display:none !important}
-@media (max-width:700px){
-  .rv-guide{padding:0}
-  .rv-guide .pg-card{height:100dvh; border-radius:0}
-  .rv-guide .pg-head{padding-top:calc(9px + env(safe-area-inset-top)); gap:7px}
-  .rv-guide .pg-bar{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
-  .rv-guide .pg-ic{display:none}
-  .rv-guide .pg-tool{padding:0 8px; font-size:11.5px}
-  .rv-guide .pg-tool.sq{min-width:34px; padding:0 6px}
-  .rv-guide .pg-tool .lb{display:none}
-  .rv-guide .pg-num{min-width:56px; font-size:12px}
-  .rv-guide .pg-zoom{min-width:42px; font-size:11.5px}
-  .rv-modes button{min-height:34px; padding:0 9px; font-size:11.5px}
-  .rv-paper .m3-doc{padding:14px 12px 20px; border-radius:0; border:0}
-  #rvPaper .m3-doc-head h2{font-size:calc(18px * var(--rvz))}
-}
-
-/* ---------- v3.3.29 : 미리보기 줄(도크) — 쪽 썸네일 · 조 칩 · 파일 목록을 한 자리에 ---------- */
-.m3-dock{position:relative; flex:0 0 auto; background:#101a2c; border-top:1px solid #1d2842; max-height:64px}
-.m3-dock .pg-strip{display:flex; padding:4px 34px 4px 8px}
-.m3-dock.collapsed .pg-strip,.m3-dock.collapsed .dock-x{display:none}
-.m3-dock .dock-x{
-  position:absolute; top:3px; right:3px; z-index:2; width:26px; height:24px; border-radius:7px;
-  border:1px solid #2a3a5c; background:rgba(20,29,49,.9); color:#c7d4ee; font-size:12px; font-weight:900; line-height:1;
-}
-.m3-dock .dock-x:hover{background:#25355a}
-.m3-dock .dock-open{
-  display:none; width:100%; height:26px; align-items:center; justify-content:center; gap:5px;
-  font-size:11.5px; font-weight:800; color:#9fb0d0; background:none;
-}
-.m3-dock .dock-open:hover{color:#dbe5ff}
-.m3-dock.collapsed .dock-open{display:flex}
-/* 쪽 썸네일 */
-.m3-thumbs .pg-th{width:40px; height:52px; background:#1c2740}
-.m3-thumbs .pg-th img{width:100%; height:100%; object-fit:contain; background:#fff}
-.m3-thumbs .pg-th .n{right:1px; bottom:1px; font-size:9px; padding:0 2px}
-.m3-thumbs .pg-th.th-load img{opacity:0}
-/* 조 칩 */
-.m3-chips{gap:5px}
-.m3-chips .pg-th{
-  width:auto; min-width:66px; max-width:132px; height:44px; padding:3px 7px;
-  display:flex; flex-direction:column; justify-content:center; gap:1px; text-align:left; overflow:hidden;
-}
-.m3-chips .pg-th .cn{display:block; font-size:10.5px; font-weight:900; color:#cfe0ff; line-height:1.2}
-.m3-chips .pg-th .ct{display:block; font-size:9.5px; font-weight:700; color:#8fa4cc; line-height:1.2;
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:118px}
-.m3-chips .pg-th.on .cn{color:#fff}
-.m3-chips .pg-th.on .ct{color:#c7d4ee}
-@media (max-width:700px){
-  .m3-dock{max-height:58px}
-  .m3-thumbs .pg-th{width:36px; height:46px}
-  .m3-chips .pg-th{height:40px; min-width:60px}
-  .m3-chips .pg-th .ct{max-width:96px}
-}
-
 /* 서식 설정 (학교명·연도) */
 .m3-formset{
   display:flex; align-items:center; gap:10px; flex-wrap:wrap; max-width:1000px; margin:0 auto 14px;
@@ -3392,6 +3291,107 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   .eh-fmain .nm{max-width:118px}
 }
 
+
+/* ---------- v3.3.29 : 생활규정 조항 보기 — PAPS 도움자료와 같은 전면 페이저 ----------
+   v3.3.23 의 가운데 팝업(.m3-rule-modal)은 없앴다. 화면을 꽉 채우고 100dvh · 안전영역(노치)을 따른다. */
+.m3-hl{background:#ffe6a3; color:inherit; border-radius:3px; padding:0 1px; box-shadow:inset 0 -2px 0 #f0b429}
+.rv-guide{
+  padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right))
+          max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));
+}
+.rv-guide .pg-card{height:min(100%,calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
+.rv-tt b,.rv-tt span{display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.rv-modes{display:flex; flex:0 0 auto; border:1px solid #35456a; border-radius:10px; overflow:hidden; background:#16213a}
+.rv-modes button{min-height:36px; padding:0 12px; font-size:12.5px; font-weight:900; color:#9fb0d0}
+.rv-modes button+button{border-left:1px solid #2a3a5c}
+.rv-modes button.on{background:#3b5bdb; color:#fff}
+.rv-body{touch-action:pan-x pan-y; overscroll-behavior:contain}
+#rvStage{position:relative}
+.rv-stage{display:block; width:100%; min-width:100%; min-height:100%}
+.rv-body.is-pdf .rv-stage{display:flex; align-items:flex-start; justify-content:center; width:max-content; min-width:100%}
+.rv-paper{max-width:900px; margin:0 auto}
+.rv-paper .m3-doc{box-shadow:none; border-color:#dfe6f5}
+.rv-paper .m3-artbtn,.rv-paper .m3-secbtn{margin:4px 0}
+/* 글자 확대 — 글자 크기만 키우고 줄은 화면 폭에 맞춰 다시 흐른다 */
+#rvPaper{--rvz:1}
+#rvPaper .m3-crumb{font-size:calc(11.5px * var(--rvz))}
+#rvPaper .m3-doc-head h2{font-size:calc(20px * var(--rvz))}
+#rvPaper .m3-tag{font-size:calc(11.5px * var(--rvz))}
+#rvPaper .m3-body p.m3-l0{font-size:calc(15px * var(--rvz))}
+#rvPaper .m3-body p.m3-l1{font-size:calc(14.5px * var(--rvz))}
+#rvPaper .m3-body p.m3-l2{font-size:calc(14px * var(--rvz)); padding-left:calc(18px * var(--rvz))}
+#rvPaper .m3-body p.m3-l3{font-size:calc(13.6px * var(--rvz)); padding-left:calc(36px * var(--rvz))}
+#rvPaper .m3-body p.m3-l10{font-size:calc(13.2px * var(--rvz))}
+#rvPaper .m3-body p.m3-l9{font-size:calc(13px * var(--rvz))}
+#rvPaper .rl-tbl{font-size:calc(12.3px * var(--rvz))}
+#rvPaper .rl-tbl thead th{font-size:calc(12px * var(--rvz))}
+#rvPaper .m3-artbtn{font-size:calc(13px * var(--rvz))}
+#rvPaper .m3-artbtn .m3-no{min-width:calc(52px * var(--rvz))}
+#rvCanvas{display:block; border-radius:4px; background:#fff; box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#rvCanvas[hidden]{display:none !important}
+.rv-load{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  color:#c7d4ee; font-size:13px; font-weight:800; background:rgba(11,18,32,.55)}
+.rv-load[hidden]{display:none !important}
+.rv-need{max-width:470px; margin:auto; text-align:center; color:#9fb0d0; font-size:13px; line-height:1.75; padding:26px 16px}
+.rv-need .ic{font-size:38px; line-height:1; margin-bottom:10px}
+.rv-need b{display:block; font-size:15.5px; font-weight:900; color:#eaf0ff; margin-bottom:7px}
+.rv-need p{margin:0 0 6px}
+.rv-need .nm{display:block; margin:0 0 14px; font-size:12px; font-weight:800; color:#8fa4cc; word-break:break-all}
+.rv-need .hint{display:block; margin-top:12px; font-size:11.5px; color:#7f92b8}
+.rv-need[hidden]{display:none !important}
+@media (max-width:700px){
+  .rv-guide{padding:0}
+  .rv-guide .pg-card{height:100dvh; border-radius:0}
+  .rv-guide .pg-head{padding-top:calc(9px + env(safe-area-inset-top)); gap:7px}
+  .rv-guide .pg-bar{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  .rv-guide .pg-ic{display:none}
+  .rv-guide .pg-tool{padding:0 8px; font-size:11.5px}
+  .rv-guide .pg-tool.sq{min-width:34px; padding:0 6px}
+  .rv-guide .pg-tool .lb{display:none}
+  .rv-guide .pg-num{min-width:56px; font-size:12px}
+  .rv-guide .pg-zoom{min-width:42px; font-size:11.5px}
+  .rv-modes button{min-height:34px; padding:0 9px; font-size:11.5px}
+  .rv-paper .m3-doc{padding:14px 12px 20px; border-radius:0; border:0}
+  #rvPaper .m3-doc-head h2{font-size:calc(18px * var(--rvz))}
+}
+
+/* ---------- v3.3.29 : 미리보기 줄(도크) — 쪽 썸네일 · 조 칩 · 파일 목록을 한 자리에 ---------- */
+.m3-dock{position:relative; flex:0 0 auto; background:#101a2c; border-top:1px solid #1d2842; max-height:64px}
+.m3-dock .pg-strip{display:flex; padding:4px 34px 4px 8px}
+.m3-dock.collapsed .pg-strip,.m3-dock.collapsed .dock-x{display:none}
+.m3-dock .dock-x{
+  position:absolute; top:3px; right:3px; z-index:2; width:26px; height:24px; border-radius:7px;
+  border:1px solid #2a3a5c; background:rgba(20,29,49,.9); color:#c7d4ee; font-size:12px; font-weight:900; line-height:1;
+}
+.m3-dock .dock-x:hover{background:#25355a}
+.m3-dock .dock-open{
+  display:none; width:100%; height:26px; align-items:center; justify-content:center; gap:5px;
+  font-size:11.5px; font-weight:800; color:#9fb0d0; background:none;
+}
+.m3-dock .dock-open:hover{color:#dbe5ff}
+.m3-dock.collapsed .dock-open{display:flex}
+/* 쪽 썸네일 */
+.m3-thumbs .pg-th{width:40px; height:52px; background:#1c2740}
+.m3-thumbs .pg-th img{width:100%; height:100%; object-fit:contain; background:#fff}
+.m3-thumbs .pg-th .n{right:1px; bottom:1px; font-size:9px; padding:0 2px}
+.m3-thumbs .pg-th.th-load img{opacity:0}
+/* 조 칩 */
+.m3-chips{gap:5px}
+.m3-chips .pg-th{
+  width:auto; min-width:66px; max-width:132px; height:44px; padding:3px 7px;
+  display:flex; flex-direction:column; justify-content:center; gap:1px; text-align:left; overflow:hidden;
+}
+.m3-chips .pg-th .cn{display:block; font-size:10.5px; font-weight:900; color:#cfe0ff; line-height:1.2}
+.m3-chips .pg-th .ct{display:block; font-size:9.5px; font-weight:700; color:#8fa4cc; line-height:1.2;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:118px}
+.m3-chips .pg-th.on .cn{color:#fff}
+.m3-chips .pg-th.on .ct{color:#c7d4ee}
+@media (max-width:700px){
+  .m3-dock{max-height:58px}
+  .m3-thumbs .pg-th{width:36px; height:46px}
+  .m3-chips .pg-th{height:40px; min-width:60px}
+  .m3-chips .pg-th .ct{max-width:96px}
+}
 
 /* ============================================================
    v3.2.0 : 수업 과정 → 시간표 (교사 6열 · 월~금 7교시)
@@ -20420,7 +20420,7 @@ var M3Thumbs = (function () {
     if (!total) {
       html.push('<div class="m3-empty">' + (q ? '‘' + esc(q) + '’에 맞는 조항이 없습니다.<br>조 번호(예: 51)나 낱말(예: 재심)로 찾아보세요.' : '이 범위에 해당하는 조가 없습니다.<br>위의 범위를 바꿔 보세요.') + '</div>');
     } else {
-      html.push('<div class="m3-mapfoot">목차 ' + total + '개 조' + (q ? ' · 검색 결과' : '') + ' · 항목을 누르면 전체 내용이 팝업으로 열립니다</div>');
+      html.push('<div class="m3-mapfoot">목차 ' + total + '개 조' + (q ? ' · 검색 결과' : '') + ' · 항목을 누르면 전면 페이저로 열립니다</div>');
     }
     S.mapArts = shown;
     box.innerHTML = html.join('');
