@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.3.28</title>
+<title>학급관리 v3.3.29</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -1229,6 +1229,14 @@ iframe.preview{position:absolute;top:0;left:0;border:0;background:#fff;box-shado
 }
 
 /* ============================================================
+   v3.3.29 : 생활지도 → 생활규정 — 조항 보기를 PAPS 도움자료식 전면 페이저로
+             · 목차에서 조항을 누르면 화면을 꽉 채운 카드에서 한 조씩 (이전/다음 · 쪽 표시 · 닫기)
+             · 글자 확대·축소·화면 맞춤(글자 크기 기준) · 두 손가락 확대 · 좌우로 밀어 넘기기
+             · 100dvh · 안전영역(노치) 기준이라 모바일 주소창 때문에 위아래가 잘리지 않는다
+             · 글자/원문 토글 — 첨부한 PDF의 쪽을 pdf.js로 그려 넘겨 본다(기기에 저장된 파일에서만)
+             · 아래 미리보기 줄 — 글자에서는 조 칩, 원문에서는 쪽 썸네일(보이는 쪽만 그리는 지연 렌더)
+             · 이미 저장된 사용자는 원문을 처음 열 때 같은 PDF를 한 번 더 첨부(글자 맵은 그대로)
+           수업 과정 → 평가 → 도움자료 — 첨부한 PDF 아래에 쪽 미리보기 줄(기본), ▦ 목록은 파일 목록
    v3.3.28 : 담임모드 → 조회 → 담당역할 → 봉사활동 목록의 '급식 도우미' 부여 시간을
              '학기당 5시간' → '학기당 4시간'으로 (다른 역할의 시간은 그대로)
    v3.3.26 : 담임모드 → 담당역할
@@ -2112,40 +2120,105 @@ body.is-locked{overflow:hidden}
 .m3-err{background:#fff5f5; border:1px solid #f2c9c9; color:#b42318; border-radius:12px; padding:10px 12px; font-size:13px; font-weight:700; line-height:1.6; margin-top:8px}
 .m3-err[hidden]{display:none !important}
 
-/* ---------- v3.3.23 : 생활규정 조항 내용 팝업 (목차가 화면 끝까지 펼쳐지는 대신 크게 띄워 읽는다) ---------- */
-.m3-rule-modal{position:fixed; inset:0; z-index:970; display:flex; align-items:center; justify-content:center; padding:22px; background:rgba(16,24,40,.52)}
-.m3-rule-modal[hidden]{display:none !important}
-.m3-rm-card{
-  width:min(960px,100%); max-height:calc(100vh - 44px); display:flex; flex-direction:column;
-  background:#fff; border-radius:16px; overflow:hidden; box-shadow:0 22px 60px rgba(12,22,48,.36);
-}
-.m3-rm-head{flex:0 0 auto; display:flex; align-items:center; gap:8px; padding:9px 12px; background:#fbfcff; border-bottom:1px solid #e3e9f4}
-.m3-rm-nav{display:flex; align-items:center; gap:6px; min-width:0}
-.m3-rm-btn{
-  display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:0 13px;
-  border-radius:10px; border:1px solid #d6dded; background:#fff; font-size:12.5px; font-weight:800; color:#3d4a63;
-}
-.m3-rm-btn:hover:not(:disabled){background:#f2f6ff; border-color:#bccaf0; color:#2f49ad}
-.m3-rm-btn:disabled{opacity:.38}
-.m3-rm-pos{min-width:72px; text-align:center; font-size:12px; font-weight:800; color:#8a94a8}
-.m3-rm-close{
-  margin-left:auto; flex:0 0 auto; width:44px; height:44px; border-radius:12px; background:#eef2fb;
-  color:#4a5468; font-size:19px; font-weight:900; line-height:1;
-}
-.m3-rm-close:hover{background:#e2e9f8; color:#1c2434}
-.m3-rm-body{flex:1 1 auto; min-height:0; overflow:auto; padding:16px 18px 28px; background:#f7f9fd; -webkit-overflow-scrolling:touch; overscroll-behavior:contain}
-.m3-rm-body .m3-doc{max-width:none; margin:0; box-shadow:none}
-.m3-rm-body .m3-secbtn{margin:6px 0}
-.m3-rm-body .m3-artbtn{border:1px solid #e6ecf8; background:#fff; margin:4px 0}
-.m3-rm-body .m3-artbtn:hover{background:#f5f8ff; border-color:#cbd8f2}
+/* ---------- v3.3.29 : 생활규정 조항 보기 — PAPS 도움자료와 같은 전면 페이저 ----------
+   v3.3.23 의 가운데 팝업(.m3-rule-modal)은 없앴다. 화면을 꽉 채우고 100dvh · 안전영역(노치)을 따른다. */
 .m3-hl{background:#ffe6a3; color:inherit; border-radius:3px; padding:0 1px; box-shadow:inset 0 -2px 0 #f0b429}
+.rv-guide{
+  padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right))
+          max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));
+}
+.rv-guide .pg-card{height:min(100%,calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
+.rv-tt b,.rv-tt span{display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.rv-modes{display:flex; flex:0 0 auto; border:1px solid #35456a; border-radius:10px; overflow:hidden; background:#16213a}
+.rv-modes button{min-height:36px; padding:0 12px; font-size:12.5px; font-weight:900; color:#9fb0d0}
+.rv-modes button+button{border-left:1px solid #2a3a5c}
+.rv-modes button.on{background:#3b5bdb; color:#fff}
+.rv-body{touch-action:pan-x pan-y; overscroll-behavior:contain}
+#rvStage{position:relative}
+.rv-stage{display:block; width:100%; min-width:100%; min-height:100%}
+.rv-body.is-pdf .rv-stage{display:flex; align-items:flex-start; justify-content:center; width:max-content; min-width:100%}
+.rv-paper{max-width:900px; margin:0 auto}
+.rv-paper .m3-doc{box-shadow:none; border-color:#dfe6f5}
+.rv-paper .m3-artbtn,.rv-paper .m3-secbtn{margin:4px 0}
+/* 글자 확대 — 글자 크기만 키우고 줄은 화면 폭에 맞춰 다시 흐른다 */
+#rvPaper{--rvz:1}
+#rvPaper .m3-crumb{font-size:calc(11.5px * var(--rvz))}
+#rvPaper .m3-doc-head h2{font-size:calc(20px * var(--rvz))}
+#rvPaper .m3-tag{font-size:calc(11.5px * var(--rvz))}
+#rvPaper .m3-body p.m3-l0{font-size:calc(15px * var(--rvz))}
+#rvPaper .m3-body p.m3-l1{font-size:calc(14.5px * var(--rvz))}
+#rvPaper .m3-body p.m3-l2{font-size:calc(14px * var(--rvz)); padding-left:calc(18px * var(--rvz))}
+#rvPaper .m3-body p.m3-l3{font-size:calc(13.6px * var(--rvz)); padding-left:calc(36px * var(--rvz))}
+#rvPaper .m3-body p.m3-l10{font-size:calc(13.2px * var(--rvz))}
+#rvPaper .m3-body p.m3-l9{font-size:calc(13px * var(--rvz))}
+#rvPaper .rl-tbl{font-size:calc(12.3px * var(--rvz))}
+#rvPaper .rl-tbl thead th{font-size:calc(12px * var(--rvz))}
+#rvPaper .m3-artbtn{font-size:calc(13px * var(--rvz))}
+#rvPaper .m3-artbtn .m3-no{min-width:calc(52px * var(--rvz))}
+#rvCanvas{display:block; border-radius:4px; background:#fff; box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#rvCanvas[hidden]{display:none !important}
+.rv-load{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  color:#c7d4ee; font-size:13px; font-weight:800; background:rgba(11,18,32,.55)}
+.rv-load[hidden]{display:none !important}
+.rv-need{max-width:470px; margin:auto; text-align:center; color:#9fb0d0; font-size:13px; line-height:1.75; padding:26px 16px}
+.rv-need .ic{font-size:38px; line-height:1; margin-bottom:10px}
+.rv-need b{display:block; font-size:15.5px; font-weight:900; color:#eaf0ff; margin-bottom:7px}
+.rv-need p{margin:0 0 6px}
+.rv-need .nm{display:block; margin:0 0 14px; font-size:12px; font-weight:800; color:#8fa4cc; word-break:break-all}
+.rv-need .hint{display:block; margin-top:12px; font-size:11.5px; color:#7f92b8}
+.rv-need[hidden]{display:none !important}
 @media (max-width:700px){
-  .m3-rule-modal{padding:0; align-items:stretch}
-  .m3-rm-card{width:100%; max-height:none; height:100%; border-radius:0}
-  .m3-rm-body{padding:12px 12px 24px}
-  .m3-rm-body .m3-doc{padding:14px 12px 20px; border-radius:12px}
-  .m3-rm-btn{padding:0 10px; font-size:12px; min-height:38px}
-  .m3-rm-pos{min-width:58px; font-size:11.5px}
+  .rv-guide{padding:0}
+  .rv-guide .pg-card{height:100dvh; border-radius:0}
+  .rv-guide .pg-head{padding-top:calc(9px + env(safe-area-inset-top)); gap:7px}
+  .rv-guide .pg-bar{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  .rv-guide .pg-ic{display:none}
+  .rv-guide .pg-tool{padding:0 8px; font-size:11.5px}
+  .rv-guide .pg-tool.sq{min-width:34px; padding:0 6px}
+  .rv-guide .pg-tool .lb{display:none}
+  .rv-guide .pg-num{min-width:56px; font-size:12px}
+  .rv-guide .pg-zoom{min-width:42px; font-size:11.5px}
+  .rv-modes button{min-height:34px; padding:0 9px; font-size:11.5px}
+  .rv-paper .m3-doc{padding:14px 12px 20px; border-radius:0; border:0}
+  #rvPaper .m3-doc-head h2{font-size:calc(18px * var(--rvz))}
+}
+
+/* ---------- v3.3.29 : 미리보기 줄(도크) — 쪽 썸네일 · 조 칩 · 파일 목록을 한 자리에 ---------- */
+.m3-dock{position:relative; flex:0 0 auto; background:#101a2c; border-top:1px solid #1d2842; max-height:64px}
+.m3-dock .pg-strip{display:flex; padding:4px 34px 4px 8px}
+.m3-dock.collapsed .pg-strip,.m3-dock.collapsed .dock-x{display:none}
+.m3-dock .dock-x{
+  position:absolute; top:3px; right:3px; z-index:2; width:26px; height:24px; border-radius:7px;
+  border:1px solid #2a3a5c; background:rgba(20,29,49,.9); color:#c7d4ee; font-size:12px; font-weight:900; line-height:1;
+}
+.m3-dock .dock-x:hover{background:#25355a}
+.m3-dock .dock-open{
+  display:none; width:100%; height:26px; align-items:center; justify-content:center; gap:5px;
+  font-size:11.5px; font-weight:800; color:#9fb0d0; background:none;
+}
+.m3-dock .dock-open:hover{color:#dbe5ff}
+.m3-dock.collapsed .dock-open{display:flex}
+/* 쪽 썸네일 */
+.m3-thumbs .pg-th{width:40px; height:52px; background:#1c2740}
+.m3-thumbs .pg-th img{width:100%; height:100%; object-fit:contain; background:#fff}
+.m3-thumbs .pg-th .n{right:1px; bottom:1px; font-size:9px; padding:0 2px}
+.m3-thumbs .pg-th.th-load img{opacity:0}
+/* 조 칩 */
+.m3-chips{gap:5px}
+.m3-chips .pg-th{
+  width:auto; min-width:66px; max-width:132px; height:44px; padding:3px 7px;
+  display:flex; flex-direction:column; justify-content:center; gap:1px; text-align:left; overflow:hidden;
+}
+.m3-chips .pg-th .cn{display:block; font-size:10.5px; font-weight:900; color:#cfe0ff; line-height:1.2}
+.m3-chips .pg-th .ct{display:block; font-size:9.5px; font-weight:700; color:#8fa4cc; line-height:1.2;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:118px}
+.m3-chips .pg-th.on .cn{color:#fff}
+.m3-chips .pg-th.on .ct{color:#c7d4ee}
+@media (max-width:700px){
+  .m3-dock{max-height:58px}
+  .m3-thumbs .pg-th{width:36px; height:46px}
+  .m3-chips .pg-th{height:40px; min-width:60px}
+  .m3-chips .pg-th .ct{max-width:96px}
 }
 
 /* 서식 설정 (학교명·연도) */
@@ -3843,7 +3916,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.3.28</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.3.29</span></h1>
       <!-- v3.3.22 : 제목 아래 안내 문구('쓸 모드를 고르세요…') 삭제 — 첫 화면을 더 깔끔하게 (여백은 .m3-mode-inner gap:26px 그대로) -->
     </div>
     <div class="m3-cards">
@@ -3927,7 +4000,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
           <h3>생활규정 PDF를 첨부해 주세요</h3>
           <p>학교에서 받은 <b>학생생활규정 PDF</b>를 올리면 이 기기 안에서 글자를 읽어 <b>장 · 절 · 관 · 조</b> 구조로 참고 맵을 만듭니다. 인터넷 없이 동작하고, 파일은 밖으로 나가지 않습니다.</p>
           <button type="button" class="m3-attach" id="m3PickPdf">📎 생활규정 PDF 첨부</button>
-          <div class="m3-ndhint">여러 학교 규정에 쓸 수 있습니다 · 한 번 읽은 규정은 이 기기에 저장됩니다</div>
+          <div class="m3-ndhint">여러 학교 규정에 쓸 수 있습니다 · 글자와 원문(PDF 쪽 그림)이 이 기기에 저장됩니다</div>
         </div>
         <div class="m3-loading" id="m3DocLoading" hidden>
           <span class="m3-spin"></span><span id="m3DocLoadingTx">PDF를 읽는 중…</span>
@@ -3993,18 +4066,50 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   </div>
 </div>
 
-<!-- v3.3.23 : 생활규정 — 목차 항목을 누르면 조항 전체 내용이 이 팝업으로 크게 뜨다 -->
-<div class="m3-rule-modal" id="m3RuleModal" hidden>
-  <div class="m3-rm-card" role="dialog" aria-modal="true" aria-labelledby="m3RmTitle">
-    <div class="m3-rm-head">
-      <div class="m3-rm-nav">
-        <button type="button" class="m3-rm-btn" id="m3RmPrev">◀ 이전</button>
-        <span class="m3-rm-pos" id="m3RmPos">1 / 1</span>
-        <button type="button" class="m3-rm-btn" id="m3RmNext">다음 ▶</button>
+<!-- v3.3.29 : 생활규정 조항 보기 — PAPS 도움자료처럼 화면을 꽉 채운 전면 페이저 (v3.3.23 의 가운데 팝업을 대신한다) -->
+<div class="m3c-guide rv-guide" id="m3RuleView" hidden>
+  <div class="pg-card" role="dialog" aria-modal="true" aria-label="생활규정 조항 보기">
+    <div class="pg-head">
+      <span class="pg-ic" aria-hidden="true">📖</span>
+      <div class="pg-tt rv-tt"><b id="rvTitle">생활규정</b><span id="rvSub"></span></div>
+      <div class="rv-modes" role="tablist" aria-label="보기 방식">
+        <button type="button" data-rvmode="text" class="on" aria-pressed="true" title="규정 글자를 조항별로 크게 봅니다">글자</button>
+        <button type="button" data-rvmode="pdf" aria-pressed="false" title="첨부한 PDF의 쪽 그림을 그대로 봅니다">원문</button>
       </div>
-      <button type="button" class="m3-rm-close" id="m3RmClose" aria-label="닫기" title="닫기">✕</button>
+      <button type="button" class="pg-x" id="rvClose" aria-label="닫기" title="닫기">✕</button>
     </div>
-    <div class="m3-rm-body" id="m3RmBody"></div>
+    <div class="pg-bar">
+      <button type="button" class="pg-tool" id="rvPrev">◀<span class="lb"> 이전</span></button>
+      <span class="pg-num" id="rvPos">1 / 1</span>
+      <button type="button" class="pg-tool" id="rvNext"><span class="lb">다음 </span>▶</button>
+      <span class="pg-gap"></span>
+      <button type="button" class="pg-tool sq" id="rvZoomOut" aria-label="축소">−</button>
+      <span class="pg-zoom" id="rvZoomTxt">100%</span>
+      <button type="button" class="pg-tool sq" id="rvZoomIn" aria-label="확대">＋</button>
+      <button type="button" class="pg-tool" id="rvFit" title="글자·쪽을 화면에 맞춥니다">화면 맞춤</button>
+    </div>
+    <div class="pg-body rv-body" id="rvBody">
+      <div class="pg-stage rv-stage" id="rvStage">
+        <div class="rv-paper" id="rvPaper"></div>
+        <canvas id="rvCanvas" hidden></canvas>
+        <div class="rv-need" id="rvNeed" hidden>
+          <div class="ic">📄</div>
+          <b>원문 보기에는 PDF 파일이 한 번 더 필요합니다</b>
+          <p>이 기기에는 지금 <b>글자</b>만 저장되어 있어요. 첨부했던 것과 <b>같은 PDF</b>를 한 번 더 골라 주세요.</p>
+          <span class="nm" id="rvNeedName"></span>
+          <button type="button" class="pg-tool" id="rvNeedAdd">📎 다시 첨부</button>
+          <span class="hint">글자 맵(목차·검색)은 그대로 두고, 원문 쪽 그림만 저장합니다.</span>
+        </div>
+        <div class="rv-load" id="rvLoad" hidden>PDF를 읽는 중…</div>
+      </div>
+    </div>
+    <div class="m3-dock" id="rvDock">
+      <div class="pg-strip m3-thumbs" id="rvThumbs" aria-label="원문 쪽 미리보기" hidden></div>
+      <div class="pg-strip m3-chips" id="rvChips" aria-label="조 미리보기" hidden></div>
+      <button type="button" class="dock-x" id="rvDockX" aria-label="미리보기 접기" title="미리보기 접기">▾</button>
+      <button type="button" class="dock-open" id="rvDockOpen" title="미리보기 펴기">▴ 미리보기</button>
+    </div>
+    <input type="file" id="rvFile" accept="application/pdf,.pdf" hidden>
   </div>
 </div>
 
@@ -4086,7 +4191,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
       <span class="pg-ic" aria-hidden="true">📖</span>
       <div class="pg-tt"><b>평가 도움자료</b><span id="ehSub">PDF를 첨부해 넘겨 보세요</span></div>
       <button type="button" class="pg-tool" id="ehAddBtn" title="평가 도움자료 PDF를 첨부합니다 (여러 개를 한 번에 고를 수 있습니다)">📎 PDF 첨부</button>
-      <button type="button" class="pg-tool" id="ehListBtn" aria-pressed="false" title="첨부한 PDF 목록 보기/접기">▦ 목록</button>
+      <button type="button" class="pg-tool" id="ehListBtn" aria-pressed="false" title="첨부한 PDF 목록 보기">▦ 목록</button>
       <button type="button" class="pg-x" id="ehClose" aria-label="닫기">✕</button>
     </div>
     <div class="pg-bar">
@@ -4112,7 +4217,13 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
         <div class="eh-load" id="ehLoading" hidden>PDF를 읽는 중…</div>
       </div>
     </div>
-    <div class="pg-strip eh-strip" id="ehStrip" aria-label="첨부한 PDF 목록"></div>
+    <!-- v3.3.29 : 아래 미리보기 줄 — 기본은 지금 PDF의 쪽 썸네일, ▦ 목록을 누르면 첨부 파일 목록 -->
+    <div class="m3-dock" id="ehDock">
+      <div class="pg-strip m3-thumbs" id="ehThumbs" aria-label="쪽 미리보기" hidden></div>
+      <div class="pg-strip eh-strip" id="ehStrip" aria-label="첨부한 PDF 목록" hidden></div>
+      <button type="button" class="dock-x" id="ehDockX" aria-label="미리보기 접기" title="미리보기 접기">▾</button>
+      <button type="button" class="dock-open" id="ehDockOpen" title="미리보기 펴기">▴ 쪽 미리보기</button>
+    </div>
     <input type="file" id="ehFile" accept="application/pdf,.pdf" multiple hidden>
   </div>
 </div>
@@ -5601,7 +5712,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-09 v3.3.28';
+var APP_VERSION = '2026-12-09 v3.3.29';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
@@ -19534,7 +19645,13 @@ var M3RULES = (function () {
   }
 
   function parse(text) {
-    var all = String(text).split('\f').join('\n').split('\n');
+    /* v3.3.29 : 쪽 번호도 함께 센다 — 원문 모드에서 그 조가 있는 PDF 쪽으로 바로 간다 */
+    var pagesArr = String(text).split('\f');
+    var all = [], pageOf = [];
+    for (var pp = 0; pp < pagesArr.length; pp++) {
+      var pl = String(pagesArr[pp]).split('\n');
+      for (var pq = 0; pq < pl.length; pq++) { all.push(pl[pq]); pageOf.push(pp + 1); }
+    }
     var chapters = [], groups = [], arts = [], byNo = {};
     var curChap = null, curSec = null, curGwan = null, cur = null;
     var gseq = 0;
@@ -19614,7 +19731,7 @@ var M3RULES = (function () {
           continue;
         }
         var g = groupFor();
-        cur = { no: no, title: title, group: g, lines: inline ? [inline] : [] };
+        cur = { no: no, title: title, group: g, page: pageOf[i] || 1, lines: inline ? [inline] : [] };
         arts.push(cur);
         byNo[no] = cur;
         if (g.articles.indexOf(no) < 0) g.articles.push(no);
@@ -19641,7 +19758,7 @@ var M3RULES = (function () {
         return { id: g.id, kind: g.kind, no: g.no, title: g.title, label: g.label, chapterLabel: g.chapterLabel || '', articles: g.articles };
       }),
       articles: arts.map(function (a) {
-        return { no: a.no, title: a.title, groupId: a.group.id, paras: a.paras };
+        return { no: a.no, title: a.title, groupId: a.group.id, page: a.page || 1, paras: a.paras };
       }),
       min: nos.length ? Math.min.apply(null, nos) : 0,
       max: nos.length ? Math.max.apply(null, nos) : 0,
@@ -19699,6 +19816,121 @@ var M3RULES = (function () {
 })();
 
 if (typeof module !== 'undefined') module.exports = M3RULES;
+
+</script>
+<script>
+/* ============================================================
+   v3.3.29 : 쪽 미리보기(썸네일) 줄
+   - pdf.js 문서(pdfjsLib.getDocument 결과)를 받아, 줄 안에 보이는 쪽만 그린다.
+     (IntersectionObserver → 화면 밖은 그리지 않고, 스크롤해서 다가오면 그린다)
+   - 한 번 그린 쪽은 data URL 로 캐시해 다시 그리지 않는다 (100쪽이어도 느려지지 않게).
+   - 저해상도(높이 50px 안팍)로만 그려 메모리를 적게 쓴다.
+   - 쓰는 곳: 생활규정 원문 페이저 · 수업 과정 평가 도움자료
+   ============================================================ */
+var M3Thumbs = (function () {
+  'use strict';
+
+  function create(opt) {
+    opt = opt || {};
+    var strip = opt.strip;
+    var onPick = opt.onPick || function () { };
+    var thumbH = +opt.h || 50;
+    var doc = null, count = 0, items = [], cache = {}, io = null, built = false;
+
+    if (!strip) return { build: function () { }, show: function () { }, clear: function () { } };
+
+    function reset() {
+      if (io) { try { io.disconnect(); } catch (e) { } io = null; }
+      strip.innerHTML = '';
+      items = []; cache = {}; count = 0; built = false; doc = null;
+    }
+
+    function renderThumb(n) {
+      var b = items[n - 1];
+      if (!doc || !b) return;
+      var img = b.querySelector('img');
+      if (cache[n]) { if (img && img.getAttribute('src') !== cache[n]) img.src = cache[n]; b.classList.remove('th-load'); return; }
+      if (b.getAttribute('data-busy') === '1') return;
+      b.setAttribute('data-busy', '1');
+      doc.getPage(n).then(function (page) {
+        var base = page.getViewport({ scale: 1, rotation: 0 });
+        var scale = thumbH / Math.max(1, base.height);
+        var vp = page.getViewport({ scale: Math.max(0.02, scale), rotation: 0 });
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.floor(vp.width));
+        c.height = Math.max(1, Math.floor(vp.height));
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, c.width, c.height);
+        return page.render({ canvasContext: ctx, viewport: vp }).promise.then(function () {
+          var url = '';
+          try { url = c.toDataURL('image/jpeg', 0.72); } catch (e) { url = ''; }
+          if (url) cache[n] = url;
+          if (url && items[n - 1] === b && img) { img.src = url; b.classList.remove('th-load'); }
+        });
+      }).catch(function () { }).then(function () { b.removeAttribute('data-busy'); });
+    }
+
+    function observeAll() {
+      if (typeof IntersectionObserver === 'undefined') {
+        items.slice(0, 12).forEach(function (b) { renderThumb(+b.getAttribute('data-p')); });
+        return;
+      }
+      io = new IntersectionObserver(function (ents) {
+        ents.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          var b = en.target;
+          try { io.unobserve(b); } catch (e) { }
+          renderThumb(+b.getAttribute('data-p'));
+        });
+      }, { root: strip, rootMargin: '160px 320px' });
+      items.forEach(function (b) { io.observe(b); });
+    }
+
+    function build(d, total) {
+      reset();
+      doc = d || null;
+      count = +total || (doc && doc.numPages) || 0;
+      if (!doc || !count) return;
+      var frag = document.createDocumentFragment();
+      for (var i = 1; i <= count; i++) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pg-th th th-load';
+        b.setAttribute('data-p', i);
+        b.setAttribute('aria-label', i + '쪽 보기');
+        b.title = i + '쪽';
+        b.innerHTML = '<img alt="" decoding="async"><span class="n">' + i + '</span>';
+        frag.appendChild(b);
+        items.push(b);
+      }
+      strip.appendChild(frag);
+      built = true;
+      observeAll();
+    }
+
+    function show(n) {
+      if (!built) return;
+      for (var i = 0; i < items.length; i++) {
+        if (i === n - 1) items[i].classList.add('on'); else items[i].classList.remove('on');
+      }
+      var b = items[n - 1];
+      if (!b) return;
+      renderThumb(n);
+      try { b.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { }
+    }
+
+    strip.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-p]') : null;
+      if (!b || !strip.contains(b)) return;
+      onPick(+b.getAttribute('data-p'));
+    });
+
+    return { build: build, show: show, clear: reset, count: function () { return count; } };
+  }
+
+  return { create: create };
+})();
 
 </script>
 <script>
@@ -19954,6 +20186,8 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
         S.doc = doc;
         S.rawText = text;
         S.docName = file.name;
+        S.docPages = res.pageCount || 0;
+        S.hasPdf = false;
         S.range = { from: doc.min, to: doc.max, groupId: 'all' };
         S.sel = null;
         saveDoc();
@@ -19962,6 +20196,12 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
         renderDocBar();
         renderMap();
         m3Toast('규정 ' + doc.count + '개 조를 읽었습니다.', 2600);
+        /* v3.3.29 : 원문(쪽 그림)용 PDF 바이트도 이 기기에 조용히 저장한다 — 실패해도 글자 뷰는 그대로 */
+        saveRulePdf(file, reader.result, S.docPages).then(function (ok) {
+          if (!ok) return;
+          S.hasPdf = true;
+          saveDoc();
+        });
       }).catch(function (e) {
         hide($('m3DocLoading'));
         show($('m3NoDoc'));
@@ -19982,6 +20222,9 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     if (!S.doc) return;
     var payload = { name: S.docName, at: Date.now(), text: S.rawText || '' };
     if (!payload.text) return;
+    /* v3.3.29 : 글자와 함께 쪽 수 · 원문 저장 여부도 남긴다 (PDF 바이트 자체는 IndexedDB 에) */
+    if (S.docPages) payload.pages = S.docPages;
+    if (S.hasPdf) payload.hasPdf = true;
     if (!saveJSON(LS_DOC, payload)) {
       m3Toast('규정을 이 기기에 저장하지 못했습니다(저장 공간 부족). 이번 실행 동안만 쓸 수 있습니다.', 4200);
     }
@@ -19997,6 +20240,8 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       S.doc = doc;
       S.rawText = d.text;
       S.docName = d.name || '생활규정.pdf';
+      S.docPages = +d.pages || 0;
+      S.hasPdf = !!d.hasPdf;
       var r = loadJSON(LS_RANGE);
       S.range = {
         from: r && r.from != null ? r.from : doc.min,
@@ -20017,12 +20262,14 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     m3Modal({
       icon: '🗑️',
       title: '규정 초기화',
-      body: '이 기기에 저장한 생활규정 참고 맵을 지웁니다.<br>PDF 파일 자체는 지우지 않습니다.',
+      body: '이 기기에 저장한 생활규정 참고 맵과 <b>원문 쪽 그림</b>을 지웁니다.<br>휴대폰·태블릿에 있는 PDF 파일 자체는 지우지 않습니다.',
       buttons: [
         { label: '취소' },
         {
           label: '초기화', cls: 'm3-yes', fn: function () {
-            S.doc = null; S.slice = null; S.sel = null; S.docName = '';
+            closeArticle();
+            rvDelPdf();
+            S.doc = null; S.slice = null; S.sel = null; S.docName = ''; S.docPages = 0; S.hasPdf = false;
             try { localStorage.removeItem(LS_DOC); localStorage.removeItem(LS_RANGE); } catch (e) { }
             hide($('m3DocBar')); hide($('m3RulesWrap'));
             show($('m3NoDoc'));
@@ -20045,7 +20292,8 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     /* v3.3.23 : 왼쪽 파일 제목·안내 영역을 없애고, 그 정보는 📎 첨부 버튼의 설명(툴팁)에 담는다 */
     var att = $('m3PickPdf2');
     if (att) {
-      att.title = (cleanName(S.docName) || '생활규정.pdf') + ' · 조 ' + doc.count + '개 · 제' + doc.min + '조 ~ 제' + doc.max + '조';
+      att.title = (cleanName(S.docName) || '생활규정.pdf') + ' · 조 ' + doc.count + '개 · 제' + doc.min + '조 ~ 제' + doc.max + '조'
+        + (S.docPages ? ' · ' + S.docPages + '쪽' : '');
     }
     $('m3From').value = S.range.from != null ? S.range.from : doc.min;
     $('m3To').value = S.range.to != null ? S.range.to : doc.max;
@@ -20195,9 +20443,58 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     }
   }
 
-  /* ---------------- 2-1. 조항 내용 팝업 (v3.3.23) ---------------- */
-  var RM = { open: false, idx: -1 };
+  /* ---------------- 2-1. 조항 보기 — 전면 페이저 (v3.3.29) ----------------
+     v3.3.23 의 가운데 팝업을 PAPS 도움자료와 같은 전면(화면 꽉 참) 카드로 바꿨다.
+       · 글자 — 한 조씩 크게 · 이전/다음 · 글자 확대·축소 · 화면 맞춤 · 좌우로 밀기 · 두 손가락 확대
+       · 원문 — 첨부한 PDF의 쪽을 pdf.js 로 그려 넘겨 본다 (기기에 저장된 파일에서만 그린다)
+       · 아래 미리보기 줄 — 글자에서는 조 칩, 원문에서는 쪽 썸네일을 누르면 그 자리로 간다
+     · 원문 PDF 바이트는 IndexedDB 'g11_attendance_files' · 'files' · 키 'm3rule_pdf' 에만 둔다.
+     · 예전에 저장한 사용자에게는 바이트가 없다 → 원문을 처음 누를 때 한 번 더 첨부를 안내한다.
+  */
+  var RV = { open: false, mode: 'text', kind: 'art', list: [], idx: -1, z: 1, pz: 1, page: 1, dockOff: false, chipKey: '' };
+  var RVP = { doc: null, seq: 0, baseW: 0, baseH: 0, pzBase: 1 };
+  var RV_DB = 'g11_attendance_files', RV_STORE = 'files', RV_KEY = 'm3rule_pdf', RV_MAX = 30 * 1024 * 1024;
+  var rvResizeTimer = null;
+  var rvThumbs = null;
   var rangeTimer = null;
+
+  /* ---- 원문 PDF 바이트 — 이 기기 저장소에만 둔다 ---- */
+  function rvDbOpen() {
+    return new Promise(function (res, rej) {
+      var r;
+      try { r = indexedDB.open(RV_DB, 2); } catch (e) { rej(e); return; }
+      r.onupgradeneeded = function () {
+        var db = r.result;
+        if (!db.objectStoreNames.contains(RV_STORE)) db.createObjectStore(RV_STORE);
+      };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error || new Error('저장소를 열지 못했습니다.')); };
+    });
+  }
+  function rvDbTx(mode, fn) {
+    return rvDbOpen().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction(RV_STORE, mode);
+        var rq = fn(tx.objectStore(RV_STORE));
+        tx.oncomplete = function () { res(rq && ('result' in rq) ? rq.result : true); };
+        tx.onerror = function () { rej(tx.error); };
+        tx.onabort = function () { rej(tx.error || new Error('저장이 취소되었습니다.')); };
+      });
+    });
+  }
+  function rvPutPdf(rec) { return rvDbTx('readwrite', function (s) { return s.put(rec, RV_KEY); }); }
+  function rvGetPdf() { return rvDbTx('readonly', function (s) { return s.get(RV_KEY); }).then(function (v) { return v || null; }); }
+  function rvDelPdf() { return rvDbTx('readwrite', function (s) { return s.delete(RV_KEY); }).catch(function () { }); }
+
+  /* 첨부한 PDF 바이트를 조용히 저장한다 — 크거나 실패하면 글자 뷰 그대로 쓴다 */
+  function saveRulePdf(file, buffer, pages) {
+    if (!file || !buffer) return Promise.resolve(false);
+    if ((file.size || 0) > RV_MAX) return Promise.resolve(false);
+    return rvPutPdf({
+      name: file.name || '생활규정.pdf', size: file.size || 0,
+      type: file.type || 'application/pdf', at: Date.now(), pages: pages || 0, buf: buffer
+    }).then(function () { return true; }).catch(function () { return false; });
+  }
 
   function reEsc(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
@@ -20218,7 +20515,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     var g = groupOfArt(a.no);
     var parts = ['<div class="m3-doc">', '<div class="m3-doc-head">'];
     parts.push('<div class="m3-crumb">' + esc(cleanName(S.docName)) + (g ? ' · ' + esc((g.chapterLabel ? g.chapterLabel + ' ' : '') + g.label) : '') + '</div>');
-    parts.push('<h2 id="m3RmTitle"><span class="m3-hno">제' + a.no + '조</span> ' + esc(a.title || '') + '</h2>');
+    parts.push('<h2><span class="m3-hno">제' + a.no + '조</span> ' + esc(a.title || '') + '</h2>');
     parts.push('</div><div class="m3-body">');
     if (a.paras && a.paras.length) {
       a.paras.forEach(function (p) {
@@ -20233,43 +20530,332 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     return parts.join('');
   }
 
+  function rvBox() { return $('m3RuleView'); }
+
+  function rvQ() { var el = $('m3RuleQ'); return el ? String(el.value || '').trim() : ''; }
+
+  /* 글자/원문 단추·몸통 클래스를 상태에 맞춘다 (그리지는 않는다) */
+  function rvSyncMode(mode) {
+    RV.mode = (mode === 'pdf') ? 'pdf' : 'text';
+    var box = rvBox(), body = $('rvBody');
+    if (body) body.classList.toggle('is-pdf', RV.mode === 'pdf');
+    if (box) {
+      var tabs = box.querySelectorAll('[data-rvmode]');
+      for (var i = 0; i < tabs.length; i++) {
+        var on = tabs[i].getAttribute('data-rvmode') === RV.mode;
+        tabs[i].classList.toggle('on', on);
+        tabs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    }
+  }
+
+  function rvSetMode(mode, jump) {
+    rvSyncMode(mode);
+    if (RV.mode === 'pdf') rvPdfEnter(jump !== false);
+    else rvRenderText();
+  }
+
+  function rvHead() {
+    var b = $('rvTitle'), s = $('rvSub');
+    if (!b || !s) return;
+    var docName = cleanName(S.docName) || '생활규정.pdf';
+    if (RV.kind === 'need') { b.textContent = '원문 보기'; s.textContent = 'PDF 파일을 한 번 더 첨부해 주세요'; return; }
+    if (RV.kind === 'group') { b.textContent = '절 목록'; s.textContent = docName; return; }
+    if (RV.mode === 'pdf') {
+      b.textContent = RVP.doc ? ('원문 · ' + RV.page + '쪽') : '원문';
+      s.textContent = docName + (RVP.doc ? (' · ' + RVP.doc.numPages + '쪽') : '');
+      return;
+    }
+    var a = artIn(RV.list[RV.idx]);
+    var g = a ? groupOfArt(a.no) : null;
+    b.textContent = a ? ('제' + a.no + '조' + (a.title ? ' · ' + a.title : '')) : '생활규정';
+    s.textContent = docName + (g ? (' · ' + (g.chapterLabel ? g.chapterLabel + ' ' : '') + g.label) : '');
+  }
+
+  function rvBar() {
+    var prev = $('rvPrev'), next = $('rvNext'), pos = $('rvPos'), zt = $('rvZoomTxt');
+    var pd = true, nd = true, txt = '- / -';
+    var z = (RV.mode === 'pdf') ? RV.pz : RV.z;
+    if (RV.kind === 'need') { txt = '- / -'; }
+    else if (RV.kind === 'group') { txt = '목록'; }
+    else if (RV.mode === 'pdf') {
+      var n = RVP.doc ? RVP.doc.numPages : 0;
+      txt = (RVP.doc ? RV.page : '-') + ' / ' + (n || '-');
+      pd = !RVP.doc || RV.page <= 1;
+      nd = !RVP.doc || RV.page >= n;
+    } else {
+      var tot = RV.list.length;
+      txt = (RV.idx >= 0 ? (RV.idx + 1) : '-') + ' / ' + tot;
+      pd = !(RV.idx > 0);
+      nd = !(RV.idx >= 0 && RV.idx < tot - 1);
+    }
+    if (pos) pos.textContent = txt;
+    if (prev) prev.disabled = pd;
+    if (next) next.disabled = nd;
+    if (zt) zt.textContent = Math.round(z * 100) + '%';
+  }
+
+  function rvApplyTextZoom() {
+    var paper = $('rvPaper');
+    if (paper) paper.style.setProperty('--rvz', String(RV.z));
+    if ($('rvZoomTxt')) $('rvZoomTxt').textContent = Math.round(RV.z * 100) + '%';
+  }
+
+  /* ---- 미리보기 줄(도크) ---- */
+  function rvDockSync() {
+    var dock = $('rvDock'), th = $('rvThumbs'), ch = $('rvChips');
+    if (!dock) return;
+    dock.classList.toggle('collapsed', !!RV.dockOff);
+    var live = RV.open && RV.kind !== 'need';
+    var pdf = live && RV.mode === 'pdf' && !!RVP.doc;
+    if (th) th.hidden = !pdf;
+    if (ch) ch.hidden = !(live && RV.mode === 'text' && RV.list.length > 0);
+  }
+
+  function rvThumbsInit() {
+    if (rvThumbs || !$('rvThumbs')) return;
+    rvThumbs = M3Thumbs.create({ strip: $('rvThumbs'), h: 50, onPick: function (n) { rvPage(n); } });
+  }
+
+  function rvThumbsBuild() {
+    rvThumbsInit();
+    if (rvThumbs && RVP.doc) rvThumbs.build(RVP.doc, RVP.doc.numPages);
+    rvDockSync();
+    if (rvThumbs && RVP.doc) rvThumbs.show(RV.page);
+  }
+
+  /* 글자 뷰의 조 칩 — 누르면 그 조로 (data-m3art 는 목차와 같은 위임 처리) */
+  function rvChipsBuild() {
+    var box = $('rvChips');
+    if (!box) return;
+    var key = RV.list.join(',');
+    if (RV.chipKey !== key) {
+      RV.chipKey = key;
+      box.innerHTML = RV.list.map(function (no) {
+        var a = artIn(no);
+        var t = (a && a.title) || '';
+        return '<button type="button" class="pg-th" data-m3art="' + no + '" title="제' + no + '조' + (t ? ' ' + esc(t) : '') + '">'
+          + '<span class="cn">제' + no + '조</span><span class="ct">' + esc(t || '조항') + '</span></button>';
+      }).join('');
+    }
+    rvDockSync();
+    rvChipsShow();
+  }
+
+  function rvChipsShow() {
+    var box = $('rvChips');
+    if (!box || box.hidden) return;
+    var cur = RV.list[RV.idx];
+    var els = box.querySelectorAll('[data-m3art]');
+    for (var i = 0; i < els.length; i++) {
+      var on = +els[i].getAttribute('data-m3art') === +cur;
+      els[i].classList.toggle('on', on);
+      if (on) { try { els[i].scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { } }
+    }
+  }
+
+  /* ---- 글자 뷰 ---- */
+  function rvRenderText() {
+    var paper = $('rvPaper'), canvas = $('rvCanvas');
+    if (!paper) return;
+    RV.kind = 'art';
+    var a = artIn(RV.list[RV.idx]);
+    paper.innerHTML = a ? articleHtml(a, rvQ())
+      : '<div class="m3-doc"><div class="m3-body"><p class="m3-empty">조항을 찾지 못했습니다.</p></div></div>';
+    paper.hidden = false;
+    if (canvas) canvas.hidden = true;
+    var need = $('rvNeed'); if (need) need.hidden = true;
+    var body = $('rvBody');
+    if (body) { body.scrollTop = 0; body.scrollLeft = 0; }
+    rvApplyTextZoom();
+    rvBar(); rvHead();
+    rvChipsBuild();
+  }
+
+  function rvNeed(on) {
+    var n = $('rvNeed'), nm = $('rvNeedName');
+    var docName = cleanName(S.docName) || '생활규정.pdf';
+    if (!on) {
+      if (n) n.hidden = true;
+      if (RV.kind === 'need') RV.kind = 'art';
+      rvDockSync();
+      return;
+    }
+    RV.kind = 'need';
+    if (nm) nm.textContent = '지금 글자 맵은 「' + docName + '」에서 만들었습니다.';
+    if (n) n.hidden = false;
+    var p = $('rvPaper'), c = $('rvCanvas');
+    if (p) p.hidden = true;
+    if (c) c.hidden = true;
+    rvBar(); rvHead(); rvDockSync();
+  }
+
+  function rvZoom(dir) {
+    if (RV.mode === 'pdf') {
+      RV.pz = Math.max(0.5, Math.min(4, Math.round((RV.pz + dir * 0.25) * 4) / 4));
+      rvPdfRender();
+    } else {
+      RV.z = Math.max(0.8, Math.min(3, Math.round((RV.z + dir * 0.2) * 10) / 10));
+      rvApplyTextZoom();
+    }
+  }
+  function rvFit() {
+    if (RV.mode === 'pdf') { RV.pz = 1; rvPdfRender(); }
+    else { RV.z = 1; rvApplyTextZoom(); }
+  }
+
+  /* ---- 원문(PDF) 뷰 ---- */
+  function rvBusy(on) { var l = $('rvLoad'); if (l) l.hidden = !on; }
+
+  function rvPdfLoad() {
+    if (RVP.doc) return Promise.resolve(RVP.doc);
+    if (!window.pdfjsLib) {
+      var e0 = new Error('PDF 엔진을 찾지 못했습니다.'); e0.rvNeed = false; return Promise.reject(e0);
+    }
+    rvBusy(true);
+    return rvGetPdf().then(function (rec) {
+      if (!rec || !rec.buf) { var e1 = new Error('원문 PDF가 이 기기에 없습니다.'); e1.rvNeed = true; throw e1; }
+      return pdfjsLib.getDocument({
+        data: new Uint8Array(rec.buf), isEvalSupported: false,
+        disableFontFace: false, useWorkerFetch: true
+      }).promise;
+    }).then(function (doc) {
+      RVP.doc = doc;
+      if (S.docPages !== doc.numPages) { S.docPages = doc.numPages; saveDoc(); }
+      rvBusy(false);
+      return doc;
+    }).catch(function (e) { rvBusy(false); throw e; });
+  }
+
+  function rvPdfEnter(jump) {
+    var a = artIn(RV.list[RV.idx]);
+    var want = (jump && a && a.page) ? a.page : RV.page;
+    rvBar(); rvHead(); rvDockSync();
+    return rvPdfLoad().then(function (doc) {
+      if (!doc) return;
+      RV.page = Math.max(1, Math.min(doc.numPages, want || 1));
+      rvThumbsBuild();
+      return rvPdfRender();
+    }).catch(function (e) {
+      rvBusy(false);
+      if (e && e.rvNeed) { rvNeed(true); return; }
+      m3Toast('PDF 원문을 열지 못했습니다: ' + ((e && e.message) || e), 3600);
+      rvNeed(true);
+    });
+  }
+
+  function rvPdfRender() {
+    var doc = RVP.doc, canvas = $('rvCanvas');
+    if (!doc || !canvas) return Promise.resolve();
+    var my = ++RVP.seq;
+    var n = Math.max(1, Math.min(doc.numPages, RV.page || 1));
+    RV.page = n;
+    RV.kind = 'art';
+    rvBar(); rvHead();
+    return doc.getPage(n).then(function (page) {
+      if (my !== RVP.seq) return null;
+      var box = $('rvBody');
+      var pad = 14;
+      var bw = Math.max(140, (box ? box.clientWidth : 640) - pad * 2);
+      var bh = Math.max(140, (box ? box.clientHeight : 640) - pad * 2);
+      var base = page.getViewport({ scale: 1, rotation: 0 });
+      var fit = Math.min(bw / Math.max(1, base.width), bh / Math.max(1, base.height));
+      var vp = page.getViewport({ scale: Math.max(0.1, fit * RV.pz), rotation: 0 });
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.hidden = false;
+      canvas.width = Math.floor(vp.width * dpr);
+      canvas.height = Math.floor(vp.height * dpr);
+      canvas.style.width = Math.floor(vp.width) + 'px';
+      canvas.style.height = Math.floor(vp.height) + 'px';
+      RVP.baseW = Math.floor(vp.width); RVP.baseH = Math.floor(vp.height); RVP.pzBase = RV.pz;
+      var ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, vp.width, vp.height);
+      return page.render({ canvasContext: ctx, viewport: vp }).promise.then(function () { return true; });
+    }).then(function (done) {
+      if (my !== RVP.seq || !done) return;
+      rvBar(); rvHead();
+      if (rvThumbs) rvThumbs.show(RV.page);
+    }).catch(function (e) {
+      if (my !== RVP.seq) return;
+      console.warn(e);
+      m3Toast('PDF 쪽을 그리지 못했습니다: ' + ((e && e.message) || e), 3600);
+    });
+  }
+
+  /* 두 손가락으로 키우는 동안에는 캔버스를 화면에서만 늘려 보여 준다 (다 그리고 나면 다시 그린다) */
+  function rvPdfPreview(pz) {
+    var c = $('rvCanvas');
+    if (!c || c.hidden || !RVP.baseW) return;
+    RV.pz = pz;
+    var k = pz / (RVP.pzBase || 1);
+    c.style.width = Math.round(RVP.baseW * k) + 'px';
+    c.style.height = Math.round(RVP.baseH * k) + 'px';
+    if ($('rvZoomTxt')) $('rvZoomTxt').textContent = Math.round(pz * 100) + '%';
+  }
+
+  function rvPage(n) {
+    if (!RVP.doc) return;
+    var t = Math.max(1, Math.min(RVP.doc.numPages, +n || 1));
+    if (t === RV.page) { if (rvThumbs) rvThumbs.show(t); return; }
+    RV.page = t;
+    var body = $('rvBody');
+    if (body) { body.scrollTop = 0; body.scrollLeft = 0; }
+    rvPdfRender();
+  }
+
+  function rvPdfClose() {
+    RVP.seq++;
+    if (RVP.doc) { try { RVP.doc.destroy(); } catch (e) { } }
+    RVP.doc = null; RVP.baseW = 0; RVP.baseH = 0; RVP.pzBase = 1;
+    if (rvThumbs) rvThumbs.clear();
+    var c = $('rvCanvas');
+    if (c) { c.hidden = true; c.width = 1; c.height = 1; }
+  }
+
+  /* ---- 열기·닫기·이동 ---- */
   function openArticle(no) {
     var a = artIn(no);
     if (!a) return;
-    var list = (S.mapArts && S.mapArts.length) ? S.mapArts
+    var list = (S.mapArts && S.mapArts.length) ? S.mapArts.slice()
       : (S.slice ? S.slice.articles.map(function (x) { return x.no; }) : []);
     var idx = list.indexOf(+no);
+    if (idx < 0) { list = S.slice ? S.slice.articles.map(function (x) { return x.no; }) : []; idx = list.indexOf(+no); }
+    RV.list = list;
+    RV.idx = idx;
     S.sel = +no;
-    RM.idx = idx;
-    var q = ($('m3RuleQ').value || '').trim();
-    var body = $('m3RmBody');
-    body.innerHTML = articleHtml(a, q);
-    body.scrollTop = 0;
-    $('m3RmPos').textContent = (idx >= 0 ? (idx + 1) : '-') + ' / ' + list.length;
-    $('m3RmPrev').disabled = !(idx > 0);
-    $('m3RmNext').disabled = !(idx >= 0 && idx < list.length - 1);
-    show($('m3RuleModal'));
-    RM.open = true;
+    var box = rvBox();
+    if (box) box.hidden = false;
+    RV.open = true;
+    rvSetMode(RV.mode === 'pdf' ? 'pdf' : 'text', true);
     markSel(no, true);
   }
 
   function closeArticle() {
-    if (!RM.open) return;
-    hide($('m3RuleModal'));
-    RM.open = false;
-    RM.idx = -1;
+    var box = rvBox();
+    if (box) box.hidden = true;
+    if (!RV.open) return;
+    RV.open = false;
+    RV.page = 1;
+    RV.pz = 1;
+    rvPdfClose();
   }
 
-  /* 이전/다음 — 지금 목차에 보이는 순서를 그대로 따라간다 */
+  /* 이전/다음 — 글자는 목차에 보이는 순서, 원문은 PDF 쪽을 따른다 */
   function stepArticle(d) {
-    var list = S.mapArts || [];
-    if (!list.length || RM.idx < 0) return;
-    var i = RM.idx + d;
-    if (i < 0 || i >= list.length) return;
-    openArticle(list[i]);
+    if (!RV.open) return;
+    if (RV.kind === 'need' || RV.kind === 'group') return;
+    if (RV.mode === 'pdf') { rvPage(RV.page + d); return; }
+    var i = RV.idx + d;
+    if (i < 0 || i >= RV.list.length) return;
+    RV.idx = i;
+    S.sel = RV.list[i];
+    rvRenderText();
+    markSel(S.sel, true);
   }
 
-  /* 절·관 머리글을 누르면 그 절의 조 목록을 팝업으로 (예전 아래 본문 영역의 역할) */
+  /* 절·관 머리글을 누르면 그 절의 조 목록을 페이저 안에 보여 준다 */
   function openGroup(gid) {
     if (!S.slice) return;
     var g = null;
@@ -20280,20 +20866,155 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       return '<button type="button" class="m3-artbtn" data-m3art="' + no + '">'
         + '<span class="m3-no">제' + no + '조</span><span class="m3-nm">' + esc((a && a.title) || '') + '</span></button>';
     }).join('');
-    var body = $('m3RmBody');
-    body.innerHTML = '<div class="m3-doc">'
+    var paper = $('rvPaper');
+    if (!paper) return;
+    rvSyncMode('text');
+    paper.innerHTML = '<div class="m3-doc">'
       + '<div class="m3-doc-head"><div class="m3-crumb">' + esc(g.chapterLabel || '') + '</div>'
-      + '<h2 id="m3RmTitle"><span class="m3-hno">' + esc(g.label) + '</span></h2>'
+      + '<h2><span class="m3-hno">' + esc(g.label) + '</span></h2>'
       + '<div class="m3-tags"><span class="m3-tag">' + g.articles.length + '개 조</span>'
       + '<span class="m3-tag">제' + g.articles[0] + '조 ~ 제' + g.articles[g.articles.length - 1] + '조</span></div></div>'
       + '<div class="m3-body"><p class="m3-l0">이 절에 들어 있는 조입니다. 누르면 전체 내용이 열립니다.</p>' + list + '</div></div>';
-    body.scrollTop = 0;
-    $('m3RmPos').textContent = g.articles.length + '개 조';
-    $('m3RmPrev').disabled = true;
-    $('m3RmNext').disabled = true;
-    RM.idx = -1;
-    show($('m3RuleModal'));
-    RM.open = true;
+    paper.hidden = false;
+    var canvas = $('rvCanvas'); if (canvas) canvas.hidden = true;
+    var need = $('rvNeed'); if (need) need.hidden = true;
+    var box = rvBox(); if (box) box.hidden = false;
+    RV.open = true;
+    RV.kind = 'group';
+    var body = $('rvBody'); if (body) { body.scrollTop = 0; body.scrollLeft = 0; }
+    rvApplyTextZoom();
+    rvBar(); rvHead();
+    rvDockSync();
+  }
+
+  /* ---- 원문을 처음 열 때 : 같은 PDF를 한 번 더 첨부받아 바이트만 저장한다 ---- */
+  function rvReattach(file) {
+    if (!file) return;
+    if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
+      m3Toast('PDF 파일만 첨부할 수 있습니다.', 3000); return;
+    }
+    if ((file.size || 0) > RV_MAX) {
+      m3Toast('한 PDF는 30MB까지 저장할 수 있습니다. 이 파일은 원문으로 열지 못합니다.', 4200); return;
+    }
+    rvBusy(true);
+    var fr = new FileReader();
+    fr.onload = function () {
+      saveRulePdf(file, fr.result, S.docPages || 0).then(function (ok) {
+        rvBusy(false);
+        if (!ok) { m3Toast('PDF를 이 기기에 저장하지 못했습니다(저장 공간 부족).', 4400); return; }
+        var same = cleanName(file.name) === cleanName(S.docName);
+        S.hasPdf = true;
+        saveDoc();
+        rvNeed(false);
+        m3Toast(same
+          ? '원문 쪽 그림을 저장했습니다. 글자 맵(목차·검색)은 그대로입니다.'
+          : '고른 PDF를 원문으로 저장했습니다. 「글자」 내용은 그대로입니다.', 4200);
+        rvPdfEnter(true);
+      });
+    };
+    fr.onerror = function () { rvBusy(false); m3Toast('파일을 열지 못했습니다.', 3000); };
+    fr.readAsArrayBuffer(file);
+  }
+
+  /* ---- 단추·키·손짓 ---- */
+  function bindRuleView() {
+    var box = rvBox();
+    if (!box || box.getAttribute('data-bound') === '1') return;
+    box.setAttribute('data-bound', '1');
+    if ($('rvClose')) $('rvClose').addEventListener('click', closeArticle);
+    if ($('rvPrev')) $('rvPrev').addEventListener('click', function () { stepArticle(-1); });
+    if ($('rvNext')) $('rvNext').addEventListener('click', function () { stepArticle(1); });
+    if ($('rvZoomIn')) $('rvZoomIn').addEventListener('click', function () { rvZoom(1); });
+    if ($('rvZoomOut')) $('rvZoomOut').addEventListener('click', function () { rvZoom(-1); });
+    if ($('rvFit')) $('rvFit').addEventListener('click', function () { rvFit(); });
+    if ($('rvDockX')) $('rvDockX').addEventListener('click', function () { RV.dockOff = true; rvDockSync(); });
+    if ($('rvDockOpen')) $('rvDockOpen').addEventListener('click', function () { RV.dockOff = false; rvDockSync(); });
+    box.addEventListener('click', function (e) {
+      var mb = (e.target && e.target.closest) ? e.target.closest('[data-rvmode]') : null;
+      if (mb) {
+        var m = mb.getAttribute('data-rvmode');
+        if (m !== RV.mode) rvSetMode(m, true);
+        return;
+      }
+      if (e.target === box) closeArticle();
+    });
+    if ($('rvNeedAdd')) $('rvNeedAdd').addEventListener('click', function () {
+      var f = $('rvFile');
+      if (f) { f.value = ''; f.click(); }
+    });
+    if ($('rvFile')) $('rvFile').addEventListener('change', function () {
+      var f = this.files && this.files[0];
+      this.value = '';
+      if (f) rvReattach(f);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!RV.open) return;
+      if (e.key === 'Escape') { closeArticle(); e.preventDefault(); }
+      else if (e.key === 'ArrowRight') { stepArticle(1); e.preventDefault(); }
+      else if (e.key === 'ArrowLeft') { stepArticle(-1); e.preventDefault(); }
+    });
+    window.addEventListener('resize', function () {
+      if (!RV.open || RV.mode !== 'pdf') return;
+      clearTimeout(rvResizeTimer);
+      rvResizeTimer = setTimeout(function () { if (RV.open && RV.mode === 'pdf') rvPdfRender(); }, 180);
+    });
+    bindRuleGestures();
+  }
+
+  function bindRuleGestures() {
+    var body = $('rvBody');
+    if (!body) return;
+    var pts = {}, sx = 0, sy = 0, sw = false, pinch = false, d0 = 1, z0 = 1, pz0 = 1;
+
+    function two() { return Object.keys(pts).length >= 2; }
+    function dist() {
+      var k = Object.keys(pts);
+      if (k.length < 2) return 0;
+      var a = pts[k[0]], b = pts[k[1]];
+      return Math.sqrt(Math.pow(a.x - b.x, 2) + Math.pow(a.y - b.y, 2));
+    }
+    body.addEventListener('pointerdown', function (e) {
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (two()) { pinch = true; sw = false; d0 = dist() || 1; z0 = RV.z; pz0 = RV.pz; }
+      else { sx = e.clientX; sy = e.clientY; sw = true; pinch = false; }
+    });
+    body.addEventListener('pointermove', function (e) {
+      if (!pts[e.pointerId]) return;
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (!pinch || !two() || RV.kind === 'need') return;
+      var k = dist() / d0;
+      if (RV.mode === 'pdf') rvPdfPreview(Math.max(0.5, Math.min(4, pz0 * k)));
+      else { RV.z = Math.max(0.8, Math.min(3, Math.round(z0 * k * 10) / 10)); rvApplyTextZoom(); }
+      if (e.cancelable) e.preventDefault();
+    });
+    function up(e) {
+      if (pts[e.pointerId]) delete pts[e.pointerId];
+      if (pinch) {
+        if (!two()) {
+          pinch = false; sw = false;
+          if (RV.mode === 'pdf') { RV.pz = Math.max(0.5, Math.min(4, Math.round(RV.pz * 4) / 4)); rvPdfRender(); }
+        }
+        return;
+      }
+      if (!sw) return;
+      sw = false;
+      var dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      var t = e.target;
+      if (t && t.closest && t.closest('.rl-tblwrap')) return;   /* 옆으로 넘기는 표는 그 표가 먼저 움직인다 */
+      if (body.scrollLeft > 2) return;
+      stepArticle(dx < 0 ? 1 : -1);
+    }
+    body.addEventListener('pointerup', up);
+    body.addEventListener('pointercancel', function (e) {
+      if (pts[e.pointerId]) delete pts[e.pointerId];
+      pinch = false; sw = false;
+    });
+    body.addEventListener('dblclick', function () {
+      if (RV.kind === 'need') return;
+      if (RV.mode === 'pdf') { RV.pz = (RV.pz > 1) ? 1 : 2; rvPdfRender(); }
+      else { RV.z = (RV.z > 1) ? 1 : 1.6; rvApplyTextZoom(); }
+    });
   }
 
   function renderArticle(no) { openArticle(no); }
@@ -21382,17 +22103,8 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       renderMap();
       $('m3RuleQ').focus();
     });
-    /* 내용 팝업 : 이전/다음 · 닫기 · 바깥 누르기 · Esc */
-    $('m3RmPrev').addEventListener('click', function () { stepArticle(-1); });
-    $('m3RmNext').addEventListener('click', function () { stepArticle(1); });
-    $('m3RmClose').addEventListener('click', closeArticle);
-    $('m3RuleModal').addEventListener('click', function (e) { if (e.target === $('m3RuleModal')) closeArticle(); });
-    document.addEventListener('keydown', function (e) {
-      if (!RM.open) return;
-      if (e.key === 'Escape') { closeArticle(); return; }
-      if (e.key === 'ArrowLeft') { stepArticle(-1); return; }
-      if (e.key === 'ArrowRight') { stepArticle(1); return; }
-    });
+    /* v3.3.29 : 조항 보기 — 전면 페이저 (이전/다음 · 닫기 · 글자/원문 · 밀어 넘기기 · Esc) */
+    bindRuleView();
 
     $('m3School').addEventListener('input', function () { saveMeta(); });
     $('m3Year').addEventListener('input', function () { saveMeta(); });
@@ -25764,7 +26476,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
        · 목록(이름·크기·쪽수)은 C.evalHelp 로 localStorage(course_v1)에 남는다.
      ============================================================ */
   var EH_DB = 'g11_course_eval_help', EH_STORE = 'files', EH_MAX = 30 * 1024 * 1024;
-  var EH = { i: 0, page: 1, zoom: 1, cache: {}, seq: 0, busy: false };
+  var EH = { i: 0, page: 1, zoom: 1, cache: {}, seq: 0, busy: false, dock: 'thumbs', off: false, th: null, thFile: '' };
 
   function ehList() {
     if (!Array.isArray(C.evalHelp)) C.evalHelp = [];
@@ -25868,8 +26580,31 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     }).join('');
   }
   function ehSyncListBtn() {
-    var b = $('ehListBtn'), box = $('m3cEvalHelp');
-    if (b && box) b.setAttribute('aria-pressed', box.classList.contains('showlist') ? 'true' : 'false');
+    /* v3.3.29 : ▦ 목록은 "첨부 파일 목록"과 "쪽 미리보기"를 오가는 단추가 되었다 */
+    var dock = $('ehDock'), th = $('ehThumbs'), fl = $('ehStrip'), b = $('ehListBtn');
+    var has = !!ehCur();
+    if (dock) dock.classList.toggle('collapsed', !!EH.off);
+    if (th) th.hidden = !(has && EH.dock === 'thumbs');
+    if (fl) fl.hidden = !(has && EH.dock === 'files');
+    if (b) {
+      b.disabled = !has;
+      b.setAttribute('aria-pressed', EH.dock === 'files' ? 'true' : 'false');
+      b.textContent = EH.dock === 'files' ? '▤ 쪽' : '▦ 목록';
+      b.title = EH.dock === 'files' ? '쪽 미리보기로 되돌립니다' : '첨부한 PDF 목록 보기';
+    }
+  }
+  function ehThumbsInit() {
+    if (EH.th || !$('ehThumbs')) return;
+    EH.th = M3Thumbs.create({ strip: $('ehThumbs'), h: 50, onPick: function (n) { ehPage(n); } });
+  }
+  function ehThumbsBuild(f, doc) {
+    ehThumbsInit();
+    if (!EH.th) return;
+    if (!doc) { EH.th.clear(); EH.thFile = ''; ehSyncListBtn(); return; }
+    EH.th.build(doc, doc.numPages);
+    EH.thFile = f ? f.id : '';
+    ehSyncListBtn();
+    EH.th.show(EH.page);
   }
   function ehPage(n) {
     var f = ehCur(), doc = f ? EH.cache[f.id] : null;
@@ -25954,6 +26689,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       if ($('ehPrev')) $('ehPrev').disabled = n <= 1;
       if ($('ehNext')) $('ehNext').disabled = n >= doc.numPages;
       if ($('ehZoomTxt')) $('ehZoomTxt').textContent = Math.round(EH.zoom * 100) + '%';
+      if (EH.th) EH.th.show(n);
     }).catch(function (e) {
       if (my !== EH.seq) return;
       console.warn(e);
@@ -25964,14 +26700,17 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     var L = ehList(), f = L[i];
     if (!f) { ehEmpty(true); ehTitle(); return Promise.resolve(); }
     EH.i = i; EH.page = 1; EH.zoom = 1;
+    if (EH.th && EH.thFile !== f.id) { EH.th.clear(); EH.thFile = ''; }
     ehRenderStrip(); ehTitle(); ehEmpty(false); ehBusy(true);
     return ehDocOf(f).then(function (doc) {
       if (!doc) throw new Error('이 기기에 저장된 PDF가 없습니다.');
       if (+f.pages !== doc.numPages) { f.pages = doc.numPages; save(true); ehRenderStrip(); ehTitle(); }
+      ehThumbsBuild(f, doc);
       ehBusy(false);
       return ehRender();
     }).catch(function (e) {
       ehBusy(false);
+      if (EH.th) EH.th.clear();
       ehEmpty(true, '이 기기에 저장된 PDF를 찾지 못했습니다.<br>📎 PDF 첨부로 다시 첨부해 주세요.');
       toast('도움자료 PDF를 열지 못했습니다: ' + ((e && e.message) || e), 3600);
     });
@@ -25983,11 +26722,11 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     box.hidden = false;
     if (typeof ix === 'number' && L[ix]) EH.i = ix;
     EH.i = Math.max(0, Math.min(EH.i, Math.max(0, L.length - 1)));
-    box.classList.toggle('showlist', L.length > 1);
+    if (!L.length) EH.dock = 'thumbs';
     ehSyncListBtn();
     ehRenderStrip(); ehTitle();
     if (L.length) ehOpenFile(EH.i).then(function () { ehCountPages(); });
-    else { ehEmpty(true); ehBusy(false); }
+    else { ehEmpty(true); ehBusy(false); if (EH.th) EH.th.clear(); ehSyncListBtn(); }
     dlgFocusCard();
   }
   function closeEvalHelp() {
@@ -25997,6 +26736,8 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
     EH.seq++;
     Object.keys(EH.cache).forEach(function (k) { try { EH.cache[k].destroy(); } catch (e) { } });
     EH.cache = {};
+    if (EH.th) EH.th.clear();
+    ehSyncListBtn();
     var c = $('ehCanvas');
     if (c) { c.hidden = true; c.width = 1; c.height = 1; }
   }
@@ -26035,7 +26776,7 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       if (!added) return;
       save(true);
       var box = $('m3cEvalHelp');
-      if (box) box.classList.add('showlist');
+      if (box) { EH.dock = 'thumbs'; EH.off = false; }
       ehSyncListBtn();
       EH.i = ehList().length - 1;
       ehRenderStrip();
@@ -26072,14 +26813,13 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       var box = $('m3cEvalHelp');
       if (!L.length) {
         EH.i = 0; EH.page = 1; EH.zoom = 1;
-        if (box) box.classList.remove('showlist');
+        if (EH.th) EH.th.clear();
         ehSyncListBtn(); ehRenderStrip(); ehTitle(); ehEmpty(true); ehBusy(false);
         toast('도움자료 PDF를 지웠습니다.', 2200);
         return;
       }
       if (at < EH.i) EH.i--;
       EH.i = Math.max(0, Math.min(EH.i, L.length - 1));
-      if (box && L.length > 1) box.classList.add('showlist');
       ehSyncListBtn(); ehRenderStrip(); ehTitle();
       toast('도움자료 PDF를 지웠습니다.', 2200);
       return ehOpenFile(EH.i).then(function () { ehCountPages(); });
@@ -26098,8 +26838,14 @@ if (typeof module !== 'undefined') module.exports = M3RULES;
       ehAddFiles(arr);
     });
     if ($('ehListBtn')) $('ehListBtn').addEventListener('click', function () {
-      box.classList.toggle('showlist');
+      EH.dock = (EH.dock === 'files') ? 'thumbs' : 'files';
+      if (EH.dock === 'thumbs' && EH.th) EH.th.show(EH.page);
       ehSyncListBtn();
+    });
+    if ($('ehDockX')) $('ehDockX').addEventListener('click', function () { EH.off = true; ehSyncListBtn(); });
+    if ($('ehDockOpen')) $('ehDockOpen').addEventListener('click', function () {
+      EH.off = false; ehSyncListBtn();
+      if (EH.dock === 'thumbs' && EH.th) EH.th.show(EH.page);
     });
     if ($('ehPrev')) $('ehPrev').addEventListener('click', function () { ehPage(EH.page - 1); });
     if ($('ehNext')) $('ehNext').addEventListener('click', function () { ehPage(EH.page + 1); });
