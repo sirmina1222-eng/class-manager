@@ -3336,6 +3336,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 .rv-need .ic{font-size:38px; line-height:1; margin-bottom:10px}
 .rv-need b{display:block; font-size:15.5px; font-weight:900; color:#eaf0ff; margin-bottom:7px}
 .rv-need p{margin:0 0 6px}
+.rv-need p b{display:inline; margin:0; font-size:inherit; color:#fff}
 .rv-need .nm{display:block; margin:0 0 14px; font-size:12px; font-weight:800; color:#8fa4cc; word-break:break-all}
 .rv-need .hint{display:block; margin-top:12px; font-size:11.5px; color:#7f92b8}
 .rv-need[hidden]{display:none !important}
@@ -20608,8 +20609,10 @@ var M3Thumbs = (function () {
     dock.classList.toggle('collapsed', !!RV.dockOff);
     var live = RV.open && RV.kind !== 'need';
     var pdf = live && RV.mode === 'pdf' && !!RVP.doc;
+    var chips = live && RV.mode === 'text' && RV.list.length > 0;
     if (th) th.hidden = !pdf;
-    if (ch) ch.hidden = !(live && RV.mode === 'text' && RV.list.length > 0);
+    if (ch) ch.hidden = !chips;
+    dock.hidden = !(pdf || chips);      /* 보여 줄 것이 없으면 줄 자체를 감춘다 */
   }
 
   function rvThumbsInit() {
@@ -20730,6 +20733,10 @@ var M3Thumbs = (function () {
   function rvPdfEnter(jump) {
     var a = artIn(RV.list[RV.idx]);
     var want = (jump && a && a.page) ? a.page : RV.page;
+    var paper = $('rvPaper');
+    if (paper) paper.hidden = true;          /* 원문으로 바꿀 때는 글자 카드를 바로 걷어 둔다 */
+    var canvas = $('rvCanvas');
+    if (canvas) canvas.hidden = true;
     rvBar(); rvHead(); rvDockSync();
     return rvPdfLoad().then(function (doc) {
       if (!doc) return;
@@ -20762,6 +20769,8 @@ var M3Thumbs = (function () {
       var fit = Math.min(bw / Math.max(1, base.width), bh / Math.max(1, base.height));
       var vp = page.getViewport({ scale: Math.max(0.1, fit * RV.pz), rotation: 0 });
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var paper = $('rvPaper');
+      if (paper) paper.hidden = true;
       canvas.hidden = false;
       canvas.width = Math.floor(vp.width * dpr);
       canvas.height = Math.floor(vp.height * dpr);
@@ -26586,6 +26595,7 @@ var M3Thumbs = (function () {
     if (dock) dock.classList.toggle('collapsed', !!EH.off);
     if (th) th.hidden = !(has && EH.dock === 'thumbs');
     if (fl) fl.hidden = !(has && EH.dock === 'files');
+    if (dock) dock.hidden = !has;      /* 첨부한 PDF가 없으면 미리보기 줄 자체를 감춘다 */
     if (b) {
       b.disabled = !has;
       b.setAttribute('aria-pressed', EH.dock === 'files' ? 'true' : 'false');
