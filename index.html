@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.3.27</title>
+<title>학급관리 v3.3.28</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -1229,6 +1229,8 @@ iframe.preview{position:absolute;top:0;left:0;border:0;background:#fff;box-shado
 }
 
 /* ============================================================
+   v3.3.28 : 담임모드 → 조회 → 담당역할 → 봉사활동 목록의 '급식 도우미' 부여 시간을
+             '학기당 5시간' → '학기당 4시간'으로 (다른 역할의 시간은 그대로)
    v3.3.26 : 담임모드 → 담당역할
             · 맨 오른쪽 '봉사활동4' 칸을 없애고 그 자리에 '가중치' 칸
             · 가중치는 교과모드 평가의 생기부 가중치와 같은 방식 — 5단계(최상·상·중·하·최하,
@@ -3841,7 +3843,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.3.27</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.3.28</span></h1>
       <!-- v3.3.22 : 제목 아래 안내 문구('쓸 모드를 고르세요…') 삭제 — 첫 화면을 더 깔끔하게 (여백은 .m3-mode-inner gap:26px 그대로) -->
     </div>
     <div class="m3-cards">
@@ -5599,7 +5601,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-08 v3.3.27';
+var APP_VERSION = '2026-12-09 v3.3.28';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
@@ -5628,7 +5630,7 @@ var CLASS_ROLES = [
 
 /* 봉사활동 시간이 부여되는 역할 (봉사활동1·2·3 칸) — 자치회장·부회장 포함 */
 var VOL_ROLES = [
-  {name:'급식 도우미', hours:'학기당 5시간', desc:'급식실 이동과 배식·정리 순서를 돕습니다.'},
+  {name:'급식 도우미', hours:'학기당 4시간', desc:'급식실 이동과 배식·정리 순서를 돕습니다.'},
   {name:'자치회장', officer:'회장', hours:'', desc:'학급 자치회를 대표해 회의를 이끌고 학급 의견을 모읍니다.',
    pledge:'시험기간·수행기간 요약 자료를 단톡방에 공유하겠습니다. 학급 건의함을 운영해 친구들의 의견을 선생님께 공유하겠습니다. 1·2차 정기시험이 끝나고 간단한 간식 이벤트를 열겠습니다. 분실물함을 만들어 반의 분실물을 정리하겠습니다. 학용품(연필·지우개), 휴지와 물티슈, 종이컵을 배치하겠습니다.'},
   {name:'자치부회장', officer:'부회장', hours:'', desc:'자치회장을 도와 학급 회의와 행사를 준비합니다.',
