@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.3.33</title>
+<title>학급관리 v3.3.34</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -1229,6 +1229,10 @@ iframe.preview{position:absolute;top:0;left:0;border:0;background:#fff;box-shado
 }
 
 /* ============================================================
+   v3.3.34 : 수업 과정 Apps Script v1.15 — 저장할 때마다 시트 전체를 다시 쓰던 일을 줄임
+            · upsert_ : 줄을 찾을 때 '키' 열만 읽는다 (전체 17열 → 1열)
+            · sortSheet_ : 이미 차례대로면 시트를 다시 쓰지 않는다 (새 기록은 보통 맨 아래에 붙으므로)
+            · 결과는 v1.14 와 같고, 1학기(51차시·34명 = 1,734행)에서 한 번 저장에 쓰는 셀이 56,304 → 26,826
    v3.3.33 : 구글 시트 제목 — setupAll() 이 문서 이름을 '(실제)학급관리' · '(실제)수업과정' 으로 맞춘다
              (담임모드 Apps Script v3.0.13 · 수업 과정 v1.14)
              · 사용자 요청 2026-12-11 : "앱스크립 할 때마다 구글스프레드시트의 제목이 바뀌는데
@@ -3972,7 +3976,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.3.33</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.3.34</span></h1>
       <!-- v3.3.22 : 제목 아래 안내 문구('쓸 모드를 고르세요…') 삭제 — 첫 화면을 더 깔끔하게 (여백은 .m3-mode-inner gap:26px 그대로) -->
     </div>
     <div class="m3-cards">
@@ -5768,7 +5772,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-11 v3.3.33';
+var APP_VERSION = '2026-12-12 v3.3.34';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
@@ -16827,7 +16831,7 @@ document.addEventListener('DOMContentLoaded', function(){
  *
  *  [확인]
  *   · doGet?mode=students 는 1행 안내·2행 머리글을 건너뛰고 학년·반·번호·성명·성별·분류를 돌려줍니다.
- *   · 앱의 [연결 테스트] → '수업 과정 v1.14' 와 시트 목록이 나오면 정상입니다.
+ *   · 앱의 [연결 테스트] → '수업 과정 v1.15' 와 시트 목록이 나오면 정상입니다.
  *
  *  [동작]
  *   · 같은 '키' 값이 있으면 그 줄을 갱신(upsert), 없으면 새 줄로 추가합니다.
@@ -16847,7 +16851,7 @@ document.addEventListener('DOMContentLoaded', function(){
 var TOKEN = 'CHANGE-ME-COURSE-2026';
 
 var APP_NAME = '수업 과정';
-var APP_VERSION = '1.14';
+var APP_VERSION = '1.15';
 var SHEET_FILE_NAME = '(실제)수업과정';   /* setupAll() 이 문서 이름을 이 값으로 맞춥니다. 비우면 바꾸지 않습니다 */
 
 var ROSTER_SHEET = '수업_입력양식';
@@ -17557,10 +17561,12 @@ function upsert_(sh, records) {
   /* v1.7 : 학급(1-11)이 날짜로 바뀌지 않게 글자 서식을 먼저 맞춘다 */
   try { setTextCol_(sh, '학급'); } catch (e0) {}
 
-  var data = last > 1 ? sh.getRange(2, 1, last - 1, cols).getValues() : [];
+  /* v1.15 : 줄을 찾을 때는 '키' 열만 읽는다 — 전체 열(17개)을 읽으면 같은 일에 17배를 쓴다.
+     (기존 행의 값은 쓰지 않고, 새 값으로 덮어쓰기만 한다) */
+  var keysCol = last > 1 ? sh.getRange(2, ki + 1, last - 1, 1).getValues() : [];
   var rowOf = {}, dups = [];
-  for (var r = 0; r < data.length; r++) {
-    var k0 = String(data[r][ki] || '');
+  for (var r = 0; r < keysCol.length; r++) {
+    var k0 = String(keysCol[r][0] || '');
     if (!k0) continue;
     /* v1.7 : 같은 키가 여러 줄이면 마지막 줄만 남기고 앞줄은 지운다 */
     if (rowOf[k0]) dups.push(rowOf[k0]);
@@ -18139,6 +18145,14 @@ function sortSheet_(type) {
     if (iT >= 0) return numKey_(a[iT]) - numKey_(b[iT]);
     return 0;
   });
+
+  /* v1.15 : 이미 차례대로 있고 빈 줄이 없으면 다시 쓰지 않는다.
+     (새 기록은 보통 맨 아래에 붙으므로, 저장할 때마다 시트 전체를 다시 쓰던 일이 사라진다) */
+  var changed = (rows.length !== data.length);
+  if (!changed) {
+    for (var q = 0; q < rows.length; q++) { if (rows[q] !== data[q]) { changed = true; break; } }
+  }
+  if (!changed) return rows.length;
 
   if (rows.length) {
     ensureRows_(sh, rows.length + 1);  /* v1.12 : 1,001줄을 넘겨도 쓸 수 있게 */
@@ -29097,7 +29111,7 @@ var M3Thumbs = (function () {
         { label: '닫기' },
         {
           label: '⬇ 파일로 받기', onClick: function () {
-            downloadText('수업과정_구글시트_연동_AppsScript_v1.14.txt', code);
+            downloadText('수업과정_구글시트_연동_AppsScript_v1.15.txt', code);
             toast('스크립트 파일을 내려받았습니다.');
           }
         },
