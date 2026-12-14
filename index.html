@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.3.36</title>
+<title>학급관리 v3.3.37</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -410,6 +410,12 @@ table.roster tr:hover td.wt-cell{background:#eef8f3}
 .toolbar .grow{flex:1 1 auto}
 /* v3.3.36 : 누계 탭 [＋ 누계 추가]·[🗑 누계 삭제] — 날짜 칸이 아니라 줄 오른쪽 끝 */
 .att-acts{display:flex;gap:6px;flex:0 0 auto;margin-left:auto;align-items:center;flex-wrap:wrap}
+/* v3.3.37 : 누계 탭 위 줄 — 년·월·일·[오늘]과 [＋ 누계 추가]·[🗑 누계 삭제]를 '한 줄'에
+   · 560px 위(태블릿·PC)에서는 줄을 바꾸지 않는다 — 버튼은 [오늘]·날짜 칸과 같은 아래 선에 맞춰 선다
+   · 그보다 좁은 휴대폰에서는 예전처럼 다음 줄로 넘어가 그 줄 오른쪽 끝에 붙는다 */
+.att-bar{flex-wrap:nowrap}
+.att-bar>.field{flex:0 0 auto}
+@media (max-width:559px){ .att-bar{flex-wrap:wrap} }
 .field{display:flex;flex-direction:column;gap:4px}
 .field label{font-size:11px;font-weight:700;color:var(--ink-3);letter-spacing:.1px}
 .inp{
@@ -1241,6 +1247,14 @@ iframe.preview{position:absolute;top:0;left:0;border:0;background:#fff;box-shado
 }
 
 /* ============================================================
+   v3.3.37 : 누계 탭 위 줄 — 날짜와 버튼을 한 줄에 · 안내 문구를 [?] 도움말로
+             · 상단 줄에서 '사유 글자를 누르면 증빙서류 O/X가 바뀝니다 · 미인정은 제외' 안내를 없애고
+               위쪽 [?] 아이콘 도움말(누계 탭 사용법) '표 읽기' 맨 위로 옮김
+               ('사유 글자를 누르면 증빙서류 ○/×가 바뀝니다 (미인정 제외)')
+             · 년·월·일·[오늘]과 [＋ 누계 추가]·[🗑 누계 삭제]가 태블릿·PC 폭(560px 위)에서
+               줄바꿈 없이 같은 한 줄에 서고, 버튼은 줄 오른쪽 끝에 붙는다 (.att-bar)
+               (휴대폰 폭에서는 예전처럼 다음 줄로 넘어가 그 줄 오른쪽)
+             · Apps Script(v3.0.13)는 그대로 써도 된다 — 시트 열·저장 방식이 바뀌지 않았다
    v3.3.36 : 누계 탭 화면 다듬기 — 버튼 자리 · 설명 · 날짜 연동 · 사유 빠른 버튼
              · [＋ 누계 추가]·[🗑 누계 삭제]를 년·월·일 옆이 아니라 표 위 줄의 '오른쪽 끝'으로
                (좁은 화면에서는 다음 줄로 넘어가 그 줄 오른쪽에 붙는다 · .att-acts)
@@ -4034,7 +4048,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.3.36</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.3.37</span></h1>
       <!-- v3.3.22 : 제목 아래 안내 문구('쓸 모드를 고르세요…') 삭제 — 첫 화면을 더 깔끔하게 (여백은 .m3-mode-inner gap:26px 그대로) -->
     </div>
     <div class="m3-cards">
@@ -4850,12 +4864,13 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   </div>
   <div class="att-sub" id="attSubAtt" role="tabpanel">
   <div class="card">
-    <div class="toolbar">
+    <!-- v3.3.37 : 년·월·일·[오늘]과 [＋ 누계 추가]·[🗑 누계 삭제]를 한 줄에 (.att-bar)
+         · '사유 글자를 누르면 증빙서류 ○/×가 바뀝니다 (미인정 제외)' 안내는 위쪽 [?] 도움말 안으로 옮겼다 -->
+    <div class="toolbar att-bar">
       <div class="field"><label>년</label><select class="inp" id="attYear"></select></div>
       <div class="field"><label>월</label><select class="inp" id="attMonth"></select></div>
       <div class="field"><label>일</label><select class="inp" id="attDay"></select></div>
       <button class="btn sm" id="attTodayBtn" title="오늘 날짜로 보기">오늘</button>
-      <span class="hint" style="padding:0">사유 글자를 누르면 증빙서류 <b>O/X</b>가 바뀝니다 · 미인정은 제외</span>
       <div class="grow"></div>
     </div>
     <div class="att-scroll">
@@ -5825,7 +5840,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-14 v3.3.36';
+var APP_VERSION = '2026-12-14 v3.3.37';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
@@ -16073,10 +16088,10 @@ var HELP = {
       '<h3>기간 고르기</h3>' +
       '<p><b>년 · 월 · 일</b>을 고르면 그 기간의 누계만 계산합니다. 월을 <b>전체</b>로 두면 그 해 전체, 일을 <b>전체</b>로 두면 그 달 전체입니다.</p>' +
       '<h3>표 읽기</h3>' +
+      '<div class="tip"><b>사유 글자를 누르면 증빙서류 ○/×가 바뀝니다 (미인정 제외)</b><br>표의 사유(날짜) 글자를 누르면 그 건의 증빙서류 제출 여부가 바뀝니다. ○는 초록, ×는 빨강입니다.</div>' +
       '<ul>' +
       '<li>칸마다 <b>횟수</b>와 <b>사유(날짜)</b>가 가로로 나옵니다. 예: <span class="kbd">질병(12.3)</span></li>' +
-      '<li>사유 글자를 누르면 <b>증빙서류 제출 O/X</b>가 바뀝니다. O는 초록, X는 빨강입니다.</li>' +
-      '<li><b>미인정</b> 결석·지각·조퇴·결과는 서류 확인 대상이 아니므로 <b>O/X 표시가 없고</b> 눌러도 바뀌지 않습니다. (횟수만 보입니다)</li>' +
+      '<li><b>미인정</b> 결석·지각·조퇴·결과는 서류 확인 대상이 아니므로 <b>○/× 표시가 없고</b> 눌러도 바뀌지 않습니다. (횟수만 보입니다)</li>' +
       '<li>맨 아래 <b>합계</b> 줄에서 반 전체 흐름을 봅니다.</li>' +
       '<li><b>체험학습 N일</b>을 누르면 그 학생의 체험학습 날짜를 추가·삭제할 수 있습니다. 이 숫자는 <b>기간과 상관없이 전체</b>를 합산합니다. (출결 사유에 <b>현장체험학습</b>을 적은 날도 함께 셉니다)</li>' +
       '<li><b>오늘</b>을 누르면 년·월·일이 오늘로 바뀝니다.</li>' +
