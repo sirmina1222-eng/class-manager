@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.3.34</title>
+<title>학급관리 v3.3.35</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -451,6 +451,7 @@ table.grid tbody tr:hover{background:#fafbfe}
 .bk.r-질병{background:#fdeaea;color:#b42318}
 .bk.r-인정결석{background:#f1ebff;color:#6b46c1}
 .bk.r-출석인정{background:#e0f6f4;color:#0f766e}
+.bk.r-인정{background:#f1ebff;color:#6b46c1}
 .bk.r-기타{background:#f1f3f8;color:#59637a}
 .bk.r-미인정{background:#fff1e6;color:#9a3412}
 .none-mark{color:#c2c9d6;font-weight:700}
@@ -484,6 +485,7 @@ table.grid td.acell{text-align:left;padding:6px 8px;vertical-align:top;min-width
 .acell .adt.r-질병{color:#b42318}
 .acell .adt.r-인정결석{color:#6b46c1}
 .acell .adt.r-출석인정{color:#0f766e}
+.acell .adt.r-인정{color:#6b46c1}
 .acell .adt.r-기타{color:#59637a}
 .acell .adt.r-미인정{color:#9a3412;font-weight:800}
 
@@ -715,7 +717,7 @@ table.stu-edit select{width:100%;border:1px solid transparent;background:transpa
 .phone-row .none{font-size:12px;color:#b3bbc9;font-weight:600}
 
 .opt-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-.opt-grid.reason{grid-template-columns:repeat(5,minmax(0,1fr))}
+.opt-grid.reason{grid-template-columns:repeat(4,minmax(0,1fr))}
 .opt{
   padding:11px 6px;border-radius:11px;border:1.5px solid var(--line-2);background:#fff;
   font-size:13.5px;font-weight:700;color:var(--ink-2);min-height:46px;line-height:1.25;
@@ -746,7 +748,8 @@ table.stu-edit select{width:100%;border:1px solid transparent;background:transpa
 @media (max-width:560px){ .memo-row{grid-template-columns:1fr} }
 textarea.note{width:100%;min-height:84px;border:1px solid var(--line-2);border-radius:10px;padding:9px 11px;font-size:13.5px;resize:vertical;line-height:1.5}
 textarea.note:focus{outline:2px solid var(--brand-2);border-color:var(--brand)}
-.quick-reasons{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+/* v3.3.35 : 사유 빠른 버튼 — 세로로 한 줄씩 */
+.quick-reasons{display:grid;grid-template-columns:1fr;gap:5px}
 .quick-reasons button{
   padding:7px 4px;border-radius:9px;border:1px solid var(--line-2);background:#fbfcff;
   font-size:12px;font-weight:700;color:var(--ink-2);min-height:38px;white-space:nowrap;
@@ -811,6 +814,9 @@ iframe.preview{position:absolute;top:0;left:0;border:0;background:#fff;box-shado
 .trip-item .wd{font-size:11px;color:var(--ink-3);font-weight:600;margin-left:6px}
 .trip-item .del{color:#c62828;font-size:13px;font-weight:800;border:1px solid #f2c9c9;background:#fff5f5;border-radius:7px;padding:3px 8px}
 .trip-add{display:flex;gap:7px;align-items:center;margin-top:10px;flex-wrap:wrap}
+/* v3.3.35 : 출결 사유로 쌓인 체험학습 날짜 표시 */
+.trip-item .trip-from{display:inline-block;margin-left:6px;padding:1px 5px;border-radius:6px;background:#e6f7ee;color:#1f9d63;font-size:10px;font-weight:800;vertical-align:1px}
+.trip-item .trip-lock{font-size:11px;font-weight:800;color:var(--ink-3);border:1px dashed var(--line-2);border-radius:7px;padding:3px 8px}
 .trip-add input{flex:1 1 160px;min-height:42px;padding:6px 10px;border-radius:10px;border:1px solid var(--line-2);font-size:13.5px}
 
 .report-list{display:flex;flex-direction:column;gap:7px}
@@ -1229,6 +1235,17 @@ iframe.preview{position:absolute;top:0;left:0;border:0;background:#fff;box-shado
 }
 
 /* ============================================================
+   v3.3.35 : 누계 탭 — 기간(여러 날) 누계 추가 · 누계 삭제 · 세부사유 '인정' 통합 · 현장체험학습 누계
+             · [＋ 누계 추가] : 시작일 ~ 종료일을 골라 여러 날에 같은 출결을 한 번에 넣는다
+               (같은 날이면 하루 · '주말은 빼기' 체크 가능 · 넣을 날짜 수를 미리 보여 줌)
+             · [🗑 누계 삭제] : 누계 추가 바로 오른쪽. 앞의 년·월·일에 넣은 출결 누계를 날짜·학생별로
+               보여 주고, 고른 것만 지운다. → 구글 시트에서도 함께 지운다 (키 기반 upsert · _delete)
+             · 세부사유 : '인정결석' + '출석인정' → '인정' 하나로 통합
+               (예전에 저장한 값·시트에 남은 값도 '인정'으로 읽고, 시트에는 '인정'으로 보낸다)
+             · 사유 빠른 버튼을 세로로 한 줄씩 (태만 · 복통 · 두통 · 급성비인두염) + '현장체험학습' 추가
+             · 사유에 '현장체험학습'이 들어간 출결은 누계 탭의 '체험학습 N일'에도 함께 쌓이고,
+               그 숫자는 기간과 상관없이 '전체'를 합산해 보여 준다 (다른 날짜를 보고 있어도 그대로)
+             · Apps Script(v3.0.13)는 그대로 써도 된다 — 시트 열·저장 방식이 바뀌지 않았다
    v3.3.34 : 수업 과정 Apps Script v1.15 — 저장할 때마다 시트 전체를 다시 쓰던 일을 줄임
             · upsert_ : 줄을 찾을 때 '키' 열만 읽는다 (전체 17열 → 1열)
             · sortSheet_ : 이미 차례대로면 시트를 다시 쓰지 않는다 (새 기록은 보통 맨 아래에 붙으므로)
@@ -1535,6 +1552,7 @@ body.is-locked{overflow:hidden}
 #panel-att .acell .adt.r-질병{background:#fdeaea;color:#b42318}
 #panel-att .acell .adt.r-인정결석{background:#f1ebff;color:#6b46c1}
 #panel-att .acell .adt.r-출석인정{background:#e0f6f4;color:#0f766e}
+#panel-att .acell .adt.r-인정{background:#f1ebff;color:#6b46c1}
 #panel-att .acell .adt.r-기타{background:#f2f4f8;color:#465061}
 #panel-att .acell .adt.r-미인정{background:#fff1e6;color:#9a3412}
 #panel-att .avg .sum-cell .adt{font-size:10.5px}
@@ -1690,6 +1708,7 @@ body.is-locked{overflow:hidden}
 .unsub-table .kind .adt.r-질병{background:#fdeaea;color:#b42318}
 .unsub-table .kind .adt.r-인정결석{background:#f1ebff;color:#6b46c1}
 .unsub-table .kind .adt.r-출석인정{background:#e0f6f4;color:#0f766e}
+.unsub-table .kind .adt.r-인정{background:#f1ebff;color:#6b46c1}
 .unsub-table .kind .adt.r-기타{background:#f2f4f8;color:#465061}
 .unsub-table .memo{color:#41506b}
 .unsub-table .memo .none{color:#c2c9d6}
@@ -2049,7 +2068,7 @@ body.is-locked{overflow:hidden}
 }
 .m3-modal-card .m3-mic{font-size:38px; margin-bottom:8px}
 .m3-modal-card h3{margin:0 0 8px; font-size:18px; font-weight:900; letter-spacing:-.3px}
-.m3-modal-card p{margin:0; font-size:14px; color:#59637a; line-height:1.7}
+.m3-modal-card p,.m3-modal-card #m3ModalBody{margin:0; font-size:14px; color:#59637a; line-height:1.7}
 .m3-modal-card .m3-mbtns{display:flex; gap:8px; margin-top:18px}
 .m3-modal-card .m3-mbtns button{
   flex:1; min-height:48px; border-radius:13px; font-size:14.5px; font-weight:800;
@@ -2067,6 +2086,26 @@ body.is-locked{overflow:hidden}
 /* 누계 추가 : 학생·날짜 고르기 */
 .m3-adddate{display:flex; gap:6px}
 .m3-adddate select{flex:1 1 0; min-width:0}
+
+/* ===== v3.3.35 : 누계 추가(기간) · 누계 삭제 ===== */
+.m3-addlbl{font-size:11px;font-weight:800;color:var(--ink-3);margin:7px 0 3px}
+.m3-addskip{display:flex;align-items:center;gap:7px;margin-top:9px;font-size:12px;font-weight:700;color:var(--ink-2)}
+.m3-addskip input{width:17px;height:17px;accent-color:var(--brand);margin:0}
+.m3-addnote{margin-top:7px;font-size:12px;font-weight:700;color:#2f49ad;background:#eef3ff;border-radius:9px;padding:7px 9px;line-height:1.45}
+#m3AttDelBtn{color:#c62828;border-color:#f0c9c9;background:#fdf4f4}
+#m3AttDelBtn:hover{background:#fbe9e9}
+.m3-del-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:7px;text-align:left}
+.m3-del-top label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.m3-del-top input{width:16px;height:16px;accent-color:var(--brand);margin:0}
+.m3-del-list{max-height:44vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fbfcff;text-align:left}
+.m3-del-row{display:flex;align-items:center;gap:7px;padding:7px 9px;border-bottom:1px solid #eef1f7;font-size:12.5px;line-height:1.35;cursor:pointer}
+.m3-del-row:last-child{border-bottom:0}
+.m3-del-row input{width:16px;height:16px;accent-color:var(--brand);margin:0;flex:0 0 auto}
+.m3-del-row .dd{flex:0 0 auto;font-weight:800;color:#2f49ad;font-size:11.5px;min-width:52px}
+.m3-del-row .nm{flex:0 0 auto;font-weight:700;color:var(--ink);max-width:34%}
+.m3-del-row .rs{flex:1 1 auto;min-width:0;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m3-del-trip{display:inline-block;margin-left:4px;padding:1px 5px;border-radius:6px;background:#e6f7ee;color:#1f9d63;font-size:10px;font-weight:800}
+.m3-del-empty{font-size:13px;color:var(--ink-2);text-align:center;padding:12px 0}
 
 /* 규정 표 : 첫 열(구분) 강조 */
 .rl-tbl tbody td:first-child{background:#f8fafd; font-weight:900; color:#2f49ad; text-align:center; white-space:nowrap}
@@ -3976,7 +4015,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.3.34</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.3.35</span></h1>
       <!-- v3.3.22 : 제목 아래 안내 문구('쓸 모드를 고르세요…') 삭제 — 첫 화면을 더 깔끔하게 (여백은 .m3-mode-inner gap:26px 그대로) -->
     </div>
     <div class="m3-cards">
@@ -4210,7 +4249,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   <div class="m3-modal-card">
     <div class="m3-mic" id="m3ModalIc">ℹ️</div>
     <h3 id="m3ModalTitle">안내</h3>
-    <p id="m3ModalBody"></p>
+    <div id="m3ModalBody"></div>
     <div class="m3-mbtns" id="m3ModalBtns">
       <button type="button" class="m3-yes" id="m3ModalOk">확인</button>
     </div>
@@ -4815,7 +4854,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
             <th>지각</th>
             <th>조퇴</th>
             <th>결과</th>
-            <th>체험학습</th>
+            <th title="기간과 상관없이 전체 기간을 합산합니다">체험학습<br><span style="font-weight:600;color:var(--ink-3);font-size:9.5px">전체</span></th>
           </tr>
         </thead>
         <tbody id="attBody"></tbody>
@@ -4825,6 +4864,8 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
       <span>가로형 콤팩트 표 · 갤럭시 탭 한 화면에 맞춤</span>
       <span>·</span>
       <span>미인정 결석·지각·조퇴·결과는 <b>생활지도</b> 탭에도 함께 쌓입니다</span>
+      <span>·</span>
+      <span><b>체험학습</b>은 기간과 상관없이 <b>전체 누계</b>입니다</span>
     </div>
   </div></div>
   <div class="att-sub" id="attSubGuide" role="tabpanel" hidden>
@@ -5239,7 +5280,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
         </div>
 
         <div class="group">
-          <div class="lbl">④ 사유 <span class="mini">신고서 사유란에 그대로 들어갑니다</span></div>
+          <div class="lbl">④ 사유 <span class="mini">신고서 사유란에 그대로 들어갑니다 · <b>현장체험학습</b>을 넣으면 누계 탭의 체험학습에도 함께 쌓입니다</span></div>
           <div class="memo-row">
             <textarea class="note" id="mMemo" placeholder="감기"></textarea>
             <div class="quick-reasons" id="mQuick">
@@ -5247,6 +5288,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
               <button type="button" data-word="복통">복통</button>
               <button type="button" data-word="두통">두통</button>
               <button type="button" data-word="급성비인두염">급성비인두염</button>
+              <button type="button" data-word="현장체험학습" id="mQuickTrip">현장체험학습</button>
             </div>
           </div>
         </div>
@@ -5477,7 +5519,8 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
         <input type="date" id="tripDate">
         <button class="btn primary" id="tripAddBtn">＋ 추가</button>
       </div>
-      <div class="help" style="margin-top:8px">날짜를 더하거나 지운 뒤 <b>저장</b>을 누르면 표의 <b>체험학습 N일</b> 누계에 바로 반영됩니다.</div>
+      <div class="help" style="margin-top:8px">날짜를 더하거나 지운 뒤 <b>저장</b>을 누르면 표의 <b>체험학습 N일</b> 누계에 바로 반영됩니다. 누계는 <b>기간과 상관없이 전체</b>를 합산합니다.</div>
+      <div class="help" style="margin-top:6px"><b>출결</b> 표시가 붙은 날짜는 그날 출결의 사유에 <b>현장체험학습</b>이 적혀 있어 자동으로 세는 날짜입니다. 지우려면 누계 탭의 <b>[누계 삭제]</b>를 쓰세요.</div>
     </div>
     <div class="sheet-foot">
       <div class="grow"></div>
@@ -5772,7 +5815,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-12 v3.3.34';
+var APP_VERSION = '2026-12-14 v3.3.35';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
@@ -5825,14 +5868,20 @@ var ATT_TYPES = [
   {key:'조퇴', cls:'leave',  desc:'수업 중 귀가'},
   {key:'결과', cls:'result', desc:'수업 결손 후 결과'}
 ];
-/* 세부 사유 — 인정결석은 하나로 통합 */
+/* 세부 사유 — v3.3.35 : '인정결석'과 '출석인정'을 '인정' 하나로 합쳤다.
+   (예전에 저장한 '인정결석'·'출석인정'은 normReason() 이 '인정'으로 읽는다 — 시트에 남은 기록도 같다) */
 var ATT_REASONS = [
-  {key:'질병',     label:'질병',     word:'질병'},
-  {key:'인정결석', label:'인정결석', word:'출석인정'},
-  {key:'출석인정', label:'출석인정', word:'출석인정'},
-  {key:'기타',     label:'기타',     word:'기타'},
-  {key:'미인정',   label:'미인정',   word:'미인정'}
+  {key:'질병',   label:'질병',   word:'질병'},
+  {key:'인정',   label:'인정',   word:'출석인정'},
+  {key:'기타',   label:'기타',   word:'기타'},
+  {key:'미인정', label:'미인정', word:'미인정'}
 ];
+/* v3.3.35 : 세부사유 이름 맞추기 — '인정결석'·'출석인정' → '인정' */
+function normReason(r){
+  r = String(r == null ? '' : r).trim();
+  if(r === '인정결석' || r === '출석인정' || r === '인정 출석') return '인정';
+  return r;
+}
 var REASON_WORDS = ['태만','복통','두통','급성비인두염'];
 var PERIODS = ['조회','1','2','3','4','5','6','7','종례'];
 var CONFIRM_METHODS = ['보호자 내교','보호자 문자','보호자 전화','기타'];
@@ -5980,6 +6029,17 @@ function ensureShape(){
   state.customRoles.forEach(function(c){ if(c.slot !== 'c' && c.slot !== 'v') c.slot = 'v'; });
   if(!state.att) state.att = {};
   if(!state.trips) state.trips = {};
+  /* v3.3.35 : 체험학습 날짜 중 이 앱이 출결 사유로 넣은 것 (자동으로 뺄 때 쓴다) */
+  if(!state.tripsAuto || typeof state.tripsAuto !== 'object' || Array.isArray(state.tripsAuto)) state.tripsAuto = {};
+  /* v3.3.35 : 예전에 저장한 '인정결석'·'출석인정' 을 '인정' 하나로 맞춘다 (시트에 보내는 값도 '인정') */
+  Object.keys(state.att || {}).forEach(function(d){
+    var day = state.att[d];
+    if(!day || typeof day !== 'object') return;
+    Object.keys(day).forEach(function(n){
+      var rec = day[n];
+      if(rec && rec.reason) rec.reason = normReason(rec.reason);
+    });
+  });
   if(!state.notes) state.notes = {};
   if(!state.consults) state.consults = {};
   if(!state.docs || typeof state.docs !== 'object') state.docs = {names:['','','',''], done:{}};
@@ -6122,12 +6182,13 @@ function recOf(no, date){
 function dayRecords(date){ return state.att[date] || {}; }
 function typeCls(rec){
   if(!rec) return '';
-  if(rec.reason === '인정결석') return 'accept';
+  if(normReason(rec.reason) === '인정') return 'accept';
   return { '지각':'late','조퇴':'leave','결석':'absent','결과':'result' }[rec.type] || '';
 }
 function typeLabel(rec){
   if(!rec) return '출석';
-  if(rec.reason === '인정결석' || rec.reason === '출석인정' || rec.reason === '미인정') return rec.reason;
+  var rr = normReason(rec.reason);
+  if(rr === '인정' || rr === '미인정') return rr;
   return rec.type;
 }
 function officerCls(st){
@@ -6796,6 +6857,8 @@ function saveStudent(){
   if(memo) addNote(no, date, memo);
   /* v2.5 : 미인정 결석·지각·조퇴·결과는 생활지도에도 자동 기록 */
   syncGuideFromAtt(no, date, state.att[date][no]);
+  /* v3.3.35 : 사유에 현장체험학습이 있으면 체험학습 누계에도 넣는다 */
+  syncTripFromAtt(no, date, state.att[date][no]);
   var gk = attGuideKind(state.att[date][no]);
   toast(studentByNo(no).name + ' · ' + typeLabel(state.att[date][no]) + (reason ? ' ('+reason+')' : '') + ' 저장' + (gk ? ' · 생활지도에도 기록' : ''));
   closeModal('stuModal');
@@ -6811,10 +6874,15 @@ function clearStudentRecord(){
   var date = ui.date;
   var had = !!(state.att[date] && state.att[date][no]);
   if(had){
+    var wasTrip = isTripRec(state.att[date][no]);
     delete state.att[date][no];
     /* v3.3.31 : 출결을 지우면 생활지도의 '출결 자동' 기록도 함께 지운다 (시트에도 삭제로 보낸다) */
     var dropped = dropAutoGuide(no, date);
     syncGuideFromAtt(no, date, null);
+    /* v3.3.35 : 현장체험학습이던 기록이면 체험학습 누계에서도 뺀다 */
+    if(wasTrip) syncTripFromAtt(no, date, null, true);
+    /* v3.3.35 : 그 날 기록이 하나도 안 남으면 빈 날짜 칸도 지운다 (누계 '기록 N일'이 늘지 않게) */
+    if(state.att[date] && !Object.keys(state.att[date]).length) delete state.att[date];
     toast('출결 기록' + (dropped ? '과 생활지도 자동 기록 ' + dropped + '건' : '') + '을 지웠습니다.');
   } else {
     toast('삭제할 출결 기록이 없습니다.');
@@ -8356,10 +8424,13 @@ function shortDate(d){
   return p[0].slice(2) + '.' + (+p[1]) + '.' + (+p[2]);
 }
 function reasonTag(type, reason){
-  if(!reason) return type;
-  if(reason === '인정결석' || reason === '출석인정') return reason;
-  if(type === '결석') return reason + '결석';
-  return reason + type;
+  var r = normReason(reason);
+  if(!r) return type;
+  /* v3.3.35 : 인정 — 결석은 '인정결석', 지각·조퇴·결과는 '인정지각' 처럼 적는다 */
+  if(r === '인정') return (type === '결석') ? '인정결석' : ('인정' + type);
+  if(r === '미인정') return (type === '결석') ? '미인정결석' : ('미인정' + type);
+  if(type === '결석') return r + '결석';
+  return r + type;
 }
 function acellHtml(list, no){
   if(!list || !list.length){
@@ -8367,7 +8438,7 @@ function acellHtml(list, no){
   }
   var h = '<td class="acell"><span class="acnt">' + list.length + '</span><span class="alist">';
   list.forEach(function(x){
-    var cls = ['질병','인정결석','출석인정','기타','미인정'].indexOf(x.r) >= 0 ? ' r-' + x.r : '';
+    var cls = ['질병','인정','기타','미인정'].indexOf(normReason(x.r)) >= 0 ? ' r-' + normReason(x.r) : '';
     var on = isProofed(x.d, no);
     /* v3.3.5 : 미인정은 서류 대상이 아니므로 X/O 표시도, 눌러서 바꾸는 기능도 없다. (표시만) */
     if(x.r === '미인정'){
@@ -8384,7 +8455,7 @@ function acellHtml(list, no){
   return h;
 }
 function sumCellHtml(type, total, map){
-  var order = ['질병', '인정결석', '출석인정', '기타'];
+  var order = ['질병', '인정', '기타', '미인정'];
   var keys = Object.keys(map || {});
   keys.sort(function(a, b){
     var ia = -1, ib = -1;
@@ -8420,7 +8491,43 @@ function toggleProof(date, no){
   if(el('unsubModal') && !el('unsubModal').hidden) renderUnsubModal();
   toast((studentByNo(no) || {}).name + ' · ' + dstrToKo(date) + ' 증빙서류 ' + (state.proof[k] ? '제출 O' : '미제출 X'));
 }
-function tripsTotal(no){ return (state.trips[no] || []).length; }
+/* v3.3.35 : 체험학습 누계 — 기간과 상관없이 '전체'를 합산한다.
+   · state.trips[no] : 체험학습 N일 팝업에서 넣은 날짜
+   · 사유에 '현장체험학습'이 들어 있는 출결 기록의 날짜 (누계 추가·출결 저장에서 자동으로 쌓임)
+   두 곳을 합쳐 같은 날짜는 한 번만 센다. */
+function isTripRec(rec){ return !!(rec && rec.type && String(rec.memo || '').indexOf('현장체험학습') >= 0); }
+function tripDaysOf(no){
+  var set = {};
+  (state.trips[no] || []).forEach(function(d){ if(d) set[d] = 1; });
+  Object.keys(state.att || {}).forEach(function(d){
+    if(isTripRec((state.att[d] || {})[no])) set[d] = 1;
+  });
+  return Object.keys(set).sort();
+}
+function tripsTotal(no){ return tripDaysOf(no).length; }
+function recIsTrip(no, d){ return isTripRec((state.att[d] || {})[no]); }
+/* 출결의 사유에 현장체험학습이 있으면 체험학습 날짜로 넣고, 사유가 빠지면 이 앱이 넣었던 것만 뺀다.
+   force = true 이면 출결 기록을 지우는 경우라 앱이 넣은 것이 아니어도 뺀다. */
+function syncTripFromAtt(no, date, rec, force){
+  if(!no || !date) return false;
+  if(!state.trips) state.trips = {};
+  if(!state.tripsAuto) state.tripsAuto = {};
+  var list = (state.trips[no] || []).slice();
+  var auto = (state.tripsAuto[no] || []).slice();
+  var has = list.indexOf(date) >= 0;
+  if(isTripRec(rec)){
+    if(!has){ list.push(date); list.sort(); state.trips[no] = list; auto.push(date); state.tripsAuto[no] = auto; return true; }
+    return false;
+  }
+  if(has && (force || auto.indexOf(date) >= 0)){
+    state.trips[no] = list.filter(function(d){ return d !== date; });
+    state.tripsAuto[no] = auto.filter(function(d){ return d !== date; });
+    if(!state.trips[no].length) delete state.trips[no];
+    if(!state.tripsAuto[no].length) delete state.tripsAuto[no];
+    return true;
+  }
+  return false;
+}
 
 function renderAttTab(){
   renderAttFilters();
@@ -8452,7 +8559,8 @@ function renderAttTab(){
       rows += acellHtml(t.byType.지각, st.no);
       rows += acellHtml(t.byType.조퇴, st.no);
       rows += acellHtml(t.byType.결과, st.no);
-      rows += '<td><button class="trip-btn'+(tripN?'':' zero')+'" data-trip="'+st.no+'">'+
+      rows += '<td><button class="trip-btn'+(tripN?'':' zero')+'" data-trip="'+st.no+'" title="'+
+        esc('전체 기간 체험학습 '+tripN+'일 · 눌러서 날짜 관리')+'">'+
         '체험학습 '+tripN+'일</button></td>';
       rows += '</tr>';
     });
@@ -8501,11 +8609,15 @@ function bindAttTab(){
 }
 
 /* ---------- 체험학습 누계 팝업 (초안 → 저장) ---------- */
+/* v3.3.35 : 체험학습 날짜 팝업 — 출결 사유에 적은 '현장체험학습' 날짜까지 함께 보여 준다.
+   · 여기서 지울 수 있는 것 : 이 팝업에서 넣은 날짜 (초안)
+   · 출결 기록에 사유로 적힌 날짜는 '출결' 표시만 하고, 누계 탭의 [누계 삭제]에서 지운다. */
 function openTrip(no){
   var st = studentByNo(no);
   if(!st) return;
   ui.tripNo = no;
-  ui.tripDraft = (state.trips[no] || []).slice().sort();
+  /* 출결에서 온 날짜는 초안에서 뺀다 — 저장해도 지워지지 않게 */
+  ui.tripDraft = (state.trips[no] || []).filter(function(d){ return !recIsTrip(no, d); }).sort();
   el('tripTitle').textContent = st.name + ' · 현장체험학습';
   el('tripDate').value = todayStr();
   renderTripList();
@@ -8514,17 +8626,24 @@ function openTrip(no){
 function renderTripList(){
   var no = ui.tripNo;
   if(!no) return;
-  var all = (ui.tripDraft || []).slice().sort();
+  var set = {}, draft = {};
+  tripDaysOf(no).forEach(function(d){ set[d] = 1; });
+  (ui.tripDraft || []).forEach(function(d){ set[d] = 1; draft[d] = 1; });
+  var all = Object.keys(set).sort();
   var r = periodRange();
   var inP = all.filter(function(d){ return dateInRange(d, r); }).length;
-  el('tripSub').textContent = '저장 예정 ' + all.length + '일 · ' + r.label + ' ' + inP + '일';
+  el('tripSub').textContent = '전체 누계 ' + all.length + '일 · ' + r.label + ' ' + inP + '일';
   if(!all.length){
     el('tripList').innerHTML = '<div class="empty-note">아직 사용한 날짜가 없습니다. 아래에서 날짜를 골라 추가해 주세요.</div>';
     return;
   }
   el('tripList').innerHTML = all.map(function(d){
-    return '<div class="trip-item"><span class="d">'+esc(dstrToKo(d))+'<span class="wd">('+weekdayKo(d)+')</span></span>'+
-      '<button class="del" data-deltrip="'+esc(d)+'">✕ 지우기</button></div>';
+    var byAtt = recIsTrip(no, d);
+    var tail;
+    if(byAtt) tail = '<span class="trip-lock" title="출결 기록의 사유에 현장체험학습이 적혀 있어 셉니다. 지우려면 누계 탭의 [누계 삭제]를 쓰세요.">출결 기록에서 셈</span>';
+    else if(draft[d]) tail = '<button class="del" data-deltrip="'+esc(d)+'">✕ 지우기</button>';
+    else tail = '<span class="trip-lock">저장하면 빠짐</span>';
+    return '<div class="trip-item"><span class="d">'+esc(dstrToKo(d))+' <span class="wd">('+weekdayKo(d)+')</span></span>'+tail+'</div>';
   }).join('');
 }
 function addTrip(no, date){
@@ -8542,13 +8661,17 @@ function delTrip(no, date){
 function saveTrip(){
   var no = ui.tripNo;
   if(!no) return;
-  var list = (ui.tripDraft || []).slice().sort();
-  if(list.length) state.trips[no] = list;
+  var merged = {};
+  (ui.tripDraft || []).forEach(function(d){ if(d) merged[d] = 1; });
+  /* v3.3.35 : 출결 사유로 쌓인 날짜는 그대로 남긴다 */
+  tripDaysOf(no).forEach(function(d){ if(recIsTrip(no, d)) merged[d] = 1; });
+  var out = Object.keys(merged).sort();
+  if(out.length) state.trips[no] = out;
   else delete state.trips[no];
   save();
   renderAttTab();
   closeModal('tripModal');
-  toast((studentByNo(no) || {}).name + ' 체험학습 ' + list.length + '일 저장');
+  toast((studentByNo(no) || {}).name + ' 체험학습 ' + tripsTotal(no) + '일 (전체 누계)');
   ui.tripDraft = null;
 }
 function bindTrip(){
@@ -13812,10 +13935,10 @@ function syncRecAtt(){
       var key = d + '|' + no;
       out[key] = {
         '키':key, '날짜':d, '번호':+no, '이름':syncStudentName(no),
-        '구분':typeLabel(r), '세부사유':r.reason || '',
+        '구분':typeLabel(r), '세부사유':normReason(r.reason) || '',
         '교시(부터)':r.from || '', '교시(까지)':r.to || '',
         '사유':r.memo || '', '기록시각':r.at || '',
-        '출결종류':r.type || '', '사유구분':r.reason || ''
+        '출결종류':r.type || '', '사유구분':normReason(r.reason) || ''
       };
     });
   });
@@ -14328,10 +14451,10 @@ function rstrAttApply(rec){
   var type = rstrStr(rec['출결종류']).trim();
   var group = rstrStr(rec['구분']).trim();
   if(!type){
-    type = (group === '출석인정' || group === '인정결석' || group === '미인정') ? '결석' : group;
+    type = (group === '출석인정' || group === '인정결석' || group === '인정' || group === '미인정') ? '결석' : group;
   }
-  var reason = rstrStr(rec['사유구분']).trim();
-  if(!reason && (group === '인정결석' || group === '출석인정' || group === '미인정')) reason = group;
+  var reason = normReason(rstrStr(rec['사유구분']).trim());
+  if(!reason && (group === '인정결석' || group === '출석인정' || group === '인정' || group === '미인정')) reason = normReason(group);
   if(['결석', '지각', '조퇴', '결과'].indexOf(type) < 0) return false;
   if(!state.att) state.att = {};
   if(!state.att[date]) state.att[date] = {};
@@ -15945,10 +16068,13 @@ var HELP = {
       '<li>사유 글자를 누르면 <b>증빙서류 제출 O/X</b>가 바뀝니다. O는 초록, X는 빨강입니다.</li>' +
       '<li><b>미인정</b> 결석·지각·조퇴·결과는 서류 확인 대상이 아니므로 <b>O/X 표시가 없고</b> 눌러도 바뀌지 않습니다. (횟수만 보입니다)</li>' +
       '<li>맨 아래 <b>합계</b> 줄에서 반 전체 흐름을 봅니다.</li>' +
-      '<li><b>체험학습 N일</b>을 누르면 그 학생의 체험학습 날짜를 추가·삭제할 수 있습니다.</li>' +
+      '<li><b>체험학습 N일</b>을 누르면 그 학생의 체험학습 날짜를 추가·삭제할 수 있습니다. 이 숫자는 <b>기간과 상관없이 전체</b>를 합산합니다. (출결 사유에 <b>현장체험학습</b>을 적은 날도 함께 셉니다)</li>' +
       '<li><b>오늘</b>을 누르면 년·월·일이 오늘로 바뀝니다.</li>' +
+      '<li><b>＋ 누계 추가</b> — 놓친 출결을 직접 넣습니다. <b>시작일 ~ 종료일</b>로 기간을 고르면 그 사이의 날짜에 같은 출결이 한 번에 들어갑니다. (같은 날이면 하루 · <b>주말은 빼기</b>를 체크하면 토·일을 건너뜀)</li>' +
+      '<li><b>🗑 누계 삭제</b> — ＋ 누계 추가 바로 오른쪽에 있습니다. 앞의 <b>년·월·일</b>에 해당하는 출결 누계가 날짜·학생별로 나오고, 고른 것만 지울 수 있습니다. 지운 것은 <b>구글 시트에서도 함께 지워집니다.</b></li>' +
       '</ul>' +
-      '<div class="tip">출결에서 <b>미인정</b>으로 체크한 결석·지각·조퇴·결과는 누계와 <b>생활지도</b>에 함께 기록됩니다.</div>'
+      '<div class="tip">출결에서 <b>미인정</b>으로 체크한 결석·지각·조퇴·결과는 누계와 <b>생활지도</b>에 함께 기록됩니다.</div>' +
+      '<div class="tip">세부사유는 <b>질병 · 인정 · 기타 · 미인정</b> 네 가지입니다. 예전에 고른 <b>인정결석</b>·<b>출석인정</b>은 이제 <b>인정</b> 하나로 보이고, 시트로도 <b>인정</b>으로 보냅니다.</div>'
   },
   guide: {
     title: '🧭 생활지도 누계 사용법',
@@ -16220,7 +16346,7 @@ function unsubLabel(rec){
   var t = rec.type || '';
   var r = rec.reason || '';
   if(!r) return t;
-  if(r === '인정결석' || r === '출석인정') return '출석인정' + (t === '결석' ? '결석' : t);
+  if(normReason(r) === '인정') return '출석인정' + (t === '결석' ? '결석' : t);
   return r + t;                       /* 질병결석 · 질병지각 · 기타조퇴 … */
 }
 function unsubmittedList(){
@@ -16230,7 +16356,7 @@ function unsubmittedList(){
     Object.keys(day).forEach(function(no){
       var rec = day[no];
       if(!rec || !rec.type) return;
-      if(rec.reason === '미인정') return;   /* 미인정은 제외 */
+      if(normReason(rec.reason) === '미인정') return;   /* 미인정은 제외 */
       if(isProofed(d, +no)) return;         /* O = 제출 완료 */
       items.push({no:+no, d:d, type:rec.type, reason:rec.reason || '',
                   label:unsubLabel(rec), memo:(rec.memo || '')});
@@ -22253,13 +22379,17 @@ var M3Thumbs = (function () {
     }, true);
   }
 
-  /* 누계 탭 : 놓친 출결 직접 추가 */
+  /* ============================================================
+     누계 탭 : 놓친 출결 직접 추가 · 기간(여러 날) 추가 · 누계 삭제
+       v3.3.35 : 날짜를 '시작일 ~ 종료일'로 골라 여러 날을 한 번에 넣는다.
+                 [＋ 누계 추가] 오른쪽에 [🗑 누계 삭제]를 두어,
+                 앞의 년·월·일에 해당하는 누계를 보고 지울 수 있다. (구글 시트에도 함께 반영)
+     ============================================================ */
   var addMode = false;
+  var addSkipWeekend = false;
   function p2(n) { return (n < 10 ? '0' : '') + n; }
-  function todayStrM3() {
-    var n = new Date();
-    return n.getFullYear() + '-' + p2(n.getMonth() + 1) + '-' + p2(n.getDate());
-  }
+  function ymdOf(dt) { return dt.getFullYear() + '-' + p2(dt.getMonth() + 1) + '-' + p2(dt.getDate()); }
+  function todayStrM3() { return ymdOf(new Date()); }
   function attRegDate() {
     var y = $('attYear'), m = $('attMonth'), d = $('attDay');
     if (!y || !m || !d) return todayStrM3();
@@ -22272,8 +22402,9 @@ var M3Thumbs = (function () {
       return '<option value="' + esc(String(o[0])) + '"' + (String(o[0]) === String(val) ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
     }).join('');
   }
-  function fillAddDates(dstr) {
-    var p = String(dstr).split('-');
+  /* 년·월·일 세 칸을 한 벌로 채운다. prefix = 'm3Add'(시작일) | 'm3Add2'(종료일) */
+  function fillYMD(prefix, dstr) {
+    var p = String(dstr || '').split('-');
     var y = +p[0] || new Date().getFullYear(), m = +p[1] || 1, d = +p[2] || 1;
     var ys = [], ms = [], ds = [];
     for (var yy = 2024; yy <= 2030; yy++) ys.push([yy, yy + '년']);
@@ -22281,22 +22412,78 @@ var M3Thumbs = (function () {
     var last = new Date(y, m, 0).getDate();
     if (d > last) d = last;
     for (var dd = 1; dd <= last; dd++) ds.push([dd, dd + '일']);
-    fillSel($('m3AddY'), ys, y);
-    fillSel($('m3AddM'), ms, m);
-    fillSel($('m3AddD'), ds, d);
+    fillSel($(prefix + 'Y'), ys, y);
+    fillSel($(prefix + 'M'), ms, m);
+    fillSel($(prefix + 'D'), ds, d);
   }
-  function addDate() {
-    var y = $('m3AddY'), m = $('m3AddM'), d = $('m3AddD');
+  /* 그 벌에서 지금 고른 날짜 — 그 달에 없는 '일'은 그 달 마지막 날로 본다 */
+  function readYMD(prefix) {
+    var y = $(prefix + 'Y'), m = $(prefix + 'M'), d = $(prefix + 'D');
     if (!y) return todayStrM3();
     var yy = +y.value || new Date().getFullYear();
     var mm = +m.value || 1;
     var last = new Date(yy, mm, 0).getDate();
     var dd = +d.value;
-    /* v3.3.25 : 날짜칸의 '일'이 비어 있으면(그 달에 없는 날 — 예: 30일까지 있는 달 목록에서 31일)
-       예전에는 조용히 1일로 바꿔 저장해 12월 31일 기록이 12월 1일로 들어갔다.
-       이제는 그 달 마지막 날로 본다. (1월 31일 → 2월은 2월 28/29일) */
     if (!dd || dd > last) dd = last;
     return yy + '-' + p2(mm) + '-' + p2(dd);
+  }
+  /* 년·월이 바뀌면 '일' 목록만 다시 채운다 */
+  function refillDays(prefix) {
+    var y = $(prefix + 'Y'), m = $(prefix + 'M'), d = $(prefix + 'D');
+    if (!y || !m || !d) return;
+    var yy = +y.value || new Date().getFullYear(), mm = +m.value || 1;
+    var keep = +d.value || 1;
+    var last = new Date(yy, mm, 0).getDate();
+    if (keep > last) keep = last;
+    var ds = [];
+    for (var dd = 1; dd <= last; dd++) ds.push([dd, dd + '일']);
+    fillSel(d, ds, keep);
+  }
+  /* 시작일 ~ 종료일 날짜 목록 (skipW 이면 토·일을 뺀다) */
+  function rangeDaysOf(a, b, skipW) {
+    if (!a) a = todayStrM3();
+    if (!b) b = a;
+    if (b < a) { var t = a; a = b; b = t; }
+    var cur = new Date(a + 'T00:00:00'), end = new Date(b + 'T00:00:00');
+    var out = [], guard = 0;
+    if (isNaN(cur.getTime()) || isNaN(end.getTime())) return out;
+    while (cur <= end && guard++ < 400) {
+      var dow = cur.getDay();
+      if (!(skipW && (dow === 0 || dow === 6))) out.push(ymdOf(cur));
+      cur.setDate(cur.getDate() + 1);
+    }
+    return out;
+  }
+  function rangeText(a, b) {
+    var A = String(a).split('-'), B = String(b).split('-');
+    if (A.length < 3 || B.length < 3) return '';
+    var s = (+A[0]) + '년 ' + (+A[1]) + '월 ' + (+A[2]) + '일';
+    if (a !== b) {
+      var head = (A[0] === B[0] && A[1] === B[1]) ? '' : ((+B[0]) + '년 ' + (+B[1]) + '월 ');
+      s += ' ~ ' + head + (+B[2]) + '일';
+    }
+    return s;
+  }
+  function weekdayKoM3(d) {
+    try { return (typeof weekdayKo === 'function') ? weekdayKo(d) : ''; } catch (e) { return ''; }
+  }
+  /* 기간 안내 줄 : "2026년 12월 8일 ~ 12월 12일 (화~토) · 5일" */
+  function refreshAddNote() {
+    var n = $('m3AddNote');
+    if (!n) return;
+    var a = readYMD('m3Add'), b = readYMD('m3Add2');
+    var lo = (a < b) ? a : b, hi = (a < b) ? b : a;
+    var all = rangeDaysOf(lo, hi, false).length;
+    var days = rangeDaysOf(lo, hi, addSkipWeekend).length;
+    var wd = '';
+    try {
+      var wa = weekdayKoM3(lo), wb = weekdayKoM3(hi);
+      wd = ' (' + wa + (lo !== hi ? '~' + wb : '') + ')';
+    } catch (e) { wd = ''; }
+    var msg = rangeText(lo, hi) + wd + ' · <b>' + all + '일</b>';
+    if (addSkipWeekend) msg = rangeText(lo, hi) + wd + ' · 주말 빼고 <b>' + days + '일</b> (모두 ' + all + '일)';
+    if (!days) msg += ' — 넣을 날짜가 없습니다';
+    n.innerHTML = msg;
   }
   function buildAddModal() {
     var pane = $('mpane-att');
@@ -22307,20 +22494,37 @@ var M3Thumbs = (function () {
     g.hidden = true;
     g.innerHTML = '<div class="lbl">👤 학생 <span class="mini">놓친 출결을 넣을 학생을 고르세요</span></div>'
       + '<select id="m3AddStu" class="inp" style="width:100%"></select>'
-      + '<div class="lbl" style="margin-top:10px">📅 날짜 <span class="mini">그날 출결 기록으로 저장되고 누계에 바로 더해집니다</span></div>'
-      + '<div class="m3-adddate"><select id="m3AddY" class="inp"></select><select id="m3AddM" class="inp"></select><select id="m3AddD" class="inp"></select></div>';
+      + '<div class="lbl" style="margin-top:10px">📅 기간 <span class="mini">여러 날을 한 번에 넣습니다 (같은 날이면 하루)</span></div>'
+      + '<div class="m3-addlbl">시작일</div>'
+      + '<div class="m3-adddate"><select id="m3AddY" class="inp"></select><select id="m3AddM" class="inp"></select><select id="m3AddD" class="inp"></select></div>'
+      + '<div class="m3-addlbl">종료일</div>'
+      + '<div class="m3-adddate"><select id="m3Add2Y" class="inp"></select><select id="m3Add2M" class="inp"></select><select id="m3Add2D" class="inp"></select></div>'
+      + '<label class="m3-addskip"><input type="checkbox" id="m3AddSkip"> 주말(토·일)은 빼기</label>'
+      + '<div class="m3-addnote" id="m3AddNote"></div>';
     pane.insertBefore(g, pane.firstChild);
-    var onChange = function () {
+
+    function onDate() {
       if (!addMode) return;
+      refreshAddNote();
       var no = +$('m3AddStu').value;
       if (!no) return;
-      fillAddDates(addDate());
-      ui.date = addDate();
+      var a = readYMD('m3Add'), b = readYMD('m3Add2');
+      ui.date = (a < b) ? a : b;
       openStudent(no);
-    };
-    $('m3AddStu').addEventListener('change', onChange);
-    ['m3AddY', 'm3AddM', 'm3AddD'].forEach(function (id) {
-      $(id).addEventListener('change', onChange);
+    }
+    $('m3AddStu').addEventListener('change', onDate);
+    ['m3AddY', 'm3AddM'].forEach(function (id) {
+      $(id).addEventListener('change', function () { refillDays('m3Add'); onDate(); });
+    });
+    ['m3Add2Y', 'm3Add2M'].forEach(function (id) {
+      $(id).addEventListener('change', function () { refillDays('m3Add2'); onDate(); });
+    });
+    ['m3AddD', 'm3Add2D'].forEach(function (id) {
+      $(id).addEventListener('change', onDate);
+    });
+    $('m3AddSkip').addEventListener('change', function () {
+      addSkipWeekend = !!this.checked;
+      refreshAddNote();
     });
   }
   function fillAddStudents(keep) {
@@ -22338,9 +22542,14 @@ var M3Thumbs = (function () {
       }
       addMode = true;
       ui._m3PrevDate = ui.date;
+      var base = attRegDate();
       fillAddStudents();
-      fillAddDates(attRegDate());
-      ui.date = addDate();
+      fillYMD('m3Add', base);
+      fillYMD('m3Add2', base);
+      $('m3AddSkip').checked = false;
+      addSkipWeekend = false;
+      refreshAddNote();
+      ui.date = readYMD('m3Add');
       $('m3AddGroup').hidden = false;
       var seg = $('mSeg');
       if (seg && seg.parentNode) seg.parentNode.hidden = true;
@@ -22387,44 +22596,166 @@ var M3Thumbs = (function () {
       return orig.apply(this, arguments);
     };
   }
+
+  /* 기간 안의 모든 날짜에 같은 출결을 넣는다 (① 출결 · ② 세부사유 · ③ 교시 · ④ 사유) */
+  function addRangeSave() {
+    var no = +$('m3AddStu').value;
+    if (!no) { m3Toast('학생을 먼저 고르세요.', 2600); return; }
+    var type = currentType();
+    if (!type) { alert('출결(결석·지각·조퇴·결과)을 먼저 선택해 주세요.'); return; }
+    var reason = currentReason();
+    var memo = el('mMemo').value.trim();
+    el('mReasons').classList.remove('need');
+    el('mMemo').classList.remove('need');
+    if (!reason || !memo) {
+      if (!reason) el('mReasons').classList.add('need');
+      if (!memo) el('mMemo').classList.add('need');
+      alert('세부사유와 사유를 작성해 주세요.');
+      return;
+    }
+    var a = readYMD('m3Add'), b = readYMD('m3Add2');
+    var days = rangeDaysOf(a, b, addSkipWeekend);
+    if (!days.length) { m3Toast('넣을 날짜가 없습니다. 기간을 확인해 주세요.', 2800); return; }
+    var from = el('mFrom').value, to = el('mTo').value;
+    var at = new Date().toISOString();
+    if (!state.att) state.att = {};
+    var was = 0;
+    days.forEach(function (d) {
+      if (!state.att[d]) state.att[d] = {};
+      if (state.att[d][no]) was++;
+      state.att[d][no] = { type: type, reason: reason, from: from, to: to, memo: memo, at: at };
+      if (memo) addNote(no, d, memo);
+      try { syncGuideFromAtt(no, d, state.att[d][no]); } catch (e) { console.error(e); }
+      try { syncTripFromAtt(no, d, state.att[d][no]); } catch (e) { console.error(e); }
+    });
+    /* 넣은 기간이 보이게 그 달로 옮긴다 */
+    var p0 = days[0].split('-');
+    ui.attY = +p0[0]; ui.attM = +p0[1]; ui.attD = 'all';
+    try { save(); } catch (e) { console.error(e); }
+    try { renderBoard(); renderRoster(); renderAttTab(); renderGuideTab(); renderChalk(); } catch (e) { console.error(e); }
+    try { window.closeModal('stuModal'); } catch (e) { }
+    var trip = memo.indexOf('현장체험학습') >= 0 ? ' · 체험학습 누계에도 반영' : '';
+    m3Toast(days.length + '일치 출결을 넣었습니다' + (was ? ' (그중 ' + was + '일은 덮어씀)' : '') + trip, 3400);
+  }
+
+  /* ---------- 누계 삭제 : 앞의 년·월·일에 해당하는 누계를 보고 지운다 ---------- */
+  function shortKo(d) {
+    var p = String(d || '').split('-');
+    if (p.length < 3) return d;
+    return (+p[1]) + '.' + (+p[2]) + '(' + weekdayKoM3(d) + ')';
+  }
+  function openDeleteList() {
+    var r;
+    try { r = periodRange(); } catch (e) { r = null; }
+    if (!r) { m3Toast('기간을 확인할 수 없습니다.', 2400); return; }
+    var rows = [];
+    Object.keys(state.att || {}).forEach(function (d) {
+      if (d < r.from || d > r.to) return;
+      var day = state.att[d] || {};
+      Object.keys(day).forEach(function (n) {
+        var rec = day[n];
+        if (!rec || !rec.type) return;
+        rows.push({ d: d, no: +n, rec: rec });
+      });
+    });
+    rows.sort(function (x, y) { if (x.d !== y.d) return x.d < y.d ? -1 : 1; return x.no - y.no; });
+    var body;
+    if (!rows.length) {
+      body = '<div class="m3-del-empty">' + esc(r.label) + '에 넣은 출결 누계가 없습니다.</div>';
+    } else {
+      body = '<div class="m3-del-top"><label><input type="checkbox" id="m3DelAll"> 전체 선택</label>'
+        + '<span>' + esc(r.label) + ' · <b>' + rows.length + '건</b></span></div>'
+        + '<div class="m3-del-list" id="m3DelList">'
+        + rows.map(function (x) {
+          var st = (typeof studentByNo === 'function') ? studentByNo(x.no) : null;
+          var nm = st ? st.name : ('(' + x.no + '번)');
+          var lb = '';
+          try { lb = reasonTag(x.rec.type, x.rec.reason); } catch (e) { lb = x.rec.type || ''; }
+          var memo = String(x.rec.memo || '');
+          var trip = (memo.indexOf('현장체험학습') >= 0) ? ' <span class="m3-del-trip">체험학습</span>' : '';
+          var ms = memo ? ' · ' + (memo.length > 16 ? memo.slice(0, 16) + '…' : memo) : '';
+          return '<label class="m3-del-row"><input type="checkbox" data-d="' + esc(x.d) + '" data-no="' + x.no + '">'
+            + '<span class="dd">' + esc(shortKo(x.d)) + '</span>'
+            + '<span class="nm">' + x.no + '번 ' + esc(nm) + '</span>'
+            + '<span class="rs">' + esc(lb) + trip + esc(ms) + '</span></label>';
+        }).join('')
+        + '</div>';
+    }
+    m3Modal({
+      icon: '🗑', title: '누계 삭제', body: body,
+      buttons: rows.length
+        ? [{ label: '닫기' }, { label: '선택 삭제', cls: 'm3-yes', keep: true, fn: deleteChecked }]
+        : [{ label: '닫기' }]
+    });
+    var allBox = $('m3DelAll');
+    if (allBox) allBox.addEventListener('change', function () {
+      var on = !!this.checked;
+      Array.prototype.forEach.call(document.querySelectorAll('#m3DelList input[type=checkbox]'), function (b) { b.checked = on; });
+    });
+  }
+  function deleteChecked() {
+    var boxes = document.querySelectorAll('#m3DelList input[type=checkbox]:checked');
+    if (!boxes.length) { m3Toast('지울 누계를 먼저 고르세요.', 2600); return; }
+    var n = 0, trips = 0;
+    Array.prototype.forEach.call(boxes, function (b) {
+      var d = b.getAttribute('data-d'), no = +b.getAttribute('data-no');
+      var rec = (state.att && state.att[d]) ? state.att[d][no] : null;
+      if (!rec) return;
+      var isTrip = String(rec.memo || '').indexOf('현장체험학습') >= 0;
+      try { delete state.att[d][no]; } catch (e) { }
+      if (state.att[d] && !Object.keys(state.att[d]).length) delete state.att[d];
+      try { dropAutoGuide(no, d); } catch (e) { console.error(e); }
+      try { syncGuideFromAtt(no, d, null); } catch (e) { console.error(e); }
+      if (isTrip) {
+        try { syncTripFromAtt(no, d, null, true); trips++; } catch (e) { console.error(e); }
+      }
+      n++;
+    });
+    closeModal();
+    try { save(); } catch (e) { console.error(e); }
+    try { renderBoard(); renderRoster(); renderAttTab(); renderGuideTab(); renderChalk(); } catch (e) { console.error(e); }
+    m3Toast(n + '건의 출결 누계를 지웠습니다' + (trips ? ' · 체험학습 ' + trips + '일도 함께 뺐습니다' : '')
+      + ' · 구글 시트에도 삭제로 보냅니다', 3600);
+  }
+
   function bindAddRecord() {
     var t = $('attTodayBtn');
     if (!t) return;
-    if (!$('m3AttAddBtn')) {
-      var bar = t.closest('.toolbar') || t.parentNode;
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.id = 'm3AttAddBtn';
-      b.className = 'btn sm';
-      b.style.marginLeft = 'auto';
-      b.textContent = '＋ 누계 추가';
-      b.title = '놓친 출결을 학생·날짜를 골라 직접 추가합니다';
-      b.addEventListener('click', startAddRecord);
-      bar.appendChild(b);
+    var bar = t.closest('.toolbar') || t.parentNode;
+    var addBtn = $('m3AttAddBtn');
+    if (!addBtn) {
+      addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.id = 'm3AttAddBtn';
+      addBtn.className = 'btn sm';
+      addBtn.textContent = '＋ 누계 추가';
+      addBtn.title = '놓친 출결을 학생·기간(시작일~종료일)을 골라 직접 추가합니다';
+      addBtn.addEventListener('click', startAddRecord);
+      /* 날짜 고르는 칸(오늘 버튼) 바로 오른쪽에 둔다 */
+      if (t.parentNode === bar) bar.insertBefore(addBtn, t.nextSibling);
+      else bar.appendChild(addBtn);
+    }
+    if (!$('m3AttDelBtn')) {
+      var delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.id = 'm3AttDelBtn';
+      delBtn.className = 'btn sm';
+      delBtn.textContent = '🗑 누계 삭제';
+      delBtn.title = '앞의 년·월·일에 넣은 출결 누계를 보고 지웁니다 (구글 시트에서도 함께 지워집니다)';
+      delBtn.addEventListener('click', openDeleteList);
+      if (addBtn.parentNode) addBtn.parentNode.insertBefore(delBtn, addBtn.nextSibling);
     }
     var saveBtn = $('mSave');
     if (saveBtn && !saveBtn.__m3add) {
       saveBtn.__m3add = true;
-      var pendingAddSave = null;
-      saveBtn.addEventListener('click', function () {
+      /* 추가 모드에서는 본체의 한 날짜 저장 대신 기간 전체에 넣는다 */
+      saveBtn.addEventListener('click', function (ev) {
         if (!addMode) return;
-        pendingAddSave = { d: addDate(), no: +$('m3AddStu').value };
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+        try { addRangeSave(); } catch (e) { console.error(e); m3Toast('누계를 넣지 못했습니다.', 3000); }
       }, true);
-      saveBtn.addEventListener('click', function () {
-        if (!pendingAddSave) return;
-        var job = pendingAddSave;
-        pendingAddSave = null;
-        setTimeout(function () {
-          try {
-            if (state.att && state.att[job.d] && state.att[job.d][job.no]) {
-              var p = job.d.split('-');
-              ui.attY = +p[0]; ui.attM = +p[1]; ui.attD = +p[2];
-              renderAttTab(); renderGuideTab(); renderChalk();
-              m3Toast(dstrToKo(job.d) + ' 출결로 저장했습니다 · 누계에 바로 더했습니다.', 3000);
-            }
-          } catch (e) { console.error(e); }
-        }, 30);
-      });
     }
   }
 
