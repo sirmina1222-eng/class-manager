@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.3.35</title>
+<title>학급관리 v3.3.36</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -408,6 +408,8 @@ table.roster tr:hover td.wt-cell{background:#eef8f3}
    ============================================================ */
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;padding:10px 13px;border-bottom:1px solid var(--line)}
 .toolbar .grow{flex:1 1 auto}
+/* v3.3.36 : 누계 탭 [＋ 누계 추가]·[🗑 누계 삭제] — 날짜 칸이 아니라 줄 오른쪽 끝 */
+.att-acts{display:flex;gap:6px;flex:0 0 auto;margin-left:auto;align-items:center;flex-wrap:wrap}
 .field{display:flex;flex-direction:column;gap:4px}
 .field label{font-size:11px;font-weight:700;color:var(--ink-3);letter-spacing:.1px}
 .inp{
@@ -744,18 +746,22 @@ table.stu-edit select{width:100%;border:1px solid transparent;background:transpa
 .period-pick{display:flex;align-items:center;gap:7px;flex:1 1 150px;min-width:0}
 .period-pick select{flex:1 1 auto;min-height:42px;padding:6px 26px 6px 10px;font-size:13.5px;font-weight:700;border-radius:10px;border:1px solid var(--line-2);background:#fff}
 .period-pick .plab{font-size:12px;font-weight:800;color:var(--ink-3);flex:0 0 auto}
-.memo-row{display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:9px;align-items:start}
-@media (max-width:560px){ .memo-row{grid-template-columns:1fr} }
+/* v3.3.36 : 사유 칸은 줄 전체를 쓰고, 빠른 버튼은 그 아래에 가로로 */
 textarea.note{width:100%;min-height:84px;border:1px solid var(--line-2);border-radius:10px;padding:9px 11px;font-size:13.5px;resize:vertical;line-height:1.5}
 textarea.note:focus{outline:2px solid var(--brand-2);border-color:var(--brand)}
-/* v3.3.35 : 사유 빠른 버튼 — 세로로 한 줄씩 */
-.quick-reasons{display:grid;grid-template-columns:1fr;gap:5px}
+/* v3.3.36 : 사유 빠른 버튼 — 사유 칸 아래에 가로로 나열 (좁은 화면에서는 저절로 줄바꿈) */
+.quick-reasons{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
 .quick-reasons button{
-  padding:7px 4px;border-radius:9px;border:1px solid var(--line-2);background:#fbfcff;
-  font-size:12px;font-weight:700;color:var(--ink-2);min-height:38px;white-space:nowrap;
+  flex:0 1 auto;padding:7px 12px;border-radius:9px;border:1px solid var(--line-2);background:#fbfcff;
+  font-size:12px;font-weight:700;color:var(--ink-2);min-height:34px;white-space:nowrap;
 }
 .quick-reasons button:hover{border-color:var(--brand);background:#eef3ff;color:var(--brand-3)}
 .quick-reasons button.on{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 0 0 2px #d6e0ff inset}
+/* v3.3.36 : 좁은 화면에서도 다섯 단추가 한 줄에 들어가게 (간격·좌우 여백만 줄임) */
+@media (max-width:480px){
+  .quick-reasons{gap:5px}
+  .quick-reasons button{padding:7px 9px}
+}
 .memo-list{display:flex;flex-direction:column;gap:5px;margin-top:7px;max-height:132px;overflow:auto}
 .memo-item{background:#f7f9fd;border:1px solid var(--line);border-radius:9px;padding:6px 9px;font-size:12px;color:var(--ink-2)}
 .memo-item .d{font-size:10.5px;font-weight:800;color:var(--ink-3);margin-right:6px}
@@ -1235,6 +1241,16 @@ iframe.preview{position:absolute;top:0;left:0;border:0;background:#fff;box-shado
 }
 
 /* ============================================================
+   v3.3.36 : 누계 탭 화면 다듬기 — 버튼 자리 · 설명 · 날짜 연동 · 사유 빠른 버튼
+             · [＋ 누계 추가]·[🗑 누계 삭제]를 년·월·일 옆이 아니라 표 위 줄의 '오른쪽 끝'으로
+               (좁은 화면에서는 다음 줄로 넘어가 그 줄 오른쪽에 붙는다 · .att-acts)
+             · 표 아래 설명 줄(가로형 콤팩트 표 · 미인정은 생활지도에도 · 체험학습 전체 누계)을 없애고
+               위쪽 [?] 아이콘 도움말 안 '표 아래에 있던 안내'로 옮김
+             · 누계 추가 — 시작일을 종료일보다 뒤로 고르면 종료일(년·월·일)도 그 날로 바로 따라간다.
+               종료일을 시작일보다 앞으로 고르면 시작일이 그 날로 따라간다 (기간은 늘 시작일 <= 종료일)
+             · ④ 사유의 빠른 버튼(태만·복통·두통·급성비인두염·현장체험학습)을 세로 한 줄씩에서
+               사유 칸 아래 '가로 나열'로 (넘치면 저절로 줄바꿈)
+             · Apps Script(v3.0.13)는 그대로 써도 된다 — 시트 열·저장 방식이 바뀌지 않았다
    v3.3.35 : 누계 탭 — 기간(여러 날) 누계 추가 · 누계 삭제 · 세부사유 '인정' 통합 · 현장체험학습 누계
              · [＋ 누계 추가] : 시작일 ~ 종료일을 골라 여러 날에 같은 출결을 한 번에 넣는다
                (같은 날이면 하루 · '주말은 빼기' 체크 가능 · 넣을 날짜 수를 미리 보여 줌)
@@ -2092,6 +2108,9 @@ body.is-locked{overflow:hidden}
 .m3-addskip{display:flex;align-items:center;gap:7px;margin-top:9px;font-size:12px;font-weight:700;color:var(--ink-2)}
 .m3-addskip input{width:17px;height:17px;accent-color:var(--brand);margin:0}
 .m3-addnote{margin-top:7px;font-size:12px;font-weight:700;color:#2f49ad;background:#eef3ff;border-radius:9px;padding:7px 9px;line-height:1.45}
+/* v3.3.36 : 시작일·종료일이 함께 움직이는 규칙 안내 */
+.m3-addhint{margin-top:6px;font-size:11.5px;line-height:1.5;color:var(--ink-3)}
+.m3-addhint b{color:var(--ink-2)}
 #m3AttDelBtn{color:#c62828;border-color:#f0c9c9;background:#fdf4f4}
 #m3AttDelBtn:hover{background:#fbe9e9}
 .m3-del-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:7px;text-align:left}
@@ -4015,7 +4034,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.3.35</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.3.36</span></h1>
       <!-- v3.3.22 : 제목 아래 안내 문구('쓸 모드를 고르세요…') 삭제 — 첫 화면을 더 깔끔하게 (여백은 .m3-mode-inner gap:26px 그대로) -->
     </div>
     <div class="m3-cards">
@@ -4836,8 +4855,8 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
       <div class="field"><label>월</label><select class="inp" id="attMonth"></select></div>
       <div class="field"><label>일</label><select class="inp" id="attDay"></select></div>
       <button class="btn sm" id="attTodayBtn" title="오늘 날짜로 보기">오늘</button>
-      <div class="grow"></div>
       <span class="hint" style="padding:0">사유 글자를 누르면 증빙서류 <b>O/X</b>가 바뀝니다 · 미인정은 제외</span>
+      <div class="grow"></div>
     </div>
     <div class="att-scroll">
       <table class="grid">
@@ -4859,13 +4878,6 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
         </thead>
         <tbody id="attBody"></tbody>
       </table>
-    </div>
-    <div class="gsum-foot">
-      <span>가로형 콤팩트 표 · 갤럭시 탭 한 화면에 맞춤</span>
-      <span>·</span>
-      <span>미인정 결석·지각·조퇴·결과는 <b>생활지도</b> 탭에도 함께 쌓입니다</span>
-      <span>·</span>
-      <span><b>체험학습</b>은 기간과 상관없이 <b>전체 누계</b>입니다</span>
     </div>
   </div></div>
   <div class="att-sub" id="attSubGuide" role="tabpanel" hidden>
@@ -5281,15 +5293,13 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 
         <div class="group">
           <div class="lbl">④ 사유 <span class="mini">신고서 사유란에 그대로 들어갑니다 · <b>현장체험학습</b>을 넣으면 누계 탭의 체험학습에도 함께 쌓입니다</span></div>
-          <div class="memo-row">
-            <textarea class="note" id="mMemo" placeholder="감기"></textarea>
-            <div class="quick-reasons" id="mQuick">
-              <button type="button" data-word="태만">태만</button>
-              <button type="button" data-word="복통">복통</button>
-              <button type="button" data-word="두통">두통</button>
-              <button type="button" data-word="급성비인두염">급성비인두염</button>
-              <button type="button" data-word="현장체험학습" id="mQuickTrip">현장체험학습</button>
-            </div>
+          <textarea class="note" id="mMemo" placeholder="감기"></textarea>
+          <div class="quick-reasons" id="mQuick">
+            <button type="button" data-word="태만">태만</button>
+            <button type="button" data-word="복통">복통</button>
+            <button type="button" data-word="두통">두통</button>
+            <button type="button" data-word="급성비인두염">급성비인두염</button>
+            <button type="button" data-word="현장체험학습" id="mQuickTrip">현장체험학습</button>
           </div>
         </div>
       </div>
@@ -5815,7 +5825,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-14 v3.3.35';
+var APP_VERSION = '2026-12-14 v3.3.36';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
@@ -16070,12 +16080,24 @@ var HELP = {
       '<li>맨 아래 <b>합계</b> 줄에서 반 전체 흐름을 봅니다.</li>' +
       '<li><b>체험학습 N일</b>을 누르면 그 학생의 체험학습 날짜를 추가·삭제할 수 있습니다. 이 숫자는 <b>기간과 상관없이 전체</b>를 합산합니다. (출결 사유에 <b>현장체험학습</b>을 적은 날도 함께 셉니다)</li>' +
       '<li><b>오늘</b>을 누르면 년·월·일이 오늘로 바뀝니다.</li>' +
-      '<li><b>＋ 누계 추가</b> — 놓친 출결을 직접 넣습니다. <b>시작일 ~ 종료일</b>로 기간을 고르면 그 사이의 날짜에 같은 출결이 한 번에 들어갑니다. (같은 날이면 하루 · <b>주말은 빼기</b>를 체크하면 토·일을 건너뜀)</li>' +
-      '<li><b>🗑 누계 삭제</b> — ＋ 누계 추가 바로 오른쪽에 있습니다. 앞의 <b>년·월·일</b>에 해당하는 출결 누계가 날짜·학생별로 나오고, 고른 것만 지울 수 있습니다. 지운 것은 <b>구글 시트에서도 함께 지워집니다.</b></li>' +
       '</ul>' +
-      '<div class="tip">출결에서 <b>미인정</b>으로 체크한 결석·지각·조퇴·결과는 누계와 <b>생활지도</b>에 함께 기록됩니다.</div>' +
+      '<h3>＋ 누계 추가 · 🗑 누계 삭제</h3>' +
+      '<p>두 버튼은 표 위 줄의 <b>오른쪽 끝</b>에 나란히 있습니다. (년·월·일 옆이 아닙니다)</p>' +
+      '<ul>' +
+      '<li><b>＋ 누계 추가</b> — 놓친 출결을 직접 넣습니다. <b>시작일 ~ 종료일</b>로 기간을 고르면 그 사이의 날짜에 같은 출결이 한 번에 들어갑니다. (같은 날이면 하루 · <b>주말은 빼기</b>를 체크하면 토·일을 건너뜀)</li>' +
+      '<li><b>시작일을 종료일보다 뒤로</b> 고르면 <b>종료일도 그 날로 함께 바뀝니다.</b> 이어서 종료일을 시작일과 같거나 더 뒤로 고를 수 있습니다. (종료일을 시작일보다 앞으로 고르면 시작일이 그 날로 따라갑니다 — 기간은 늘 시작일 ≤ 종료일)</li>' +
+      '<li><b>사유</b> 칸 아래 <b>태만 · 복통 · 두통 · 급성비인두염 · 현장체험학습</b> 단추는 <b>가로로</b> 나열되어 있고, 누르면 사유 칸에 그 말이 들어갑니다. (다시 누르면 빠짐)</li>' +
+      '<li><b>🗑 누계 삭제</b> — ＋ 누계 추가 바로 오른쪽입니다. 앞의 <b>년·월·일</b>에 해당하는 출결 누계가 날짜·학생별로 나오고, 고른 것만 지울 수 있습니다. 지운 것은 <b>구글 시트에서도 함께 지워집니다.</b></li>' +
+      '</ul>' +
+      '<h3>표 아래에 있던 안내</h3>' +
+      '<ul>' +
+      '<li>표는 <b>가로형 콤팩트 표</b>로 <b>갤럭시 탭 한 화면</b>에 맞춰 두었습니다.</li>' +
+      '<li><b>미인정</b> 결석·지각·조퇴·결과는 <b>생활지도</b> 탭에도 함께 쌓입니다.</li>' +
+      '<li><b>체험학습</b>은 기간과 상관없이 <b>전체 누계</b>입니다. (표 머리의 <b>체험학습 / 전체</b>)</li>' +
+      '</ul>' +
       '<div class="tip">세부사유는 <b>질병 · 인정 · 기타 · 미인정</b> 네 가지입니다. 예전에 고른 <b>인정결석</b>·<b>출석인정</b>은 이제 <b>인정</b> 하나로 보이고, 시트로도 <b>인정</b>으로 보냅니다.</div>'
   },
+
   guide: {
     title: '🧭 생활지도 누계 사용법',
     sub: '복장 · 수업방해 · 미인정 4종 · 직접 기록',
@@ -22500,7 +22522,8 @@ var M3Thumbs = (function () {
       + '<div class="m3-addlbl">종료일</div>'
       + '<div class="m3-adddate"><select id="m3Add2Y" class="inp"></select><select id="m3Add2M" class="inp"></select><select id="m3Add2D" class="inp"></select></div>'
       + '<label class="m3-addskip"><input type="checkbox" id="m3AddSkip"> 주말(토·일)은 빼기</label>'
-      + '<div class="m3-addnote" id="m3AddNote"></div>';
+      + '<div class="m3-addnote" id="m3AddNote"></div>'
+      + '<div class="m3-addhint">시작일을 종료일보다 뒤로 고르면 <b>종료일도 그 날로</b> 함께 바뀝니다. 종료일은 시작일과 같거나 뒤로 고를 수 있습니다.</div>';
     pane.insertBefore(g, pane.firstChild);
 
     function onDate() {
@@ -22512,16 +22535,26 @@ var M3Thumbs = (function () {
       ui.date = (a < b) ? a : b;
       openStudent(no);
     }
+    /* v3.3.36 : 시작일이 종료일보다 뒤로 가면 종료일도 그 날로 따라간다.
+       종료일을 시작일보다 앞으로 고르면, 마지막에 손댄 쪽을 기준으로 시작일이 그 날로 따라간다.
+       (어느 쪽이든 기간은 늘 시작일 <= 종료일) */
+    function syncRange(which) {
+      var a = readYMD('m3Add'), b = readYMD('m3Add2');
+      if (which === 'start') {
+        if (a > b) fillYMD('m3Add2', a);
+      } else {
+        if (b < a) fillYMD('m3Add', b);
+      }
+    }
     $('m3AddStu').addEventListener('change', onDate);
     ['m3AddY', 'm3AddM'].forEach(function (id) {
-      $(id).addEventListener('change', function () { refillDays('m3Add'); onDate(); });
+      $(id).addEventListener('change', function () { refillDays('m3Add'); syncRange('start'); onDate(); });
     });
     ['m3Add2Y', 'm3Add2M'].forEach(function (id) {
-      $(id).addEventListener('change', function () { refillDays('m3Add2'); onDate(); });
+      $(id).addEventListener('change', function () { refillDays('m3Add2'); syncRange('end'); onDate(); });
     });
-    ['m3AddD', 'm3Add2D'].forEach(function (id) {
-      $(id).addEventListener('change', onDate);
-    });
+    $('m3AddD').addEventListener('change', function () { syncRange('start'); onDate(); });
+    $('m3Add2D').addEventListener('change', function () { syncRange('end'); onDate(); });
     $('m3AddSkip').addEventListener('change', function () {
       addSkipWeekend = !!this.checked;
       refreshAddNote();
@@ -22722,6 +22755,15 @@ var M3Thumbs = (function () {
     var t = $('attTodayBtn');
     if (!t) return;
     var bar = t.closest('.toolbar') || t.parentNode;
+    /* v3.3.36 : [＋ 누계 추가]·[🗑 누계 삭제]를 날짜 칸에 붙이지 않고 줄 오른쪽 끝에 모아 둔다.
+       (좁은 화면에서는 저절로 다음 줄로 넘어가고, 그 줄에서도 오른쪽에 붙는다) */
+    var acts = $('m3AttActs');
+    if (!acts) {
+      acts = document.createElement('div');
+      acts.id = 'm3AttActs';
+      acts.className = 'att-acts';
+    }
+    if (acts.parentNode !== bar) bar.appendChild(acts);
     var addBtn = $('m3AttAddBtn');
     if (!addBtn) {
       addBtn = document.createElement('button');
@@ -22731,9 +22773,7 @@ var M3Thumbs = (function () {
       addBtn.textContent = '＋ 누계 추가';
       addBtn.title = '놓친 출결을 학생·기간(시작일~종료일)을 골라 직접 추가합니다';
       addBtn.addEventListener('click', startAddRecord);
-      /* 날짜 고르는 칸(오늘 버튼) 바로 오른쪽에 둔다 */
-      if (t.parentNode === bar) bar.insertBefore(addBtn, t.nextSibling);
-      else bar.appendChild(addBtn);
+      acts.appendChild(addBtn);
     }
     if (!$('m3AttDelBtn')) {
       var delBtn = document.createElement('button');
@@ -22743,7 +22783,7 @@ var M3Thumbs = (function () {
       delBtn.textContent = '🗑 누계 삭제';
       delBtn.title = '앞의 년·월·일에 넣은 출결 누계를 보고 지웁니다 (구글 시트에서도 함께 지워집니다)';
       delBtn.addEventListener('click', openDeleteList);
-      if (addBtn.parentNode) addBtn.parentNode.insertBefore(delBtn, addBtn.nextSibling);
+      acts.appendChild(delBtn);
     }
     var saveBtn = $('mSave');
     if (saveBtn && !saveBtn.__m3add) {
