@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.3.40</title>
+<title>학급관리 v3.3.41</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -1267,6 +1267,10 @@ iframe.preview{position:absolute;top:0;left:0;border:0;background:#fff;box-shado
 }
 
 /* ============================================================
+   v3.3.41 : ④ 사유 빠른 버튼에 '생리통' 추가 — 현장체험학습 바로 오른쪽
+             · 태만 · 복통 · 두통 · 급성비인두염 · 현장체험학습 · 생리통 순서 (가로 나열, 넘치면 줄바꿈)
+             · 누르면 사유 칸에 '생리통'이 들어가고 다시 누르면 빠진다 (다른 빠른 버튼과 같은 동작)
+             · 화면 모양·다른 기능은 바꾸지 않았다
    v3.3.40 : 팝업을 열어 둔 채로 뒤 화면을 위아래로 드래그하면 팝업은 그대로인데
              뒤에 있던 화면이 같이 밀리던 문제
              · 팝업이 하나라도 떠 있으면 html 에 sb-lock(overflow:hidden) — 문서 스크롤만 잠근다
@@ -4094,7 +4098,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.3.40</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.3.41</span></h1>
       <!-- v3.3.22 : 제목 아래 안내 문구('쓸 모드를 고르세요…') 삭제 — 첫 화면을 더 깔끔하게 (여백은 .m3-mode-inner gap:26px 그대로) -->
     </div>
     <div class="m3-cards">
@@ -5361,6 +5365,8 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
             <button type="button" data-word="두통">두통</button>
             <button type="button" data-word="급성비인두염">급성비인두염</button>
             <button type="button" data-word="현장체험학습" id="mQuickTrip">현장체험학습</button>
+            <!-- v3.3.41 : 사유 빠른 버튼에 '생리통' 추가 (현장체험학습 바로 오른쪽) -->
+            <button type="button" data-word="생리통">생리통</button>
           </div>
         </div>
       </div>
@@ -5886,7 +5892,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-16 v3.3.40';
+var APP_VERSION = '2026-12-18 v3.3.41';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
@@ -16154,7 +16160,7 @@ var HELP = {
       '<ul>' +
       '<li><b>＋ 누계 추가</b> — 놓친 출결을 직접 넣습니다. <b>시작일 ~ 종료일</b>로 기간을 고르면 그 사이의 날짜에 같은 출결이 한 번에 들어갑니다. (같은 날이면 하루 · <b>주말은 빼기</b>를 체크하면 토·일을 건너뜀)</li>' +
       '<li><b>시작일을 종료일보다 뒤로</b> 고르면 <b>종료일도 그 날로 함께 바뀝니다.</b> 이어서 종료일을 시작일과 같거나 더 뒤로 고를 수 있습니다. (종료일을 시작일보다 앞으로 고르면 시작일이 그 날로 따라갑니다 — 기간은 늘 시작일 ≤ 종료일)</li>' +
-      '<li><b>사유</b> 칸 아래 <b>태만 · 복통 · 두통 · 급성비인두염 · 현장체험학습</b> 단추는 <b>가로로</b> 나열되어 있고, 누르면 사유 칸에 그 말이 들어갑니다. (다시 누르면 빠짐)</li>' +
+      '<li><b>사유</b> 칸 아래 <b>태만 · 복통 · 두통 · 급성비인두염 · 현장체험학습 · 생리통</b> 단추는 <b>가로로</b> 나열되어 있고, 누르면 사유 칸에 그 말이 들어갑니다. (다시 누르면 빠짐)</li>' +
       '<li><b>🗑 누계 삭제</b> — ＋ 누계 추가 바로 오른쪽입니다. 앞의 <b>년·월·일</b>에 해당하는 출결 누계가 날짜·학생별로 나오고, 고른 것만 지울 수 있습니다. 지운 것은 <b>구글 시트에서도 함께 지워집니다.</b></li>' +
       '</ul>' +
       '<h3>표 아래에 있던 안내</h3>' +
