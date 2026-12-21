@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.3.41</title>
+<title>학급관리 v3.3.42</title>
 <style>
 /* ============================================================
    기본 토큰
@@ -1267,6 +1267,16 @@ iframe.preview{position:absolute;top:0;left:0;border:0;background:#fff;box-shado
 }
 
 /* ============================================================
+   v3.3.42 : 수업 과정 → 출결 — 분류(자퇴·전출·휴학·면제 등)가 된 학생을 분류별 색으로 눈에 띄게
+             · 분류 배지 : 꽉 찬 분류 색 배경 + 흰 굵은 글씨 (미선택은 그대로 점선 '분류')
+             · 학생 행 : 왼쪽 분류 색 띠 + 옅은 배경 틴트 + 번호 칸 분류 색
+             · 색 매핑 : 자퇴 빨강 · 전출 주황 · 휴학 보라 · 유예 남보라 · 면제 청록 · 질병 청록 ·
+               체육부장 파랑 · 음악부장 분홍 · 자치회장 앰버 · 자치부회장 청록
+               그 밖의 직접 입력 분류는 글자마다 늘 같은 기본 강조색(슬레이트·로즈·그린 등)
+             · 분류 팝업 : 빠른 선택에 전출·휴학·유예·면제 추가, 버튼을 분류 색으로 표시,
+               입력한 분류가 화면에 어떻게 보이는지 미리보기
+             · 교사관리 → 학생정보관리 분류 칸도 분류 색으로 표시
+             · 화면 모양·저장 방식·구글 시트 연동은 그대로 (Apps Script 올리지 않아도 됨)
    v3.3.41 : ④ 사유 빠른 버튼에 '생리통' 추가 — 현장체험학습 바로 오른쪽
              · 태만 · 복통 · 두통 · 급성비인두염 · 현장체험학습 · 생리통 순서 (가로 나열, 넘치면 줄바꿈)
              · 누르면 사유 칸에 '생리통'이 들어가고 다시 누르면 빠진다 (다른 빠른 버튼과 같은 동작)
@@ -2429,8 +2439,20 @@ body.is-locked{overflow:hidden}
   min-height:28px; padding:0 4px; border-radius:8px; border:1px dashed #cdd8ef; background:#fbfcfe;
   font-size:10.5px; font-weight:800; color:#8a94a8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
-.m3c-cls.has{border-style:solid; border-color:#c9d6ff; background:#eef3ff; color:#2f49ad}
+.m3c-cls.has{
+  border-style:solid; border-color:var(--cls-bd,#c9d6ff);
+  background:var(--cls-bg,#eef3ff); color:#fff; font-weight:900; letter-spacing:-.3px;
+  box-shadow:0 1px 4px rgba(15,23,42,.18);
+  -webkit-print-color-adjust:exact; print-color-adjust:exact;
+}
+.m3c-cls.has.long{font-size:9.5px; letter-spacing:-.4px; padding:0 2px}
+.m3c-cls.has:hover{background:var(--cls-bg,#eef3ff); filter:brightness(.93)}
 .m3c-cls:hover{background:#eaf0fb}
+/* v3.3.42 : 분류가 된 학생 행 — 왼쪽 분류 색 띠 + 옅은 배경 틴트 + 번호 칸 분류 색 */
+.m3c-attrow.has-cls{background:linear-gradient(90deg,var(--cls-tint,#f4f7fd) 0%,#fff 46%); box-shadow:inset 5px 0 0 var(--cls-bd,#3b5bdb)}
+.m3c-attrow.has-cls.is-absent{background:linear-gradient(90deg,var(--cls-tint,#fffafa) 0%,#fffafa 46%)}
+.m3c-attrow.has-cls.is-help{background:linear-gradient(90deg,var(--cls-tint,#fffdf7) 0%,#fffdf7 46%)}
+.m3c-attrow.has-cls .m3c-name .no{background:var(--cls-bg,#3b5bdb); color:#fff}
 
 /* 3개 구역 : 왼쪽 굵은 구분선 + 연한 배경만 남기고 라벨 배지는 없앤다 */
 .m3c-grp{
@@ -2605,6 +2627,8 @@ body.is-locked{overflow:hidden}
 .m3c-stuedit td.n{width:52px; text-align:center; color:#8a94a8; font-weight:900}
 .m3c-stuedit td.cate{width:112px}
 .m3c-stuedit td.cate input{font-size:11.5px}
+/* v3.3.42 : 교사관리 학생정보관리 분류 칸도 분류 색으로 */
+.m3c-stuedit td.cate input.has-cls{background:var(--cls-tint,#eef3ff); border-color:var(--cls-bd,#c9d6ff); color:var(--cls-ink,#2f49ad); font-weight:900}
 @media (max-width:520px){ .m3c-stuedit td.cate{width:88px} }
 .m3c-stuedit td.rm{width:44px; text-align:center}
 .m3c-stuedit .m3c-btn{min-height:30px; padding:0 8px; font-size:11.5px}
@@ -2654,6 +2678,16 @@ body.is-locked{overflow:hidden}
   font-size:12px; font-weight:800; color:#59637a;
 }
 .m3c-tag:hover{background:#eef3ff; border-color:#c9d6ff; color:#2f49ad}
+/* v3.3.42 : 분류 팝업 — 빠른 선택 버튼을 분류 색으로, 입력 미리보기 */
+.m3c-clstag{background:var(--cls-bg,#475569); border-color:var(--cls-bd,#334155); color:#fff; font-weight:900; box-shadow:0 1px 3px rgba(15,23,42,.16)}
+.m3c-clstag:hover{background:var(--cls-bg,#475569); border-color:var(--cls-bd,#334155); color:#fff; filter:brightness(.93)}
+.m3c-clstag.on{box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--cls-bd,#334155)}
+.m3c-clsprev{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 8px; padding:7px 9px; border:1px solid #e6ecf7; border-radius:10px; background:#fbfcfe}
+.m3c-clsprev[hidden]{display:none !important}
+.m3c-clsprev .lb{font-size:11px; font-weight:800; color:#8a94a8}
+.m3c-clsprev-row{display:inline-flex; align-items:center; gap:6px; padding:3px 6px 3px 9px; border-radius:8px; border:1px solid var(--cls-soft,#e6ecf7); background:linear-gradient(90deg,var(--cls-tint,#f4f7fd) 0%,#fff 60%); box-shadow:inset 4px 0 0 var(--cls-bd,#3b5bdb)}
+.m3c-clsprev-row .nm{font-size:12px; font-weight:800; color:#1c2434}
+.m3c-clsprev-row .m3c-cls{grid-area:auto; display:inline-flex; align-items:center; justify-content:center; pointer-events:none; min-width:46px; min-height:26px; padding:0 8px; max-width:190px}
 .m3c-areas{display:flex; flex-direction:column; gap:6px}
 .m3c-arearow{display:grid; grid-template-columns:26px minmax(0,1.6fr) 74px minmax(0,1fr); gap:6px; align-items:center}
 .m3c-arearow .ix{font-size:11px; font-weight:900; color:#8a94a8; text-align:center}
@@ -4098,7 +4132,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.3.41</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.3.42</span></h1>
       <!-- v3.3.22 : 제목 아래 안내 문구('쓸 모드를 고르세요…') 삭제 — 첫 화면을 더 깔끔하게 (여백은 .m3-mode-inner gap:26px 그대로) -->
     </div>
     <div class="m3-cards">
@@ -5892,7 +5926,7 @@ button.m3c-pnrow:hover{border-color:#b9c8ea; background:#f6f9ff}
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-18 v3.3.41';
+var APP_VERSION = '2026-12-21 v3.3.42';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
@@ -23450,7 +23484,62 @@ var M3Thumbs = (function () {
   var PAPS_COLS = 8;
   var PAPS_DEF = ['왕복오래달리기(회)', '앉아윗몸 앞으로 굽히기(cm) 1차', '앉아윗몸 앞으로 굽히기(cm) 2차',
     '(무릎대고)팔굽혀펴기(회)', '제자리멀리뛰기(cm) 1차', '제자리멀리뛰기(cm) 2차', '', ''];
-  var CLS_PRESET = ['체육부장', '음악부장', '자치회장', '자치부회장', '자퇴'];
+  /* v3.3.42 : 분류 빠른 선택 — 전출·휴학·유예·면제 추가 (각자 색은 아래 CLS_PALETTE) */
+  var CLS_PRESET = ['체육부장', '음악부장', '자치회장', '자치부회장', '자퇴', '전출', '휴학', '유예', '면제'];
+  /* v3.3.42 : 분류별 색 팔레트 — 분류가 된 학생이 한눈에 띄도록
+     bg 꽉 찬 배지 바탕 · bd 진한 테두리/행 왼쪽 띠 · tint 행 옅은 배경 · ink 밝은 배경 위 글자 · soft 미리보기 테두리 */
+  var CLS_PALETTE = {
+    red:    { bg: '#dc2626', bd: '#b91c1c', tint: '#fee2e2', ink: '#991b1b', soft: '#f3b4b4' },
+    orange: { bg: '#ea580c', bd: '#c2410c', tint: '#ffedd5', ink: '#9a3412', soft: '#f7c7a3' },
+    amber:  { bg: '#b45309', bd: '#92400e', tint: '#fef3c7', ink: '#78350f', soft: '#f0d08a' },
+    purple: { bg: '#7c3aed', bd: '#6d28d9', tint: '#ede9fe', ink: '#5b21b6', soft: '#cdbdf6' },
+    violet: { bg: '#4f46e5', bd: '#4338ca', tint: '#e0e7ff', ink: '#3730a3', soft: '#c2ccf7' },
+    blue:   { bg: '#2563eb', bd: '#1d4ed8', tint: '#dbeafe', ink: '#1e40af', soft: '#b9d1fa' },
+    cyan:   { bg: '#0891b2', bd: '#0e7490', tint: '#cffafe', ink: '#155e75', soft: '#a5e3ee' },
+    teal:   { bg: '#0f766e', bd: '#115e59', tint: '#ccfbf1', ink: '#115e59', soft: '#a7e3d9' },
+    pink:   { bg: '#db2777', bd: '#be185d', tint: '#fce7f3', ink: '#9d174d', soft: '#f5bcd8' },
+    green:  { bg: '#15803d', bd: '#166534', tint: '#dcfce7', ink: '#166534', soft: '#b2e5c1' },
+    fuchsia:{ bg: '#a21caf', bd: '#86198f', tint: '#fae8ff', ink: '#86198f', soft: '#e9b8ef' },
+    olive:  { bg: '#4d7c0f', bd: '#3f6212', tint: '#ecfccb', ink: '#3f6212', soft: '#c2e086' },
+    slate:  { bg: '#475569', bd: '#334155', tint: '#e2e8f0', ink: '#334155', soft: '#c3cedd' },
+    rose:   { bg: '#be123c', bd: '#9f1239', tint: '#ffe4e6', ink: '#9f1239', soft: '#f5b8c4' }
+  };
+  var CLS_NAMED = {
+    '체육부장': 'blue', '음악부장': 'pink', '자치회장': 'amber', '자치부회장': 'teal',
+    '자퇴': 'red', '퇴학': 'red', '제적': 'red', '중퇴': 'red',
+    '전출': 'orange', '전학': 'orange',
+    '휴학': 'purple', '유예': 'violet', '자퇴유예': 'violet',
+    '면제': 'cyan', '질병': 'teal', '질병결석': 'teal', '병결': 'teal'
+  };
+  var CLS_RULES = [
+    [/자퇴|퇴학|제적|중퇴/, 'red'],
+    [/전출|전학/, 'orange'],
+    [/휴학/, 'purple'],
+    [/유예/, 'violet'],
+    [/면제/, 'cyan'],
+    [/질병|병결|병가|치료/, 'teal']
+  ];
+  var CLS_CUSTOM_KEYS = ['slate', 'rose', 'green', 'fuchsia', 'olive'];
+  /* 분류 글자 → 색 (비어 있으면 null) */
+  function clsColor(v) {
+    var s = String(v == null ? '' : v).trim();
+    if (!s) return null;
+    var tight = s.replace(/\s+/g, '');
+    if (CLS_NAMED[tight]) return CLS_PALETTE[CLS_NAMED[tight]];
+    for (var i = 0; i < CLS_RULES.length; i++) {
+      if (CLS_RULES[i][0].test(tight)) return CLS_PALETTE[CLS_RULES[i][1]];
+    }
+    /* 사용자가 직접 적은 분류 : 같은 글자에는 늘 같은 색 (기본 강조색 5가지 중 해시) */
+    var h = 0;
+    for (var j = 0; j < tight.length; j++) h = (h * 31 + tight.charCodeAt(j)) >>> 0;
+    return CLS_PALETTE[CLS_CUSTOM_KEYS[h % CLS_CUSTOM_KEYS.length]];
+  }
+  /* 인라인 style 에 넣을 CSS 변수 문자열 (색은 모두 위 상수라 안전) */
+  function clsVars(v) {
+    var c = clsColor(v);
+    if (!c) return '';
+    return '--cls-bg:' + c.bg + ';--cls-bd:' + c.bd + ';--cls-tint:' + c.tint + ';--cls-ink:' + c.ink + ';--cls-soft:' + c.soft + ';';
+  }
   /* v3.0.6 : 생기부 가중치 5단계 (0=없음) — WT_LABEL 은 평가 블록에서 쓴다 */
 
   /* v3.3.17 : 수업_평가_배점 — 앱의 📊 배점표로 계산한 학생별·영역별 최종 배점.
@@ -24176,16 +24265,17 @@ var M3Thumbs = (function () {
     list.forEach(function (st) {
       var r = attGet(date, key, st.no, pr) || { st: '출석', g: {}, help: '' };
       var cls = C.cls[key + '|' + st.no] || '';
+      var clsCss = cls ? clsVars(cls) : '';
       var helpOn = !!r.helpOn;
-      var rowCls = 'm3c-attrow' + (r.st === '결석' ? ' is-absent' : '') + (helpOn ? ' is-help' : '');
-      html.push('<div class="' + rowCls + '" data-no="' + st.no + '">');
+      var rowCls = 'm3c-attrow' + (cls ? ' has-cls' : '') + (r.st === '결석' ? ' is-absent' : '') + (helpOn ? ' is-help' : '');
+      html.push('<div class="' + rowCls + '" data-no="' + st.no + '"' + (clsCss ? ' style="' + clsCss + '"' : '') + '>');
       var sx = sexOf(key, st.no);
       html.push('<div class="m3c-name"><span class="no">' + esc(st.no) + '</span><span class="nm" title="' +
         esc(st.no + '번 ' + st.name) + '">' + esc(st.name || '(이름 없음)') + '</span>'
         + (sx ? '<span class="m3c-sex ' + (sx === '남' ? 'm' : 'f') + '" aria-label="' + esc(sx) + '">' + esc(sx) + '</span>' : '')
         + '</div>');
-      html.push('<button type="button" class="m3c-cls' + (cls ? ' has' : '') + '" data-act="cls" data-no="' + st.no +
-        '" title="분류: ' + esc(cls || '없음') + '">' + esc(cls || '분류') + '</button>');
+      html.push('<button type="button" class="m3c-cls' + (cls ? ' has' + (cls.length >= 4 ? ' long' : '') : '') + '" data-act="cls" data-no="' + st.no +
+        '"' + (clsCss ? ' style="' + clsCss + '"' : '') + ' title="분류: ' + esc(cls || '없음') + '">' + esc(cls || '분류') + '</button>');
       /* v3.0.7 : [출결 상태] · [미지참] · [도움] 3구역 — 구분선 + 연한 배경 + group 배지 */
       html.push('<div class="m3c-grp st" role="group" aria-label="' + esc(st.name) + ' 출결">');
       html.push('<div class="m3c-attseg">');
@@ -24559,11 +24649,14 @@ var M3Thumbs = (function () {
     var html = '<p><b>' + esc(no + '. ' + studentName(key, no)) + '</b> 학생의 분류입니다. 날짜가 바뀌어도 그대로 남습니다.</p>';
     html += '<div class="m3c-tags" id="m3cClsTags">';
     CLS_PRESET.forEach(function (v) {
-      html += '<button type="button" class="m3c-tag" data-clsp="' + esc(v) + '">' + esc(v) + '</button>';
+      html += '<button type="button" class="m3c-tag m3c-clstag' + (v === cur ? ' on' : '') + '" data-clsp="' + esc(v) +
+        '" style="' + clsVars(v) + '">' + esc(v) + '</button>';
     });
     html += '</div>';
     html += '<span class="m3c-label">직접 입력</span><input class="m3c-input" id="m3cClsInput" style="width:100%" maxlength="20" placeholder="예: 체육부장, 안전도우미" value="' + esc(cur) + '">';
-    html += '<div class="hint" style="margin-top:6px">비우고 저장하면 분류가 지워집니다.</div>';
+    html += '<div class="m3c-clsprev" id="m3cClsPrev" hidden><span class="lb">이렇게 표시됩니다</span>' +
+      '<span class="m3c-clsprev-row" id="m3cClsPrevRow"><span class="nm">학생 이름</span><span class="m3c-cls has" id="m3cClsPrevBtn"></span></span></div>';
+    html += '<div class="hint" style="margin-top:6px">비우고 저장하면 분류가 지워집니다. 분류마다 색이 달라 출결 화면에서 한눈에 띕니다.</div>';
     dialog({
       icon: '🏷️', title: '학생 분류', body: html,
       buttons: [
@@ -24576,13 +24669,34 @@ var M3Thumbs = (function () {
       ],
       after: function () {
         var tags = $('m3cClsTags');
+        function paintClsPreview() {
+          var ip = $('m3cClsInput');
+          var v = String(ip ? ip.value : '').trim();
+          if (tags) Array.prototype.forEach.call(tags.querySelectorAll('[data-clsp]'), function (t) {
+            t.classList.toggle('on', t.getAttribute('data-clsp') === v);
+          });
+          var pv = $('m3cClsPrev'), row = $('m3cClsPrevRow'), badge = $('m3cClsPrevBtn');
+          if (!pv || !row || !badge) return;
+          var css = v ? clsVars(v) : '';
+          if (!css) { pv.hidden = true; return; }
+          row.setAttribute('style', css);
+          badge.setAttribute('style', css);
+          badge.className = 'm3c-cls has' + (v.length >= 4 ? ' long' : '');
+          badge.textContent = v;
+          pv.hidden = false;
+        }
         if (tags) tags.addEventListener('click', function (e) {
           var b = e.target.closest('[data-clsp]');
           if (!b) return;
           $('m3cClsInput').value = b.getAttribute('data-clsp');
+          paintClsPreview();
         });
         var inp = $('m3cClsInput');
-        if (inp) { try { inp.focus(); } catch (err) { } }
+        if (inp) {
+          inp.addEventListener('input', paintClsPreview);
+          try { inp.focus(); } catch (err) { }
+        }
+        paintClsPreview();
       }
     });
   }
@@ -27985,6 +28099,7 @@ var M3Thumbs = (function () {
     if (!list.length) h += '<tr><td colspan="5" style="padding:12px;color:#8a94a8;font-weight:700">학생이 없습니다. <b>＋ 학생 한 줄 추가</b>를 누르거나 위에서 명렬표를 올려 주세요.</td></tr>';
     list.forEach(function (s) {
       var cate = C.cls[key + '|' + s.no] || '';
+      var cateCss = cate ? clsVars(cate) : '';
       h += '<tr data-no="' + s.no + '"><td class="n">' + s.no + '</td>'
         + '<td><input data-f="name" data-no="' + s.no + '" value="' + esc(s.name) + '" autocomplete="off" spellcheck="false" placeholder="성명"></td>'
         + '<td class="sex"><select data-f="sex" data-no="' + s.no + '" aria-label="성별">'
@@ -27992,7 +28107,7 @@ var M3Thumbs = (function () {
         + '<option value="남"' + (s.sex === '남' ? ' selected' : '') + '>남</option>'
         + '<option value="여"' + (s.sex === '여' ? ' selected' : '') + '>여</option>'
         + '</select></td>'
-        + '<td class="cate"><input data-f="cate" data-no="' + s.no + '" value="' + esc(cate) + '" autocomplete="off" spellcheck="false" placeholder="분류"></td>'
+        + '<td class="cate"><input' + (cate ? ' class="has-cls"' : '') + (cateCss ? ' style="' + cateCss + '"' : '') + ' data-f="cate" data-no="' + s.no + '" value="' + esc(cate) + '" autocomplete="off" spellcheck="false" placeholder="분류"></td>'
         + '<td class="rm"><button type="button" class="m3c-btn sm danger" data-del="' + s.no + '" title="이 학생 지우기" aria-label="' + esc(s.name) + ' 지우기">✕</button></td></tr>';
     });
     tb.innerHTML = h + '</tbody>';
@@ -30082,6 +30197,8 @@ var M3Thumbs = (function () {
       if ((C.cls[ck] || '') === cv) return;
       if (cv) { C.cls[ck] = cv; C.clsRec[ck] = nowStamp(); }
       else { delete C.cls[ck]; delete C.clsRec[ck]; }
+      ci.classList.toggle('has-cls', !!cv);
+      if (cv) ci.setAttribute('style', clsVars(cv)); else ci.removeAttribute('style');
       markDirty('수업_학생분류', ck);
       save(); renderAtt(); renderEval();
       toast(cv ? (cno + '번 분류를 ‘' + cv + '’로 저장했습니다.') : (cno + '번 분류를 지웠습니다.'), 2200);
