@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3b5bdb">
 <meta name="color-scheme" content="light">
-<title>학급관리 v3.3.44</title>
+<title>학급관리 v3.3.45</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
@@ -1273,6 +1273,12 @@ iframe.preview{position:absolute;top:0;left:0;border:0;background:#fff;box-shado
 }
 
 /* ============================================================
+   v3.3.45 : 동기화 덮어쓰기 삭제 버그 근본 수정 (다중 탭 · 다른 기기)
+             · '이 메모리에 없다'는 이유만으로 시트에 _delete 를 보내던 로직을 전면 제거
+             · 삭제(_delete)는 사용자가 직접 지운 기록(묘비 sync.del)만 보낸다
+             · 동기화(저장·자동 1시간·화면 복귀·전체)는 바뀐 기록만 올리고 시트의 새 기록은 합친다
+             · 보내는 중에 들어온 기록이 함께 사라지던 대기열 버그 수정
+             · 같은 기기의 다른 탭에 저장을 알리고, 한가할 때 다시 읽어 맞춘다 (다중 탭 보호)
    v3.3.44 : 보안·오프라인·접근성 정비
              · 동기화 토큰을 주소(?token=) 대신 POST 본문으로 — 담임 Apps Script v3.0.14 · 수업 과정 v1.16
              · 서비스워커 sw.js — 온라인은 늘 최신 HTML, 오프라인은 캐시로 엶 · manifest display standalone
@@ -4193,7 +4199,7 @@ body.is-locked #cmPinPrompt, body.is-locked #cmBackupBanner{display:none !import
   <div class="m3-mode-inner">
     <div class="m3-mode-head">
       <div class="m3-logo">🏫</div>
-      <h1>학급관리<span class="m3-ver">v3.3.44</span></h1>
+      <h1>학급관리<span class="m3-ver">v3.3.45</span></h1>
       <!-- v3.3.22 : 제목 아래 안내 문구('쓸 모드를 고르세요…') 삭제 — 첫 화면을 더 깔끔하게 (여백은 .m3-mode-inner gap:26px 그대로) -->
     </div>
     <div class="m3-cards">
@@ -6027,7 +6033,7 @@ body.is-locked #cmPinPrompt, body.is-locked #cmBackupBanner{display:none !import
 /* ============================================================
    1. 기본 자료 (역할 카탈로그 · 서식) — 학생 개인정보는 넣지 않습니다
    ============================================================ */
-var APP_VERSION = '2026-12-25 v3.3.44';
+var APP_VERSION = '2026-12-30 v3.3.45';
 var LS_KEY = 'class_attendance_v2';
 
 /* 학급 역할 (봉사시간 없는 역할) — 자치회장·부회장은 봉사 ①·② 목록으로 이동 */
@@ -6290,6 +6296,8 @@ function save(){
   }
   /* v2.4 : 기기 저장이 끝난 뒤에만 구글 시트 동기화를 시도한다 (실패해도 기록은 남는다) */
   try{ if(typeof syncAfterSave === 'function') syncAfterSave(); }catch(e){}
+  /* v3.3.45 : 같은 기기의 다른 탭에 '이 탭이 저장했다'고 알린다 (다른 탭이 옛 메모리로 덮어쓰지 않게) */
+  try{ if(typeof window.cmAnnounce === 'function') window.cmAnnounce('homeroom'); }catch(e){}
   try{ if(window.cmRefreshSoon) window.cmRefreshSoon(); }catch(e){}
 }
 function load(){
@@ -6301,6 +6309,37 @@ function load(){
     if(!obj || obj.v !== 2) return false;
     state = obj;
     ensureShape();
+    return true;
+  }catch(e){ return false; }
+}
+/* v3.3.45 : 같은 기기의 다른 탭이 저장한 내용을 이 탭으로 다시 읽어들인다.
+   · 저장소 내용을 그대로 state 로 읽고 화면만 다시 그린다 (저장·동기화는 하지 않는다).
+   · 다시 읽은 state 의 키로 seen(마지막으로 알던 키 목록)을 새로 만든다 — 다시 읽은 기록 때문에 삭제(_delete)가 만들어지지 않게. */
+function cmAdoptHomeroomState(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(!raw) return false;
+    var obj = JSON.parse(raw);
+    if(!obj || obj.v !== 2) return false;
+    /* v3.3.45 : 저장소의 내용이 이 탭이 아는 키(sync.seen)를 모두 담고 있을 때만 받아들인다.
+       옛 탭이 늦게 덮어쓴 state 라면 이 탭이 가진 기록이 빠져 있으므로 받지 않는다 (덮어쓰기 방지). */
+    var cur = state, cover = true;
+    if(sync && sync.seen && typeof sync.seen === 'object'){
+      try{
+        state = obj; ensureShape();
+        var extAll = syncCollectAll();
+        SYNC_TYPES.forEach(function(t){
+          if(!cover) return;
+          var sk = sync.seen[t] || {}, ek = extAll[t] || {};
+          Object.keys(sk).forEach(function(k){ if(!(k in ek)) cover = false; });
+        });
+      }catch(e){ cover = false; }
+    }
+    if(!cover){ state = cur; if(cur) ensureShape(); return false; }
+    if(state !== obj){ state = obj; ensureShape(); }
+    try{ if(typeof syncBaselineSeen === 'function') syncBaselineSeen(); }catch(e){}
+    try{ renderAll(); }catch(e){}
+    try{ syncRenderStatus(); }catch(e){}
     return true;
   }catch(e){ return false; }
 }
@@ -14086,11 +14125,20 @@ var GS_CODE = "/**\n * =========================================================
 var sync = {
   url:'', token:'', auto:false,
   queue:[], base:{},
+  /* v3.3.45 : 명시적 삭제(묘비)와 이 탭이 마지막으로 알던 키 목록
+     · del[type][key]  = 사용자가 이 기기에서 직접 지운 기록 — 이 목록의 키만 시트로 삭제(_delete)를 보낸다.
+     · seen[type][key] = 이 탭이 마지막으로 저장할 때 state 에 있던 키.
+       seen 에 있었는데 지금 state 에 없으면 '이 기기에서 직접 지운 것'으로 본다.
+     · base 에 있는데 지금 state 에 없다는 이유만으로는 절대 삭제(_delete)를 보내지 않는다. (v3.3.45)
+     · 예전에 다른 탭·다른 기기가 넣은 행은 이 탭의 seen 에 없으므로 삭제 대상이 되지 않는다. */
+  del:{}, seen:null,
   lastAt:0, lastOk:false, lastErr:'',
   /* v3.3.10 : 마지막 자동 동기화 시각 — 1시간이 지났는지 견주는 기준 */
   lastAutoAt:0,
   /* v3.3.26 : 연결 테스트·저장 응답에서 확인한 Apps Script 버전 (시트 열이 맞는지 견줄 때 쓴다) */
   ver:'',
+  /* v3.3.45 : 마지막으로 시트에서 받아 합친 시각 (화면 복귀 시 너무 잦은 pull 을 막는 기준) */
+  lastPullAt:0,
   sending:false, ready:false, timer:null, booted:false
 };
 var SYNC_AUTO_EVERY = 3600000;      /* 1시간 */
@@ -14118,16 +14166,45 @@ function syncLoad(){
         sync.lastErr = String(o.lastErr || '');
         sync.lastAutoAt = +o.lastAutoAt || 0;
         sync.ver = String(o.ver || '');
+        /* v3.3.45 : 묘비(직접 지운 기록)를 먼저 읽고, 대기열에서 '묘비에 없는 _delete' 줄은 버린다.
+           (v3.3.45 전에는 묘비 목록이 없었으므로 예전 버전이 남긴 _delete 는 전부 믿을 수 없는 자동 삭제다) */
+        sync.del = (o.del && typeof o.del === 'object') ? o.del : {};
+        sync.queue.forEach(function(q){
+          if(!q || !Array.isArray(q.records)) return;
+          var tb = (sync.del[q.type] && typeof sync.del[q.type] === 'object') ? sync.del[q.type] : {};
+          q.records = q.records.filter(function(r){ return !(r && r._delete === true && tb[String(r['키'])] === undefined); });
+        });
+        sync.queue = sync.queue.filter(function(q){ return q && Array.isArray(q.records) && q.records.length; });
+        /* seen 은 저장소에서 읽지 않는다 — 페이지를 열 때마다 지금 state 의 키로 새로 시작한다.
+           (다른 탭이 늦게 쓴 state 와 이 탭이 쓴 seen 이 어긋나면, 남의 기록을 '지운 것'으로 오인할 수 있어서) */
+        sync.seen = null;
       }
     }
   }catch(e){}
   sync.ready = true;
+}
+/* v3.3.45 : 이 탭이 '지금 알고 있는 키'를 seen 기준으로 삼는다.
+   · 페이지를 열 때 · 다른 탭의 저장을 다시 읽어들일 때 부른다.
+   · 이 기준이 없으면(seen=null) 다음 저장에서 '없어진 키'를 직접 지운 것으로 잡지 못하므로,
+     바로 기준을 만들어 둔다. (기준을 만드는 이 순간에는 절대 삭제로 잡지 않는다) */
+function syncBaselineSeen(){
+  try{
+    var all = syncCollectAll(), s = {};
+    SYNC_TYPES.forEach(function(t){
+      var o = {};
+      Object.keys(all[t] || {}).forEach(function(k){ o[k] = 1; });
+      s[t] = o;
+    });
+    sync.seen = s;
+  }catch(e){}
 }
 function syncSave(){
   try{
     localStorage.setItem(SYNC_KEY, JSON.stringify({
       url:sync.url, token:sync.token, auto:sync.auto,
       queue:sync.queue, base:sync.base,
+      /* v3.3.45 : 묘비(직접 지운 기록)와 이 탭이 알던 키 목록도 함께 저장한다 (하위 호환: 예전 버전은 무시) */
+      del:sync.del, seen:sync.seen,
       lastAt:sync.lastAt, lastOk:sync.lastOk, lastErr:sync.lastErr,
       lastAutoAt:sync.lastAutoAt, ver:sync.ver
     }));
@@ -14313,6 +14390,44 @@ function syncEnqueue(type, recs){
   return recs.length;
 }
 
+/* v3.3.45 : 묘비(직접 지운 기록) 칸을 꺼낸다 */
+function syncTombOf(t){
+  if(!sync.del || typeof sync.del !== 'object') sync.del = {};
+  if(!sync.del[t] || typeof sync.del[t] !== 'object') sync.del[t] = {};
+  return sync.del[t];
+}
+/* v3.3.45 : 한 종류(type)에서 '바뀐 기록'과 '직접 지운 기록'만 골라 대기열에 넣는다.
+   · 로컬 메모리에 없다는 이유만으로 _delete 를 만들지 않는다. (다른 탭·다른 기기가 넣은 행을 지우던 버그의 원인)
+   · 삭제(_delete)는 sync.del[type] 묘비에 있는 키만 보낸다 = 사용자가 이 기기에서 직접 지운 기록.
+   · seen[type] 에 있었다가 지금 state 에 없는 키는 '이 기기에서 직접 지운 것'으로 묘비에 적는다.
+     (다른 탭·다른 기기가 넣은 행은 이 탭의 seen 에 없으므로 절대 묘비가 되지 않는다) */
+function syncDiffType(t, now){
+  now = now || {};
+  if(!sync.base || typeof sync.base !== 'object') sync.base = {};
+  var base = sync.base[t] || (sync.base[t] = {});
+  var tomb = syncTombOf(t);
+  var seen = (sync.seen && typeof sync.seen === 'object') ? sync.seen[t] : undefined;
+  /* 1) 이 탭이 마지막 저장 때 알고 있던 키가 지금 없다 → 이 기기에서 직접 지운 것 */
+  if(seen && typeof seen === 'object'){
+    Object.keys(seen).forEach(function(k){ if(!(k in now)) tomb[k] = Date.now(); });
+  }
+  /* 2) 묘비에 있던 키가 다시 생겼다(다시 입력) → 삭제 취소 */
+  Object.keys(tomb).forEach(function(k){ if(k in now) delete tomb[k]; });
+  var recs = [];
+  /* 3) 바뀐 기록만 올린다 */
+  Object.keys(now).forEach(function(k){
+    if(base[k] !== syncHash(JSON.stringify(now[k]))) recs.push(now[k]);
+  });
+  /* 4) 직접 지운 기록만 삭제로 보낸다 */
+  Object.keys(tomb).forEach(function(k){ recs.push({'키':k, '_delete':true}); });
+  /* 5) 이 탭이 아는 키 목록을 남긴다 (처음이면 지금 키로 시작 — 예전 기록을 삭제로 오인하지 않는다) */
+  if(!sync.seen || typeof sync.seen !== 'object') sync.seen = {};
+  var ns = {};
+  Object.keys(now).forEach(function(k){ ns[k] = 1; });
+  sync.seen[t] = ns;
+  return recs.length ? syncEnqueue(t, recs) : 0;
+}
+
 /* 변경분만 골라 대기열에 넣는다. */
 function syncAfterSave(){
   if(!sync.ready) return;
@@ -14321,26 +14436,39 @@ function syncAfterSave(){
   try{ all = syncCollectAll(); }catch(e){ return; }
   var added = 0;
   SYNC_TYPES.forEach(function(t){
-    var now = all[t] || {}, base = sync.base[t] || {}, recs = [];
-    Object.keys(now).forEach(function(k){
-      if(base[k] !== syncHash(JSON.stringify(now[k]))) recs.push(now[k]);
-    });
-    Object.keys(base).forEach(function(k){
-      if(!(k in now)) recs.push({'키':k, '_delete':true});
-    });
-    if(recs.length) added += syncEnqueue(t, recs);
+    try{ added += syncDiffType(t, all[t] || {}); }catch(e){ console.error(e); }
   });
   if(added) syncFlushSoon();
   syncRenderStatus();
 }
 
-/* 전체를 대기열에 넣는다(자동 동기화를 켤 때 · 전체 동기화). */
+/* v3.3.45 : 자동 동기화(1시간) · 자동 동기화를 켤 때 — 바뀐 기록·직접 지운 기록만 올린다.
+   (예전에는 syncQueueFull 로 전체를 매번 다시 올리고, 기준값에 있는데 없는 키를 전부 _delete 로 보냈다) */
+function syncQueueChanged(){
+  var all;
+  try{ all = syncCollectAll(); }catch(e){ return 0; }
+  var added = 0;
+  SYNC_TYPES.forEach(function(t){
+    try{ added += syncDiffType(t, all[t] || {}); }catch(e){ console.error(e); }
+  });
+  return added;
+}
+
+/* 전체를 대기열에 넣는다(전체 동기화 버튼). v3.3.45 : '기준값에 있는데 없다'는 이유의 _delete 는 보내지 않는다.
+   직접 지운 기록(묘비)만 삭제로 보낸다. */
 function syncQueueFull(){
   var all = syncCollectAll(), n = 0;
   SYNC_TYPES.forEach(function(t){
-    var m = all[t] || {}, recs = [], base = sync.base[t] || {};
+    var m = all[t] || {}, recs = [], tomb = syncTombOf(t);
     Object.keys(m).forEach(function(k){ recs.push(m[k]); });
-    Object.keys(base).forEach(function(k){ if(!(k in m)) recs.push({'키':k, '_delete':true}); });
+    Object.keys(tomb).forEach(function(k){
+      if(k in m) delete tomb[k];
+      else recs.push({'키':k, '_delete':true});
+    });
+    if(!sync.seen || typeof sync.seen !== 'object') sync.seen = {};
+    var ns = {};
+    Object.keys(m).forEach(function(k){ ns[k] = 1; });
+    sync.seen[t] = ns;
     if(recs.length) n += syncEnqueue(t, recs);
   });
   return n;
@@ -14420,20 +14548,49 @@ function syncFlushSoon(){
   sync.timer = setTimeout(function(){ syncFlush(true); }, 600);
 }
 
+/* v3.3.45 : 보낸 줄만 기준값(base)에 반영한다 (전체 지문을 다시 덮어쓰지 않는다).
+   · _delete 를 보냈으면 base 와 묘비에서 지운다.
+   · 보내는 사이에 그 줄이 또 바뀌었으면 다시 대기열에 넣는다. */
+function syncCommitSent(type, recs){
+  if(SYNC_TYPES.indexOf(type) < 0) return;
+  if(!sync.base || typeof sync.base !== 'object') sync.base = {};
+  var base = sync.base[type] || (sync.base[type] = {});
+  var tomb = syncTombOf(type);
+  var seenT = (sync.seen && typeof sync.seen === 'object') ? sync.seen[type] : null;
+  var all = null;
+  try{ all = syncCollectAll(); }catch(e){}
+  var cur = (all && all[type]) || {};
+  var again = [];
+  (recs || []).forEach(function(r){
+    var k = String(r['키']);
+    if(r._delete){
+      delete base[k];
+      if(tomb[k] !== undefined) delete tomb[k];
+      if(seenT) delete seenT[k];
+      if(k in cur) again.push(cur[k]);          /* 보내는 사이에 같은 기록을 다시 입력했으면 올린다 */
+      return;
+    }
+    base[k] = syncHash(JSON.stringify(r));
+    if(seenT) seenT[k] = 1;
+    if(!(k in cur)){ if(tomb[k] === undefined) tomb[k] = Date.now(); }   /* 보내는 사이에 지웠으면 삭제를 보낸다 */
+    else if(base[k] !== syncHash(JSON.stringify(cur[k]))) again.push(cur[k]);   /* 보내는 사이에 고쳤으면 다시 올린다 */
+  });
+  sync.del[type] = tomb;
+  if(again.length) syncEnqueue(type, again);
+}
+
 function syncFlush(silent){
   if(sync.sending || !sync.url || !sync.queue.length) return Promise.resolve(false);
   if(typeof navigator !== 'undefined' && navigator.onLine === false){ syncRenderStatus(); return Promise.resolve(false); }
   sync.sending = true;
   syncRenderStatus();
-  var entry = sync.queue[0];
+  /* v3.3.45 : 보내는 동안 들어온 새 기록이 이 줄에 섞여 함께 사라지지 않도록, 보낼 줄을 대기열에서 먼저 뺀다.
+     (예전에는 queue[0] 을 보낸 뒤 shift 해서, 보내는 사이에 합쳐진 새 기록이 전송되지 않고 사라졌다) */
+  var entry = sync.queue.shift();
+  syncSave();
   return syncPost(entry.type, entry.records).then(function(j){
-    sync.queue.shift();
     sync.lastOk = true; sync.lastAt = Date.now(); sync.lastErr = '';
-    try{
-      var sig = syncSignatures();
-      /* 자동 동기화 종류만 기준값을 남긴다. ('자리 및 역할 기록'은 내보낼 때만 보낸다) */
-      if(SYNC_TYPES.indexOf(entry.type) >= 0) sync.base[entry.type] = sig[entry.type] || {};
-    }catch(e){}
+    try{ syncCommitSent(entry.type, entry.records); }catch(e){ console.error(e); }
     sync.sending = false;
     syncSave();
     syncRenderStatus();
@@ -14446,12 +14603,9 @@ function syncFlush(silent){
     sync.lastErr = (err && (err.message || err.name)) || '전송 실패';
     /* v2.5 : 한 종류(예: 아직 v2.5로 바꾸지 않은 스크립트의 '생활지도')가 계속 실패해도
        다른 종류가 막히지 않도록 그 묶음을 대기열 뒤로 보낸다. 기록은 버리지 않는다. */
-    if(sync.queue.length > 1){
-      var blocked = sync.queue.shift();
-      blocked.tries = (blocked.tries || 0) + 1;
-      blocked.lastErr = sync.lastErr;
-      sync.queue.push(blocked);
-    }
+    entry.tries = (entry.tries || 0) + 1;
+    entry.lastErr = sync.lastErr;
+    sync.queue.push(entry);
     syncSave();
     syncRenderStatus();
     if(!silent) toast('시트에 보내지 못했습니다 · 대기열에 저장해 두었습니다.');
@@ -14598,7 +14752,8 @@ function syncAutoPush(){
   if(!syncAutoReady()) return false;
   if(sync.sending) return false;
   var n = 0;
-  try{ n = syncQueueFull(); }catch(e){ console.error(e); return false; }
+  /* v3.3.45 : 전체 재업로드(syncQueueFull) 대신 바뀐 기록·직접 지운 기록만 올린다 */
+  try{ n = syncQueueChanged(); }catch(e){ console.error(e); return false; }
   sync.lastAutoAt = Date.now();
   syncSave();
   syncRenderStatus();
@@ -15003,7 +15158,9 @@ function rstrApplyAll(j){
     });
     Object.keys(local).forEach(function(k){
       if(keys[k]) return;
-      if(base[k]) drop.push(k);        /* 예전에 올렸는데 시트에 없다 = 다른 기기에서 지움 */
+      /* v3.3.45 : 예전에 올린 그대로(안 고친 기록)이고 시트에도 없을 때만 '다른 기기에서 지운 것'으로 본다.
+         이 기기에서 고쳐 아직 안 올린 기록(base 와 지문이 다름)은 지우지 않고 그대로 둔다. */
+      if(base[k] && base[k] === rstrHash(local[k])) drop.push(k);
       else st.keptLocal++;
     });
     /* 안전장치 : 한 종류에서 40% 넘게 지우게 되면 지우지 않고 알린다 */
@@ -15017,7 +15174,11 @@ function rstrApplyAll(j){
     upd.forEach(function(rec){
       if(RSTR_APPLY[type](rec)){ st.updated++; base[rstrStr(rec['키'])] = rstrHash(rec); }
     });
-    drop.forEach(function(k){ rstrRemove(type, k); st.dropped++; delete base[k]; });
+    drop.forEach(function(k){
+      rstrRemove(type, k); st.dropped++; delete base[k];
+      /* v3.3.45 : 시트에서 지워진 기록을 이 기기에서도 지웠으면, 다음 저장에서 '직접 지운 것'으로 오인하지 않게 seen 에서도 뺀다 */
+      if(sync.seen && sync.seen[type]) delete sync.seen[type][k];
+    });
   });
 
   /* 2) 자리 및 역할 — 가장 최근 기간 줄로 좌석·역할을 되살린다 */
@@ -15197,7 +15358,8 @@ function bindSync(){
       if(sync.auto){
         toast('자동 동기화 ON · 바뀔 때마다 구글 시트로 보냅니다.');
         if(!sync.url){ toast('Apps Script 웹앱 URL을 넣고 [연결 테스트]를 눌러 주세요.', 2600); return; }
-        var n = syncQueueFull();
+        /* v3.3.45 : 켤 때도 전체 재업로드 대신 바뀐 기록·직접 지운 기록만 */
+        var n = syncQueueChanged();
         syncRenderStatus();
         if(n) syncFlush(true);
       } else {
@@ -15225,6 +15387,7 @@ function bindSync(){
 
 function syncInit(){
   try{ syncLoad(); }catch(e){ sync.ready = true; }
+  try{ syncBaselineSeen(); }catch(e){}
   try{ bindSync(); }catch(e){ console.error(e); }
   try{ syncRenderPanel(); }catch(e){}
   window.addEventListener('online', function(){
@@ -15244,15 +15407,24 @@ function syncInit(){
      · 태블릿·휴대폰은 화면이 꺼지면 setInterval 이 멈추므로, 화면이 다시 보일 때(visibilitychange)와
        창이 앞으로 나올 때(focus)도 '마지막 자동 동기화'와 견주어 1시간이 지났으면 바로 한 번 돈다. */
   setInterval(function(){ try{ syncAutoTick(); }catch(e){} }, 60000);
+  /* v3.3.45 : 화면 복귀·창 포커스 때 시트의 최신 기록을 다시 받아 합친다 (다른 기기·탭이 넣은 행을 바로 보이게).
+     15초 안에 이미 받아왔으면 건너뛴다. */
+  function syncResumePull(){
+    try{
+      if(!sync.url || !sync.token || sync.sending || !sync.ready) return;
+      if(sync.lastPullAt && (Date.now() - sync.lastPullAt) < 15000) return;
+      syncPullMerge(true);
+    }catch(e){}
+  }
   document.addEventListener('visibilitychange', function(){
-    if(!document.hidden){ try{ syncAutoTick(); }catch(e){} }
+    if(!document.hidden){ try{ syncAutoTick(); }catch(e){} try{ syncResumePull(); }catch(e){} }
   });
-  window.addEventListener('focus', function(){ try{ syncAutoTick(); }catch(e){} });
+  window.addEventListener('focus', function(){ try{ syncAutoTick(); }catch(e){} try{ syncResumePull(); }catch(e){} });
   setTimeout(function(){ try{ syncAutoTick(); }catch(e){} }, 1500);
   window.addEventListener('online', function(){ try{ syncAutoTick(); }catch(e){} });
-  /* 자동인데 아직 한 번도 보낸 적이 없으면(새로 켠 경우) 전체를 한 번 올린다 */
+  /* 자동인데 아직 한 번도 보낸 적이 없으면(새로 켠 경우) 한 번 올린다 (v3.3.45 : 바뀐 것만 = 기준값이 비었으면 전체) */
   if(sync.auto && sync.url && !sync.lastAt && !sync.queue.length){
-    var n = syncQueueFull();
+    var n = syncQueueChanged();
     syncRenderStatus();
     if(n) syncFlush(true);
   }
@@ -23841,6 +24013,18 @@ var M3Thumbs = (function () {
       if (!C.sync || typeof C.sync !== 'object') C.sync = defaults().sync;
       if (!Array.isArray(C.sync.queue)) C.sync.queue = [];
       if (!C.sync.base || typeof C.sync.base !== 'object') C.sync.base = {};
+      /* v3.3.45 : 묘비(직접 지운 기록)를 먼저 읽고, 대기열에서 '묘비에 없는 _delete' 줄은 버린다.
+         (예전 버전이 만들어 둔 '이유 없는 _delete' 는 버린다 · 영역 삭제 _deleteArea 는 그대로) */
+      if (!C.sync.del || typeof C.sync.del !== 'object') C.sync.del = {};
+      C.sync.queue.forEach(function (q) {
+        if (q && Array.isArray(q.records)) {
+          var tb = (C.sync.del[q.type] && typeof C.sync.del[q.type] === 'object') ? C.sync.del[q.type] : {};
+          q.records = q.records.filter(function (r) { return !(r && r._delete === true && tb[String(r['키'])] === undefined); });
+        }
+      });
+      C.sync.queue = C.sync.queue.filter(function (q) { return q && Array.isArray(q.records) && q.records.length; });
+      /* seen 은 저장소에서 읽지 않는다 — 불러올 때마다 지금 기록의 키로 새로 시작한다 */
+      C.sync.seen = null;
       C.sync.autoRoster = !!C.sync.autoRoster;
       C.sync.rosterAt = +C.sync.rosterAt || 0;
       C.sync.sending = false;
@@ -23862,7 +24046,11 @@ var M3Thumbs = (function () {
     } catch (e) {
       toast('이 기기에 저장하지 못했습니다(저장 공간 부족). 백업을 받아 두세요.', 4000);
     }
-    if (!silent) afterChange();
+    if (!silent) {
+      afterChange();
+      /* v3.3.45 : 같은 기기의 다른 탭에 '이 탭이 기록을 저장했다'고 알린다 (옛 메모리로 덮어쓰지 않게) */
+      try { if (typeof window.cmAnnounce === 'function') window.cmAnnounce('course'); } catch (e) { }
+    }
     try { if (window.cmRefreshSoon) window.cmRefreshSoon(); } catch (e) { }
   }
   function saveSoon() {
@@ -28738,6 +28926,21 @@ var M3Thumbs = (function () {
       delete C.cls[key + '|' + n];
       delete C.ev[key + '|' + n];
     });
+    /* v3.3.45 : 학생을 직접 지웠으면 그 학생의 시트 줄도 직접 지운 기록(묘비)으로 남긴다 */
+    try {
+      ['수업_출결', '수업_평가', '수업_학생분류'].forEach(function (t) {
+        var base = (C.sync && C.sync.base && C.sync.base[t]) || {};
+        var tomb = tombOf(t);
+        Object.keys(base).forEach(function (k) {
+          var p = String(k).split('|');
+          var mine = false;
+          if (t === '수업_학생분류') mine = (p[0] === key && !!set[+p[1]]);
+          else if (t === '수업_출결') mine = (p[1] === key && !!set[p.length >= 4 ? +p[3] : +p[2]]);
+          else mine = (p[0] === key && !!set[+p[1]]);
+          if (mine) tomb[k] = Date.now();
+        });
+      });
+    } catch (e) { }
   }
 
   function identityOf(list) {
@@ -28950,6 +29153,14 @@ var M3Thumbs = (function () {
           label: '비우기', cls: 'danger', onClick: function () {
             C.classes = {}; C.att = {}; C.ev = {}; C.cls = {}; C.clsRec = {};
             C.areas = {}; C.evsel = {}; C.attDay = {}; C.prog = {}; C.progAt = {};
+            /* v3.3.45 : 사용자가 직접 전체를 비웠으면 지금까지 올렸던 줄(기준값)을 모두 묘비에 남겨 시트에서도 지운다 */
+            try {
+              TYPES.forEach(function (t) {
+                var base = (C.sync && C.sync.base && C.sync.base[t]) || {};
+                var tomb = tombOf(t);
+                Object.keys(base).forEach(function (k) { tomb[k] = Date.now(); });
+              });
+            } catch (e) { }
             markAllDirty(); GEAR_C = {};
             C.active.grade = ''; C.active.cls = '';
             save(); renderAll();
@@ -29210,16 +29421,32 @@ var M3Thumbs = (function () {
     });
     return recs.length;
   }
+  /* v3.3.45 : 묘비(직접 지운 기록) 칸 — 이 목록의 키만 시트로 삭제(_delete)를 보낸다 */
+  function tombOf(t) {
+    if (!C.sync.del || typeof C.sync.del !== 'object') C.sync.del = {};
+    if (!C.sync.del[t] || typeof C.sync.del[t] !== 'object') C.sync.del[t] = {};
+    return C.sync.del[t];
+  }
+  function keySetOf(m) { var o = {}; Object.keys(m || {}).forEach(function (k) { o[k] = 1; }); return o; }
   function enqueueChanged() {
     var types = activeTypes(), added = 0;
     if (DIRTY_ALL) {                       /* 처음 · 전체 동기화 · 복원 — 한 번 전체를 본다 */
       var all = collectAll();
       types.forEach(function (t) {
         var now = all[t] || {}, base = C.sync.base[t] || {}, recs = [];
+        var tomb = tombOf(t);
+        var seen0 = (C.sync.seen && typeof C.sync.seen === 'object') ? C.sync.seen[t] : undefined;
+        /* v3.3.45 : 이 탭이 마지막으로 알던 키가 사라졌을 때만 '직접 지운 것'으로 묘비에 적는다.
+           '기준값(base)에 있는데 지금 없다'는 이유만으로 _delete 를 보내지 않는다.
+           (다른 탭·다른 기기가 넣은 행은 이 탭의 seen 에 없으므로 삭제 대상이 되지 않는다) */
+        if (seen0 && typeof seen0 === 'object') Object.keys(seen0).forEach(function (k) { if (!(k in now)) tomb[k] = Date.now(); });
+        Object.keys(tomb).forEach(function (k) { if (k in now) delete tomb[k]; });
         Object.keys(now).forEach(function (k) {
           if (base[k] !== hash(JSON.stringify(now[k]))) recs.push(now[k]);
         });
-        Object.keys(base).forEach(function (k) { if (!(k in now)) recs.push({ '키': k, '_delete': true }); });
+        Object.keys(tomb).forEach(function (k) { recs.push({ '키': k, '_delete': true }); });
+        if (!C.sync.seen || typeof C.sync.seen !== 'object') C.sync.seen = {};
+        C.sync.seen[t] = keySetOf(now);
         if (recs.length) added += enqueue(t, recs);
       });
       DIRTY_ALL = false;
@@ -29261,14 +29488,21 @@ var M3Thumbs = (function () {
         }
       }
       var seen = {}, recs = [];
+      var tombT = tombOf(t);
+      var seenT = (C.sync.seen && typeof C.sync.seen === 'object' && C.sync.seen[t]) ? C.sync.seen[t] : null;
       ranges.forEach(function (k) {
         if (seen[k]) return;
         seen[k] = 1;
         var r = made[k];
         if (r) {
+          if (tombT[k] !== undefined) delete tombT[k];
           if (base[k] !== hash(JSON.stringify(r))) recs.push(r);
+          if (seenT) seenT[k] = 1;
         } else if (base[k] !== undefined) {
+          /* 이 키는 사용자가 방금 이 화면에서 비웠다(DIRTY 에 든 키) → 직접 지운 기록으로 묘비에 적고 삭제를 보낸다 */
           recs.push({ '키': k, '_delete': true });
+          tombT[k] = Date.now();
+          if (seenT) delete seenT[k];
         }
       });
       if (recs.length) added += enqueue(t, recs);
@@ -29367,8 +29601,15 @@ var M3Thumbs = (function () {
     var keys = [];
     (recs || []).forEach(function (r) {
       var k = String(r['키']);
-      if (r && r._delete) { delete base[k]; return; }
+      if (r && r._deleteArea) return;
+      if (r && r._delete) {
+        delete base[k];
+        try { var tb = tombOf(type); if (tb[k] !== undefined) delete tb[k]; } catch (e) { }
+        if (C.sync.seen && C.sync.seen[type]) delete C.sync.seen[type][k];
+        return;
+      }
       base[k] = hash(JSON.stringify(r));
+      if (C.sync.seen && C.sync.seen[type]) C.sync.seen[type][k] = 1;
       keys.push(k);
     });
     if (!keys.length) return;
@@ -29439,9 +29680,15 @@ var M3Thumbs = (function () {
     if (C.sync.autoRoster) sheetRosterAuto();
     var all = collectAll(), n = 0;
     activeTypes().forEach(function (t) {
-      var m = all[t] || {}, recs = [], base = C.sync.base[t] || {};
+      var m = all[t] || {}, recs = [], tomb = tombOf(t);
       Object.keys(m).forEach(function (k) { recs.push(m[k]); });
-      Object.keys(base).forEach(function (k) { if (!(k in m)) recs.push({ '키': k, '_delete': true }); });
+      /* v3.3.45 : '기준값에 있는데 없다'는 이유의 _delete 는 보내지 않는다. 직접 지운 기록(묘비)만 삭제로 보낸다. */
+      Object.keys(tomb).forEach(function (k) {
+        if (k in m) delete tomb[k];
+        else recs.push({ '키': k, '_delete': true });
+      });
+      if (!C.sync.seen || typeof C.sync.seen !== 'object') C.sync.seen = {};
+      C.sync.seen[t] = keySetOf(m);
       if (recs.length) n += enqueue(t, recs);
     });
     save(true);
@@ -29812,9 +30059,17 @@ var M3Thumbs = (function () {
     } catch (e) { }
     return false;
   }
+  var lastPullAt = 0;
+  /* v3.3.45 : 화면 복귀·창 포커스 때 시트 최신 기록을 다시 받아 합친다 (15초 안에 이미 받아왔으면 건너뛴다) */
+  function resumePull() {
+    if (!C.sync.url || !C.sync.token || C.sync.sending) return;
+    if (lastPullAt && (Date.now() - lastPullAt) < 15000) return;
+    pullMerge(true);
+  }
   function pullMerge(silent) {
     if (!C.sync.url || !C.sync.token) return Promise.resolve(null);
     if (C.sync.sending) return Promise.resolve(null);
+    lastPullAt = Date.now();
     return rsFetchAll().then(function (j) {
       var st = rsApplyAll(j);
       save(true);
@@ -30425,9 +30680,9 @@ var M3Thumbs = (function () {
     /* v3.3.10 : 1시간마다 자동 동기화 — 화면이 꺼지면 타이머가 멈추므로 복귀·포커스에서도 확인한다 */
     setInterval(function () { try { autoTick(); } catch (e) { } }, 60000);
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) { try { autoTick(); } catch (e) { } }
+      if (!document.hidden) { try { autoTick(); } catch (e) { } try { resumePull(); } catch (e) { } }
     });
-    window.addEventListener('focus', function () { try { autoTick(); } catch (e) { } });
+    window.addEventListener('focus', function () { try { autoTick(); } catch (e) { } try { resumePull(); } catch (e) { } });
     window.addEventListener('online', function () { try { autoTick(); } catch (e) { } });
     setTimeout(function () { try { autoTick(); } catch (e) { } }, 2500);
     /* v3.3.11 : 시트의 최신 기록을 먼저 받아와 합친다 (두 기기 번갈아 쓸 때) */
@@ -30452,6 +30707,31 @@ var M3Thumbs = (function () {
     closeDialog: closeDialog,
     state: function () { return C; },
     save: function () { save(); },
+    /* v3.3.45 : 같은 기기의 다른 탭이 저장한 내용을 이 탭으로 다시 읽어들인다 (다른 탭 변경 알림을 받았을 때) */
+    adoptExternal: function () {
+      try {
+        var raw = null; try { raw = localStorage.getItem(LS); } catch (e) { raw = null; }
+        if (!raw) return false;
+        var ext = null; try { ext = JSON.parse(raw); } catch (e) { return false; }
+        if (!ext || typeof ext !== 'object') return false;
+        /* v3.3.45 : 저장소 내용이 이 탭이 아는 키를 모두 담고 있을 때만 받는다.
+           (옛 탭이 늦게 덮어쓴 내용이면 받지 않는다 — 덮어쓰기 방지) */
+        function cov(ck, ek) {
+          var ks = Object.keys(ck || {});
+          if (!ek || typeof ek !== 'object') return ks.length === 0;
+          for (var i = 0; i < ks.length; i++) if (!(ks[i] in ek)) return false;
+          return true;
+        }
+        if (!cov(C.att, ext.att) || !cov(C.cls, ext.cls) || !cov(C.prog, ext.prog) || !cov(C.ev, ext.ev)) return false;
+        var keepActive = (C && C.active) ? JSON.parse(JSON.stringify(C.active)) : null;
+        if (!load()) return false;
+        if (keepActive && C) C.active = keepActive;
+        try { renderAll(); } catch (e) { }
+        try { renderSync(); } catch (e) { }
+        return true;
+      } catch (e) { return false; }
+    },
+    resumePull: function () { try { resumePull(); } catch (e) { } },
     collectAll: collectAll,
     headers: HEADERS,
     payload: function (type) {
@@ -31194,5 +31474,93 @@ var M3Thumbs = (function () {
   }catch(e){}
 })();
 </script>
+
+<script>
+/* ============================================================
+   v3.3.45 : 같은 기기 다중 탭 보호
+   ------------------------------------------------------------
+   · 탭이 데이터를 저장(localStorage)하면 같은 기기의 다른 탭에 알린다.
+     (BroadcastChannel + localStorage 'storage' 이벤트)
+   · 알림을 받은 탭은 지금 편집 중(입력칸·팝업)이 아니면 자기 메모리를
+     저장소의 최신 내용으로 다시 읽어 화면을 맞춘다. → 옛 메모리로 다른 탭의
+     기록을 덮어쓰는 일이 줄어든다.
+   · 편집 중이면 나중에(화면 복귀·포커스·잠깐 한가할 때) 다시 읽는다.
+   · 화면 복귀 때 시트 최신 기록도 다시 받아 합친다 (담임 syncResumePull · 수업 과정 resumePull).
+   ============================================================ */
+(function () {
+  var PING_KEY = 'cm_state_ping_v1';
+  var TAB = (Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
+  window.CM_TAB = TAB;
+  var chan = null;
+  try { if (typeof BroadcastChannel === 'function') chan = new BroadcastChannel('class-manager-tabs'); } catch (e) { chan = null; }
+  var stale = { homeroom: 0, course: 0 };
+  var timer = { homeroom: 0, course: 0 };
+
+  window.cmAnnounce = function (kind) {
+    var k = (kind === 'course') ? 'course' : 'homeroom';
+    var msg = { tab: TAB, kind: k, at: Date.now() };
+    try { localStorage.setItem(PING_KEY, JSON.stringify(msg)); } catch (e) { }
+    try { if (chan) chan.postMessage(msg); } catch (e) { }
+    stale[k] = 0;
+  };
+
+  function homeroomBusy() {
+    try {
+      if (document.body.classList.contains('is-locked')) return true;
+      if (window.LOCK && window.LOCK.locked) return true;
+      var a = document.activeElement;
+      if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+      if (document.querySelector('.modal:not([hidden])')) return true;
+      if (document.querySelector('.m3-modal:not([hidden])')) return true;
+    } catch (e) { }
+    return false;
+  }
+  function courseBusy() {
+    try {
+      if (window.M3C && typeof window.M3C.dialogOpen === 'function' && window.M3C.dialogOpen()) return true;
+      var a = document.activeElement;
+      if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+      if (document.querySelector('.m3c-dlg:not([hidden]), .m3c-padwrap:not([hidden])')) return true;
+    } catch (e) { }
+    return false;
+  }
+  /* 이 탭이 마지막으로 저장소에 쓴 내용 그대로인지(다른 탭의 변경이 있는지) 본다 */
+  function adopt(kind) {
+    if (!stale[kind]) return false;
+    try {
+      if (kind === 'homeroom') {
+        if (homeroomBusy()) return false;
+        if (typeof window.cmAdoptHomeroomState === 'function' && window.cmAdoptHomeroomState()) { stale.homeroom = 0; return true; }
+      } else {
+        if (courseBusy()) return false;
+        if (window.M3C && typeof window.M3C.adoptExternal === 'function' && window.M3C.adoptExternal()) { stale.course = 0; return true; }
+      }
+    } catch (e) { }
+    return false;
+  }
+  function schedule(kind) {
+    clearTimeout(timer[kind]);
+    timer[kind] = setTimeout(function () { adopt(kind); }, 600);
+  }
+  function onExternal(msg) {
+    if (!msg || msg.tab === TAB) return;
+    var k = (msg.kind === 'course') ? 'course' : 'homeroom';
+    stale[k] = Date.now();
+    schedule(k);
+  }
+  try { if (chan) chan.onmessage = function (ev) { onExternal(ev.data); }; } catch (e) { }
+  window.addEventListener('storage', function (ev) {
+    if (ev.key !== PING_KEY || !ev.newValue) return;
+    try { onExternal(JSON.parse(ev.newValue)); } catch (e) { }
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    adopt('homeroom'); adopt('course');
+  });
+  window.addEventListener('focus', function () { adopt('homeroom'); adopt('course'); });
+  setInterval(function () { adopt('homeroom'); adopt('course'); }, 4000);
+})();
+</script>
+<!-- v3.3.45 : 같은 기기 다중 탭 보호 + 탭끼리 저장 알림 (여기까지) -->
 </body>
 </html>
