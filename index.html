@@ -7137,9 +7137,15 @@ function commitStuMemo(){
   stuMemoFlash = setTimeout(function(){ stuMemoFlash = null; stuMemoState('', false); }, 1800);
   return true;
 }
-/* 팝업을 닫거나 다른 학생으로 넘어가기 전에 입력 중인 내용을 흘리지 않는다 */
+/* 팝업을 닫거나 다른 학생으로 넘어가기 전에 입력 중인 내용을 흘리지 않는다.
+   출결 팝업이 열려 있을 때만 저장한다 — 닫힌 뒤 남아 있는 입력칸의 옛 글씨로
+   (다른 탭에서 받아온) 최신 값을 덮어쓰지 않게. */
 function flushStuMemo(){
-  try{ commitStuMemo(); }catch(e){ console.error(e); }
+  try{
+    var mm = el('stuModal');
+    if(!mm || mm.hidden) return false;
+    return commitStuMemo();
+  }catch(e){ console.error(e); return false; }
 }
 
 function renderPeriodChips(){
